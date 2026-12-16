@@ -122,7 +122,7 @@ function writeBack(yes){
  page(`<small>✦ &nbsp; Alisha’s letter &nbsp; ✦</small><h1>${yes?'Yes, <em>forever</em>':'From <em>my heart</em>'}</h1>
  <div id="paper"><label for="response">My reply to you</label>
  <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Jo dil mein hai, yahan likho…"></textarea>
- <div id="faces">${['❤️','🥹','🐥','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
+ <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
  <p id="hint" role="status">WhatsApp khulne par Send dabao ♥</p>
  <button class="primary" id="sendReply">Seal & open WhatsApp ↗</button><br>
  <button id="copyReply">Copy message</button><br><button onclick="ending(false)">Finish without sending</button>${nav('question()')}`);
@@ -131,7 +131,8 @@ function writeBack(yes){
  for(let b of $('#faces').children)b.onclick=()=>{reaction=reaction===b.textContent?'':b.textContent;for(let x of $('#faces').children)x.setAttribute('aria-pressed',x.textContent===reaction);buzz()};
  function message(){
  if(!yes&&!draft.trim()&&!reaction){hint.textContent='Pehle apna jawab likho ya emoji chuno ♥';field.focus();return ''}
- return ['*Six Chapters of My Heart*','_A letter from Alisha_',yes?'Yes, forever ❤️':'',draft.trim(),reaction,'✦  '+new Date().toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})].filter(Boolean).join('\n\n')
+ const reply=draft.trim()||(yes?'Yes, forever ❤️':reaction);
+ return reply+'\n\nFrom Alisha'
  }
  $('#sendReply').onclick=()=>{let msg=message();if(!msg)return;buzz();window.open('https://wa.me/923261640693?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');ending(true,yes)};
  $('#copyReply').onclick=async()=>{let msg=message();if(!msg)return;try{await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'}catch{hint.textContent='Select your text and copy it manually.';field.select()}}
