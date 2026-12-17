@@ -88,7 +88,34 @@ function intro(){
  else{let i=0;typing=setInterval(()=>{if(++i>18)$('#typed').textContent=line.slice(0,i-18);if(i>=line.length+18)clearInterval(typing)},56)}
 }
 const themes=['#972e4a','#995035','#623761','#24565b','#75422f','#982045'];
+const chapterKeys=[["064e36a4ead02ea70a6c4d8662a56095", "47145d1de9727c24d53537d5bc7cb1f12e35e414c71ce9bd5a93ccde2b0ba1be"], ["c60cea7f29c64d5bdc906368bb77173e", "406c477791da1facc2bbf8f60a3624bb9f2edd47749e48347f5e1e96ce4ebca5"], ["93ae79826315dbf0dda0c8785f9dae13", "f1ab27ecb76c233f8793753335c66bdafbdc481eaa81ba63f3b97d4c959cc131"], ["31eaf47bc1d813297c1636b94c727188", "fc3ede99bbf1339f1aa4a7a41c09452584f2ee060808b81f04888ccbfd64b40d"], ["1cc7f498513a664c2a824bfdd1fcc082", "0e7dd2978b73528a809959a69acdd1ad2816728f570b7085b0724be0cb406729"], ["cdcb743711b7a7a9fe40de892ada558f", "cb3c10d5c27cce91a996b39fca9c77ad2b6f6e09f284fdf110584e4d7057eaa7"]], unlocked=new Set();
+function gate(n){
+ page(`<small>For Alisha · Chapter 0${n+1} of 06</small><h1>Unlock <em>Chapter ${n+1}</em></h1>`+form.outerHTML.replace('Enter your secret PIN','Enter this chapter’s PIN').replace('Open my letter','Unlock chapter')+nav(n?'show('+(n-1)+')':'intro()'),themes[n]);
+ const f=$('form'), field=f.querySelector('input'), msg=$('#err'), btn=f.querySelector('button');
+ field.oninput=()=>{
+ field.value=field.value.replace(/\D/g,'');
+ $('#pins').innerHTML=[0,1,2,3].map(i=>'<b class="'+(field.value.length===i?'active':'')+'">'+(i<field.value.length?'•':'')+'</b>').join('');
+ msg.textContent='';
+ };
+ field.oninput();field.focus();
+ f.onsubmit=async e=>{
+ e.preventDefault();
+ if(btn.disabled)return;
+ if(field.value.length!==4){field.focus();msg.textContent='Chaar digits likho.';return}
+ btn.disabled=field.readOnly=true;
+ try{
+ const [salt,target]=chapterKeys[n], enc=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',enc.encode(field.value),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:200000,hash:'SHA-256'},key,256);
+ if(!f.isConnected)return;
+ if(Array.from(new Uint8Array(bits),b=>b.toString(16).padStart(2,'0')).join('')===target){unlocked.add(n);show(n);return}
+ field.value='';field.oninput();msg.textContent='PIN sahi nahi hai. Phir se try karo ♥';
+ }catch{msg.textContent='Please try again.'}
+ finally{btn.disabled=field.readOnly=false;if(f.isConnected)field.focus()}
+ };
+}
 function show(n){
+ if(!unlocked.has(n))return gate(n);
  let a=data.notes[n],open=count>n;
  let art='<strong style="color:'+(n===5?'#ffe197':'#812436')+'">'+data.name[n]+'</strong>';
  page(`<small>For Alisha &nbsp; / &nbsp; 0${n+1} of 06</small>
@@ -100,7 +127,7 @@ function show(n){
  ${nav(n?'show('+(n-1)+')':'intro()')}`,themes[n]);
  $('.art').style.backgroundImage='url("'+data.art[n]+'")'
 }
-function unwrap(n){count=Math.max(count,n+1);buzz();show(n);$('.progress').innerHTML='♥'.repeat(count-1)+'<span>♥</span>'+'♡'.repeat(6-count)}
+function unwrap(n){if(!unlocked.has(n))return gate(n);count=Math.max(count,n+1);buzz();show(n);$('.progress').innerHTML='♥'.repeat(count-1)+'<span>♥</span>'+'♡'.repeat(6-count)}
 function question(){
  page(`<small>50 candies · 6 letters · 1 heart</small><div class="art"></div>
  <h1>Alisha, <em>meri jaan</em></h1><p class="word" lang="ur" dir="rtl">${data.notes.map(a=>a[3]).join(' ')}</p>
