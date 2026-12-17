@@ -263,7 +263,7 @@ function writeBack(yes){
  page(`<small>✦ &nbsp; Alisha’s letter &nbsp; ✦</small><h1>${yes?'Yes, <em>forever</em>':'From <em>my heart</em>'}</h1>
  <div id="paper"><label for="response">My reply to you</label>
  <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Jo dil mein hai, yahan likho…"></textarea>
- <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
+ <div id="faces">${['❤️','🥹','🐥','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
  <p id="hint" role="status">WhatsApp mein number aur message check karke Send dabao ♥</p>
  <button class="primary" id="sendReply">Open WhatsApp ↗</button><br>
  <button id="copyReply">Copy message</button><br><button onclick="ending(false,${yes})">Finish journey</button>${nav('question()')}`);
