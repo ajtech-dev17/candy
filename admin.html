@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alisha · Journey dashboard</title>
+<style>
+*{box-sizing:border-box}body{background:#faf4ef;color:#40202e;font:16px/1.5 system-ui;margin:0}main{width:min(94%,900px);margin:5vh auto}header{background:linear-gradient(110deg,#42132b,#8b304a);padding:clamp(20px,5vw,48px);border-radius:24px;color:#fff6eb}h1{font:normal clamp(32px,6vw,56px) Georgia;margin:12px 0}small{letter-spacing:2px;color:#ffd9ac}button,input{font:inherit;padding:12px 18px;border:1px solid #dcc2bf;border-radius:12px}button{cursor:pointer;color:white;background:#72233c}input{display:block;margin:12px 0;width:100%}form,article{padding:20px;background:white;border-radius:18px;margin:14px 0}form{max-width:440px;margin:24px auto}article{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr;gap:10px;align-items:center}article b{color:#872943}span{display:block;font-size:13px;color:#775d69}progress{width:100%;accent-color:#ad495a;height:20px}#reset{background:transparent;color:#72233c}footer{display:flex;justify-content:space-between}#live{font-weight:bold;color:#6c2840}@media(max-width:650px){article{grid-template-columns:1fr 1fr;font-size:14px}}
+</style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
+<form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
+<p id="live" role="status"></p><div id="panel" hidden><section style="padding:18px;background:white;margin:16px 0;border-radius:16px"><b>Gift access</b><p id="mode">Checking…</p>
+<p><a href="./?test=1" target="_blank" rel="noopener">Open test in a new tab ↗</a> · Approve only your matching test code.</p>
+<div id="pending"></div><p id="feedback" role="status"></p>
+<button id="prepare" disabled>Ready for Alisha</button>
+<p>Clears test levels and disconnects your test browser. The first regular QR visit with the correct PIN gets access. Keep the PIN private.</p>
+<button id="recover" disabled>Change phone · keep progress</button>
+<button id="revoke">Lock access</button></section><progress max="6" value="0"></progress><div id="rows"></div><p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p><footer><button onclick="logout()">Sign out</button><button id="reset">Reset journey</button></footer></div></main>
+<script src="config.js"></script><script src="cloud.js"></script><script>
+const el=id=>document.getElementById(id),live=el('live');
+const fmt=t=>t?new Date(t.toMillis()).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+function render(d){
+ const n=Math.floor(d.step/3);
+ el('summary').textContent=n+' of 6 complete · '+(n===6?'Journey complete':(d.step%3?'Active level ':'Awaiting code for level ')+(n+1));
+ document.querySelector('progress').value=n;
+ el('rows').innerHTML=Array.from({length:6},(_,i)=>{
+ let a=d['t'+(3*i+1)],b=d['t'+(3*i+3)],m=a?Math.max(0,Math.floor(((b?b.toMillis():Date.now())-a.toMillis())/60000)):0;
+ return '<article><b>Level 0'+(i+1)+'<span>'+(b?'✓ Completed':a?'In progress':i===n?'Awaiting PIN':'Locked')+'</span></b><div><span>Started</span>'+fmt(a)+'</div><div><span>Completed</span>'+fmt(b)+'</div><div><span>Duration</span>'+(a?Math.floor(m/1440)+'d '+Math.floor(m/60)%24+'h '+m%60+'m':'—')+'</div></article>'
+ }).join('')
+}
+if(!firebaseConfig)live.textContent='Firebase setup pending. See SETUP.txt.';
+else connect(true,({F,ref,db})=>{
+ let d,previous,mode='loading';
+ const role=F.doc(db,'roles','player');
+ F.onSnapshot(role,{includeMetadataChanges:true},r=>{
+ mode=r.metadata.fromCache?'loading':r.data()?.mode||(r.exists()?'legacy':'locked');
+ el('mode').textContent=({loading:'Connecting…',locked:'Locked · test available',test:'Test browser approved',ready:'Ready · waiting for first PIN',active:'Connected · gift in progress',legacy:'Old approval · lock access before testing'})[mode];
+ el('prepare').disabled=mode!=='test';
+ el('recover').disabled=!['active','locked','legacy'].includes(mode);
+ el('pending').hidden=mode!=='locked';
+ },()=>el('mode').textContent='Check the new Firestore rules.');
+ async function arm(clear){
+ const expected=mode;
+ if(clear?prompt('Erase test progress and allow one new browser? Type READY')!=='READY':!confirm('Disconnect the existing browser and let the next regular PIN entry resume saved levels?'))return;
+ try{await F.runTransaction(db,async tx=>{
+ const r=await tx.get(role),v=await tx.get(ref);
+ if((r.data()?.mode||(r.exists()?'legacy':'locked'))!==expected|| (clear&&expected!=='test'))throw Error();
+ if(clear&&v.exists())tx.delete(ref);
+ tx.set(role,{mode:'ready'})
+ });el('feedback').textContent='Ready. Do not enter the PIN yourself on the regular QR page.'}
+ catch{el('feedback').textContent='Could not prepare. Check connection and refresh.'}
+ }
+ el('prepare').onclick=()=>arm(true);
+ el('recover').onclick=()=>arm(false);
+ F.onSnapshot(F.collection(db,'requests'),{includeMetadataChanges:true},snap=>{
+ const box=el('pending');box.replaceChildren();
+ if(snap.metadata.fromCache){box.textContent='Checking requests…';return}
+ if(snap.empty)box.textContent='No pending requests';
+ snap.forEach(item=>{
+ const v=item.data(),row=document.createElement('p');
+ row.textContent=v.code+' · '+fmt(v.at)+' ';
+ for(const action of ['Approve','Dismiss']){
+ const b=document.createElement('button');b.textContent=action;
+ b.onclick=async()=>{
+ const approve=action==='Approve';
+ if(approve&&!confirm('Approve your own test code '+v.code+'?'))return;
+ try{await F.runTransaction(db,async tx=>{
+ const fresh=await tx.get(item.ref);
+ if(fresh.data()?.code!==v.code)throw Error();
+ if(approve){
+ if((await tx.get(role)).exists()||(await tx.get(ref)).exists())throw Error();
+ tx.set(role,{uid:item.id,mode:'test'})
+ }
+ tx.delete(item.ref)
+ });el('feedback').textContent=approve?'Browser approved.':'Request dismissed.'}
+ catch{el('feedback').textContent='Test needs locked access and empty progress. Refresh if the code changed.'}
+ };row.append(b,' ')
+ }
+ box.append(row)
+ })
+ },()=>el('pending').textContent='Requests unavailable. Check Firestore rules.');
+ el('revoke').onclick=async()=>{
+ if(!confirm('Disconnect the approved browser and keep progress?'))return;
+ try{await F.deleteDoc(role);el('feedback').textContent='Locked. Progress preserved.'}
+ catch{el('feedback').textContent='Could not disconnect.'}
+ };
+ el('panel').hidden=false;
+ F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
+ if(s.metadata.hasPendingWrites)return;
+ d=s.data()||{step:0};render(d);
+ let n=Math.floor(d.step/3);
+ live.textContent=s.metadata.fromCache?'Offline or reconnecting · Last saved view':'● Live · '+(n?'Last completion: Level '+n+' · '+fmt(d['t'+3*n]):'Waiting for the first completion');
+ if(!s.metadata.fromCache){if(n>previous)document.title='♥ Level '+n+' complete';previous=n}
+ },()=>{live.textContent='Disconnected. Reload and check access.'});
+ setInterval(()=>{if(d)render(d)},60000);
+ el('reset').onclick=async()=>{
+ if(!d||!d.step||prompt('Erase all progress for Alisha? Type RESET to confirm.')!=='RESET')return;
+ const step=d.step;
+ try{await F.runTransaction(db,async tx=>{const s=await tx.get(ref);if(s.data()?.step!==step)throw Error();tx.delete(ref)});document.title='Alisha · Journey dashboard'}catch{alert('Reset failed. Refresh and check progress.')}
+ }
+}).catch(()=>live.textContent='Cannot connect. Check config.js and network.')
+</script></html>
