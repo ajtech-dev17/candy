@@ -168,19 +168,32 @@ function day(){
  const date=t=>{let d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
  return j.first?Math.max(1,1+(date(j.step===18?j.last:Date.now())-date(j.first))/86400000):1
 }
+function reread(n){
+ if(!Number.isInteger(n)||n<0||n>=6||3*(n+1)>j.step)return;
+ const a=data.notes[n];
+ page(`<small>✓ Completed · Level 0${n+1}</small>
+ <div class="art"><strong style="color:${n===5?'#ffe197':'#812436'}">${data.name[n]}</strong></div>
+ <h1>${a[0]}</h1><p>${a[1]}</p>
+ <div class="note"><small>Little challenge</small><p>${a[2]}</p></div>
+ <small>Secret word · 0${n+1}</small><div class="word" lang="ur" dir="rtl">${a[3]}</div>
+ <button class="primary" onclick="dashboard()">← Back to our journey</button>`,themes[n]);
+ $('.art').style.backgroundImage='url("'+data.art[n]+'")'
+}
 function dashboard(){
  const n=Math.floor(j.step/3);
  page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet<br><em>little journey</em></h1>
  <div class="progress">${'♥'.repeat(n)}${'♡'.repeat(6-n)}</div>
  <div id="candyBox" aria-live="polite"></div>
- <div class="note">${Array.from({length:6},(_,i)=>`<div style="display:flex;justify-content:space-between;padding:9px 5px;color:${i===n?'#ffe197':'#ffebdd'}">Level 0${i+1}<span>${i<n?'✓ Completed':i>n?'Locked':j.step%3?'In progress ♥':'Enter PIN'}</span></div>`).join('')}</div>
+ <div class="note">${Array.from({length:6},(_,i)=>i<n?
+ `<button type="button" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 5px;border-bottom:1px solid #ffffff30;color:#ffe197;letter-spacing:1px" onclick="reread(${i})"><span>✓ Level 0${i+1}</span><span>Read again →</span></button>`:
+ `<div style="display:flex;justify-content:space-between;padding:9px 5px;color:${i===n?'#ffe197':'#ffebdd'}">Level 0${i+1}<span>${i>n?'Locked':j.step%3?'In progress ♥':'Enter PIN'}</span></div>`).join('')}</div>
  <button class="primary" onclick="${n===6?'question()':'show('+n+')'}">${n===6?'Final letter':(j.step%3?'Continue':'Unlock')+' level '+(n+1)} →</button>
  ${cloud?'<p class="fine">Progress saved online ♥</p>':`<p class="fine">Saved in this browser. Keep a backup before switching phones or clearing data.</p>
  <button onclick="backup()">Save backup</button><button onclick="restore()">Restore backup</button>`} <br><button onclick="location.reload()">Lock ↗</button>`)
 }
 function finish(n){
  if(j.step!==3*n+2)return dashboard();
- page(`<small>Level 0${n+1} · One last check</small><h1>Saari kha <em>li hain?</em></h1><p dir="rtl">ایک بھی میرے لیے نہیں بچائی؟ 🥺❤️</p><p>Confirm karne ke baad yeh level band ho jayega.</p><button class="primary" onclick="completeLevel(${n})">Haan, level complete ♥</button><br><button onclick="show(${n})">Abhi baqi hain</button>`,themes[n])
+ page(`<small>Level 0${n+1} · One last check</small><h1>Saari kha <em>li hain?</em></h1><p dir="rtl">ایک بھی میرے لیے نہیں بچائی؟ 🥺❤️</p><p>Level complete ho jayega. Letter dobara bhi parh sakti ho ♥</p><button class="primary" onclick="completeLevel(${n})">Haan, level complete ♥</button><br><button onclick="show(${n})">Abhi baqi hain</button>`,themes[n])
 }
 async function completeLevel(n){
  if(!await advance(3*n+2))return;
@@ -269,7 +282,7 @@ function writeBack(yes){
  page(`<small>✦ &nbsp; Alisha’s letter &nbsp; ✦</small><h1>${yes?'Yes, <em>forever</em>':'From <em>my heart</em>'}</h1>
  <div id="paper"><label for="response">My reply to you</label>
  <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Jo dil mein hai, yahan likho…"></textarea>
- <div id="faces">${['❤️','🥹','🐥','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
+ <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
  <p id="hint" role="status">WhatsApp mein number aur message check karke Send dabao ♥</p>
  <button class="primary" id="sendReply">Open WhatsApp ↗</button><br>
  <button id="copyReply">Copy message</button><br><button onclick="ending(false,${yes})">Finish journey</button>${nav('question()')}`);
