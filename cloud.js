@@ -6,7 +6,7 @@ window.connect=async function(admin,ready){
  await A.setPersistence(auth,admin?A.browserSessionPersistence:A.browserLocalPersistence);
  await auth.authStateReady();
  if(!admin){
-  ready({F,ref,db,authorize:async(proof,waiting)=>{
+  ready({F,ref,db,uid:()=>auth.currentUser?.uid,authorize:async(proof,waiting)=>{
    const user=auth.currentUser||(await A.signInAnonymously(auth)).user;
    try{await F.getDocFromServer(ref);return}
    catch(e){if(e.code!=='permission-denied')throw e}
@@ -54,7 +54,10 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
  function draw(){
   const status=owner?'':statusFor(state?.n??0,online&&!!state);
   const box=document.getElementById('candyBox');
+  const dock=!owner&&document.getElementById('dock');
+  if(dock)dock.replaceChildren();
   if(!box)return;
+  const sticky=dock&&document.getElementById('finishCandy');
   box.style.cssText='margin:16px auto;padding:16px;border-radius:20px;background:'+(owner?'white':'#32091d66')+';text-align:center;line-height:1.6';
   if(!state){box.textContent=message||'🍬 Connecting…';return}
   const {n,enabled,times}=state;
@@ -63,7 +66,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
   function btn(label,action,disabled=false){
    const b=document.createElement('button');b.textContent=label;b.disabled=disabled||locked||!online;
    if(!owner)b.className='primary';
-   b.style.margin='4px';b.onclick=()=>change(action);box.append(b)
+   b.style.margin='4px';b.onclick=()=>change(action);(sticky?dock:box).append(b)
   }
   if(owner){
    const days={},list=[];
@@ -77,10 +80,16 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
    box.insertAdjacentHTML('beforeend','<details '+(open?'open':'')+'><summary>Daily totals & history</summary>'+Object.entries(days).map(([d,v])=>d+' · '+v).join('<br>')+'<hr>'+list.join('<br>')+'</details>')
   }else{
    box.insertAdjacentHTML('beforeend',status);
-   btn(n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||n>=cap());
+   if(box.dataset?.final)return;
+   if(sticky){
+    const count=document.createElement('div');
+    count.textContent=n+' / '+cap()+' · '+Math.max(0,cap()-n)+' baqi';
+    dock.append(count)
+   }
+   btn(cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||n>=cap());
    box.insertAdjacentHTML('beforeend','<div style="font-size:13px">Har tap ka waqt admin ko nazar aayega.</div>')
   }
-  const note=document.createElement('div');note.textContent=online?message:'Offline · Check connection or access';box.append(note)
+  const note=document.createElement('div');note.textContent=online?message:'Offline · Check connection or access';(sticky?dock:box).append(note)
  }
  async function change(action){
   if(locked||!online)return;
@@ -100,7 +109,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
     }
     tx.set(ref,v)
    });
-   message=owner?'Saved':'Tum se meethi koi candy nahi ♥';
+   message=owner?'Saved':'✓ Saved · Tum se meethi koi candy nahi ♥';
    if(!owner&&document.getElementById('candyBox')){draw();rain()}
   }catch{message='Check the count and connection before retrying.'}
   finally{setTimeout(()=>{locked=false;draw()},owner?100:1200)}
