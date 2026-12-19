@@ -133,7 +133,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
    box.insertAdjacentHTML('beforeend',status);
    if(box.dataset?.final)return;
    const used=today(times);
-   box.insertAdjacentHTML('beforeend','<div>Today · '+used+' / 5 · Pakistan</div>');
+   box.insertAdjacentHTML('beforeend',typeof dailyCandy==='function'?dailyCandy(used):'<div>Today · '+used+' / 5 · Pakistan</div>');
    if(sticky){
     const count=document.createElement('div');
     count.textContent=n+' / '+cap()+' · '+Math.max(0,cap()-n)+' baqi';

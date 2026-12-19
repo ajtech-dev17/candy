@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=activity1"></script><script src="device.js"></script>
+<script src="config.js"></script><script src="cloud.js?v=sweets2"></script><script src="device.js"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -133,6 +133,23 @@ body.keyEntry main.wideReply section:has(#response){width:min(95vw,780px);grid-t
 body.keyEntry main.wideReply section #paper{grid-area:1/1/3/2;padding:3px}
 body.keyEntry main.wideReply section #hint{grid-area:1/2/2/4}
 body.keyEntry main.wideReply #paper label{display:none}
+#loveLine,.wish{color:#ffe2ad;font:italic clamp(15px,2.2dvh,19px)/1.22 Georgia;max-width:34ch;margin:0 auto}
+.sweets{display:flex;align-items:center;justify-content:center;gap:5px}
+.sweets span{font-size:17px}.emptySweet{filter:grayscale(1);opacity:.4}
+.sweets b{font-size:12px;color:#ffe6bb;margin-left:5px}
+.care{font-size:12px;color:#ffe2ad;line-height:1.3}
+#untilMorning{font-variant-numeric:tabular-nums}
+#lostLink{position:fixed;top:2px;left:50%;transform:translateX(-50%);z-index:20;background:#ffdb99;color:#481126;border-radius:8px;font:600 12px system-ui;padding:4px 8px}
+.seal{display:grid;place-items:center;width:min(32vw,20dvh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 20%,#ffdbac,#e7a558);box-shadow:0 0 45px #ffc37377,inset 0 0 0 5px #fff3;border:2px solid #fff0bb;color:#821935;font-size:min(15vw,10dvh)}
+@media(prefers-reduced-motion:no-preference){.seal{animation:heartBloom 1s ease-out}.sweet{animation:heartBloom .4s ease-out}}
+@keyframes heartBloom{from{transform:scale(.5);opacity:0}65%{transform:scale(1.08)}}
+#faces button[aria-pressed=true]{background:#f5bd91;box-shadow:inset 0 0 0 2px #993953}
+#reader .preview{font:16px/1.35 system-ui;white-space:pre-wrap}
+#reader:has(.preview) footer button{padding:6px;font-size:13px}
+#reader:has(.preview) header h2{font-size:20px}
+#reader:has(.preview) #pageNum{white-space:nowrap;font-size:12px}
+@media(max-height:670px){#loveLine{font-size:14px}.sweets span{font-size:14px}}
+@media(max-height:640px){main section:has(#clock) .mail{display:none}main section:has(#clock){gap:4px}}
 body.keyEntry{padding:0;min-height:0}
 body.keyEntry :is(#sound,#guideBtn),body.keyEntry main section>:not(form){display:none}
 body.keyEntry main{position:fixed;top:var(--keyTop);left:0;width:100%;height:var(--keySpace);display:grid;place-items:center;margin:0;padding:0}
@@ -143,7 +160,7 @@ body.keyEntry #pins b{height:40px;line-height:40px}
 body.keyEntry #err{margin:2px auto;line-height:1.15;min-height:16px}
 body.keyEntry form button{margin:0;min-height:38px;padding:8px 14px}
 </style>
-<button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
+<div id="lostLink" hidden role="status">Offline · Internet check karo</div><button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
 <dialog id="reader" aria-labelledby="bookTitle">
 <header><h2 id="bookTitle"></h2><button id="closeBook" onclick="this.closest('dialog').close()">Close ×</button></header>
 <style>
@@ -195,15 +212,15 @@ Ek din mein zyada se zyada 5 candies gin sakti ho. Agar “Today” ke saamne 3/
  book(ur?'کینڈی کی گنتی':'Candy ki ginti',pair.map(p=>p[ur?1:0]),'help',keep)
 }
 let repage=()=>{};
-function book(title,parts,mode='',partStart=0){
+function book(title,parts,mode='',partStart=0,confirmReply=null){
  const modal=document.getElementById('reader'),leaf=document.getElementById('leaf'),prev=document.getElementById('prevPage'),next=document.getElementById('nextPage');
  document.getElementById('bookTitle').textContent=title;
  leaf.className=mode;leaf.lang=mode==='word'?'ur':'en';leaf.dir=mode==='word'?'rtl':'auto';
- const help=mode==='help',rtl=help&&guideLang==='ur';
+ const preview=mode==='preview',help=mode==='help',rtl=help&&guideLang==='ur';
  document.getElementById('languages').hidden=!help;
  document.getElementById('romanTab').setAttribute('aria-pressed',String(!rtl));
  document.getElementById('urduTab').setAttribute('aria-pressed',String(rtl));
- document.getElementById('closeBook').textContent=rtl?'بند کریں ×':'Close ×';
+ document.getElementById('closeBook').textContent=rtl?'بند کریں ×':preview?'Edit ✎':'Close ×';
  document.getElementById('bookFoot').dir=rtl?'rtl':'ltr';
  prev.textContent=rtl?'→ پچھلا':'← Previous';
  if(help){leaf.lang=rtl?'ur':'ur-Latn';leaf.dir=rtl?'rtl':'ltr'}
@@ -212,7 +229,7 @@ function book(title,parts,mode='',partStart=0){
  function draw(){
   if(help)guidePart=pages[i].part;
   leaf.textContent=pages[i].text;prev.disabled=i===0;
-  next.textContent=rtl?(i===pages.length-1?'مکمل ✓':'اگلا ←'):i===pages.length-1?'Done ✓':'Next →';
+  next.textContent=rtl?(i===pages.length-1?'مکمل ✓':'اگلا ←'):i===pages.length-1?(preview?'Open WhatsApp':'Done ✓'):'Next →';
   document.getElementById('pageNum').textContent=(i+1)+' / '+pages.length
  }
  repage=()=>{
@@ -221,7 +238,7 @@ function book(title,parts,mode='',partStart=0){
   leaf.textContent='';
   const available=Math.max(52,Math.floor(innerHeight*.90)-modal.offsetHeight-12);
   parts.forEach((txt,part)=>{
-   const words=String(txt).match(/\S+\s*/gu)||[''];let start=0;
+   const words=preview?Array.from(String(txt)):(String(txt).match(/\S+\s*/gu)||['']);let start=0;
    while(start<words.length){
     let low=start+1,hi=words.length;
     while(low<hi){
@@ -234,7 +251,7 @@ function book(title,parts,mode='',partStart=0){
   });draw()
  };
  prev.onclick=()=>{if(i>0){i--;draw()}};
- next.onclick=()=>{if(i===pages.length-1)modal.close();else{i++;draw()}};
+ next.onclick=()=>{if(i===pages.length-1){modal.close();if(confirmReply)confirmReply()}else{i++;draw()}};
  modal.onclose=()=>{leaf.textContent='';prev.onclick=next.onclick=null;repage=()=>{}};
  repage()
 }
@@ -284,7 +301,8 @@ function play(){
  function tick(){const t=audio.currentTime;if(step%6===0)tone([48,50,45,41][step/6],t,.043);tone(notes[step],t,.036);step=(step+1)%24}
  tick();loop=setInterval(tick,590)
 }
-music.onclick=()=>{sound=!sound;music.textContent='♫ Music '+(sound?'on':'off');music.setAttribute('aria-pressed',sound);if(sound){prepare();play()}else{clearInterval(loop);audio?.suspend()}};
+try{if(window.self===window.top&&localStorage.getItem('six.music')==='off'){sound=false;music.textContent='♫ Music off';music.setAttribute('aria-pressed','false')}}catch{}
+music.onclick=()=>{sound=!sound;try{if(window.self===window.top)localStorage.setItem('six.music',sound?'on':'off')}catch{}music.textContent='♫ Music '+(sound?'on':'off');music.setAttribute('aria-pressed',sound);if(sound){prepare();play()}else{clearInterval(loop);audio?.suspend()}};
 document.addEventListener('visibilitychange',()=>{if(!data||!sound)return;if(document.hidden){clearInterval(loop);audio?.suspend()}else{prepare();play()}});
 
 let restingHeight=innerHeight;
@@ -320,7 +338,7 @@ function fitScreen(){
  const style=getComputedStyle(document.body),dock=$('#dock');
  const space=innerHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-dock.offsetHeight-12;
  const h=section.offsetHeight;
- if(h>space&&h>0)section.style.zoom=Math.max(.76,Math.floor(100*space/h)/100)
+ if(h>space&&h>0)section.style.zoom=Math.max(.45,Math.floor(100*space/h)/100)
 }
 let layoutFrame;
 function queueFit(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(fitScreen)}
@@ -340,10 +358,78 @@ function page(html,tone='#862c46'){
 }
 function nav(back){return '<div class="nav"><button onclick="'+back+'">← '+(back==='dashboard()'?'Journey':'Back')+'</button><button onclick="lockGift()">Lock ↗</button></div>'}
 function mail(closed=false){return '<div aria-hidden="true" class="mail '+(closed?'closed':'')+'"><b>Alisha</b><span>♥</span></div>'}
+const loveNotes=[
+'Tumhari hansi meri pasandeeda awaaz hai.',
+'Tum se baat ho to din aur bhi pyara lagta hai.',
+'Kaash aaj ki chai tumhare saath hoti.',
+'Tumhari chhoti chhoti baatein bhi yaad rehti hain.',
+'Tum khush hoti ho to mera dil bhi muskura deta hai.',
+'Aaj ki sab se pyari soch bhi tum ho.',
+'Tumhare saath khamoshi bhi achhi lagti hai.',
+'Meri har dua mein tumhari khushi shamil hai.',
+'Tumhari ek muskurahat aur mera din ban gaya.',
+'Tum meri kahani ka sab se pyara hissa ho.',
+'Tum saath ho to aam sa din bhi khaas hai.',
+'Tumhari yaad aayi aur main muskura diya.',
+'Tumhara khayal rakhna mujhe achha lagta hai.',
+'Meri jaan, aaj ka yeh chhota sa dil tumhare naam.'
+];
+function loveDay(){return Math.floor((Date.now()+18000000)/86400000)}
+function loveLine(){return 'Alisha, '+loveNotes[loveDay()%loveNotes.length].replace(/^./,x=>x.toLowerCase())+' ♥'}
+function dailyCandy(used){
+ const dots=Array.from({length:5},(_,i)=>'<span aria-hidden="true" class="'+(i<used?'sweet':'emptySweet')+'">🍬</span>').join('');
+ return '<div class="sweets">'+dots+' <b>'+used+'/5 today</b></div>'+(used>=5?'<div class="care">Bas meri jaan, aaj ke liye itna hi. Mujhe tumhari sehat ka khayal hai. ♥<br>Kal ki ginti tak <time id="untilMorning" aria-live="off">'+remainingTime()+'</time> · PKT</div>':'')
+}
+function remainingTime(){
+ const s=86400-Math.floor((Date.now()+18000000)%86400000/1000);
+ return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')
+}
+let lastDay=loveDay();
+function refreshDay(){
+ if(lastDay!==loveDay()){
+  lastDay=loveDay();if($('#loveLine'))$('#loveLine').textContent=loveLine();
+  if($('#candyBox'))drawCandy?.()
+ }
+ const clock=$('#untilMorning');if(clock)clock.textContent=remainingTime()
+}
+setInterval(refreshDay,1000);
+document.addEventListener('visibilitychange',refreshDay);
+function connection(){document.getElementById('lostLink').hidden=navigator.onLine!==false}
+window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
+function celebrate(n){
+ const last=n===5;
+ page('<small>✓ Level 0'+(n+1)+' complete · Saved</small><div class="seal">♥</div><h1>Alisha, <em>'+ (last?'meri jaan':'tum kamaal ho!')+'</em></h1><p class="wish">'+(last?'Chhay khat, pachaas candies aur ek baat jo dil se kehni hai…':'Ek aur yaad hamari ho gayi. Tumhari muskurahat ka soch kar main bhi muskura diya. ♥')+'</p><button class="primary" onclick="'+(last?'question()':'dashboard()')+'">'+(last?'Open your surprise ♥':'Our journey →')+'</button><button onclick="lockGift()">Lock ↗</button>',themes[n])
+}
+function replyKey(){return 'six.reply.'+j.first}
+function getDraft(){
+ if(window.self!==window.top||demoVisit)return;
+ try{
+ const x=JSON.parse(localStorage.getItem(replyKey()));
+ if(x&&typeof x.text==='string'&&typeof x.icons==='string'){
+ draft=x.text.slice(0,1000);reaction=x.icons;return x
+ }
+ }catch{}
+}
+function saveDraft(yes){
+ if(window.self!==window.top||demoVisit)return false;
+ try{
+ if(draft||reaction)localStorage.setItem(replyKey(),JSON.stringify({text:draft,icons:reaction,yes}));
+ else localStorage.removeItem(replyKey());
+ return true
+ }catch{return false}
+}
+let returnChoice=null;
+function returned(){
+ if(returnChoice===null||document.hidden||!$('#response'))return;
+ const yes=returnChoice;returnChoice=null;
+ page('<small>For Alisha · ♥</small>'+mail()+'<h1>Shukriya, <em>meri jaan</em></h1><p>Apne dil ki baat likhne ke liye shukriya. ♥</p><p class="fine">WhatsApp mein check kar lena ke message send ho gaya hai.</p><button class="primary" onclick="ending(false,'+yes+')">Finish journey →</button><button onclick="writeBack('+yes+')">Edit reply</button>')
+}
+document.addEventListener('visibilitychange',returned);window.addEventListener('focus',returned);window.addEventListener('pageshow',returned);
+
 function intro(){
  count=0;music.hidden=false;play();buzz();
  page('<small>✦ &nbsp; Just for you &nbsp; ✦</small>'+mail()+'<p id="typed"></p><button class="primary" onclick="dashboard()">Begin our story →</button><br><button onclick="lockGift()">Lock ↗</button>');
- const line='Alisha, this little world belongs to you.';
+ const line=loveLine();
  if(reduced)$('#typed').textContent=line;
  else{let i=0;typing=setInterval(()=>{if(++i>18)$('#typed').textContent=line.slice(0,i-18);if(i>=line.length+18)clearInterval(typing)},56)}
 }
@@ -410,8 +496,8 @@ async function resume(){
  watchAccess(cloud);
  if(!j.step)return intro();
  music.hidden=false;play();
- if(j.step===18)return question();
- if(j.step%3)return show(Math.floor(j.step/3));
+ if(j.step===18){const saved=getDraft();return saved?writeBack(!!saved.yes):question()}
+ if(j.step%3){show(Math.floor(j.step/3));const welcome=document.createElement('p');welcome.id='loveLine';welcome.textContent=loveLine();main.querySelector('small').after(welcome);return}
  dashboard()
 }
 function day(){
@@ -429,7 +515,7 @@ function reread(n){
 }
 function dashboard(){
  const n=Math.floor(j.step/3);
- page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet <em>journey</em></h1>
+ page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet <em>journey</em></h1><p id="loveLine">${loveLine()}</p>
  <div class="levels">${targets.slice(1).map((t,i)=>{
   const done=i<n,current=i===n;
   return `<button class="${done?'done':current?'now':''}" ${done?'onclick="reread('+i+')"':current?'onclick="show('+i+')"':'disabled'}>${done?'✓ ':''}Level ${i+1}<span>${done?'Read again':current?(j.step%3?'Continue':'Enter code'):'Locked'}</span></button>`
@@ -446,7 +532,7 @@ function finish(n){
 async function completeLevel(n){
  if(!meets(n))return show(n);
  if(!await advance(3*n+2))return;
- buzz();rain();if(n===5)question();else dashboard()
+ buzz();rain();celebrate(n)
 }
 function gate(n){if(j.step!==3*n)return dashboard();
  page(`<small>For Alisha · Chapter 0${n+1} of 06</small><h1>Unlock <em>Chapter ${n+1}</em></h1>`+form.outerHTML.replace('Enter your secret PIN','Enter your 5-character code').replace('Open my letter','Unlock chapter')+nav('dashboard()'),themes[n]);
@@ -507,26 +593,37 @@ function rain(){
  document.body.append(f);setTimeout(()=>f.remove(),6500)}
 }
 function writeBack(yes){
+ returnChoice=null;getDraft();
  if(yes){buzz();rain()}
  page(`<small>✦ &nbsp; Alisha’s letter &nbsp; ✦</small><h1>${yes?'Yes, <em>forever</em>':'From <em>my heart</em>'}</h1>
  <div id="paper"><label for="response">My reply to you</label>
  <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Jo dil mein hai, yahan likho…"></textarea>
- <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
+ <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(reaction.includes(x))+'">'+x+'</button>').join('')}</div></div>
  <p id="hint" role="status">WhatsApp mein number aur message check karke Send dabao ♥</p>
- <button class="primary" id="sendReply">Open WhatsApp ↗</button><br>
+ <button class="primary" id="sendReply">Preview reply →</button><br>
  <button id="copyReply">Copy message</button><br><button onclick="ending(false,${yes})">Finish journey</button>${nav('question()')}`);
  const field=$('#response'),hint=$('#hint');
- field.value=draft;field.oninput=()=>draft=field.value;
- for(let b of $('#faces').children)b.onclick=()=>{reaction=reaction===b.textContent?'':b.textContent;for(let x of $('#faces').children)x.setAttribute('aria-pressed',x.textContent===reaction);buzz()};
+ field.value=draft;
+ function keep(){
+  hint.textContent=saveDraft(yes)?(draft||reaction?'✓ Draft saved on this device · Preview se pehle edit kar sakti ho':'Apna jawab likho ♥'):'Draft sirf is tab mein hai. Copy kar lena.'
+ }
+ if(draft||reaction)keep();
+ field.oninput=()=>{draft=field.value;keep()};
+ for(let b of $('#faces').children)b.onclick=()=>{reaction=reaction.includes(b.textContent)?reaction.replace(b.textContent,''):reaction+b.textContent;keep();for(let x of $('#faces').children)x.setAttribute('aria-pressed',reaction.includes(x.textContent));buzz()};
  function message(){
  if(!yes&&!draft.trim()&&!reaction){hint.textContent='Pehle apna jawab likho ya emoji chuno ♥';field.focus();return ''}
  const reply=[yes?'Yes, forever ❤️':'',draft.trim(),reaction].filter(Boolean).join('\n');
  return 'Maine saare 6 levels complete kar liye! ♥\n\n'+reply+'\n\nFrom Alisha'
  }
- $('#sendReply').onclick=()=>{let msg=message();if(!msg)return;buzz();window.open('https://wa.me/'+window.replyNumber+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');hint.textContent="WhatsApp mein Send dabao. Agar chat na khule to Copy message use karo."};
+ $('#sendReply').onclick=()=>{let msg=message();if(!msg)return;field.blur();
+ book('WhatsApp preview',[msg],'preview',0,openChat)
+ };
+ function openChat(){const msg=message();if(!msg)return;buzz();returnChoice=yes;window.open('https://wa.me/'+window.replyNumber+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');hint.textContent="WhatsApp mein Send dabao. Agar chat na khule to Copy message use karo."};
  $('#copyReply').onclick=async()=>{let msg=message();if(!msg)return;try{await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'}catch{hint.textContent='Select your text and copy it manually.';field.select()}}
 }
 function ending(sent,yes=false){
+ returnChoice=null;
+ try{if(window.self===window.top&&!demoVisit)localStorage.removeItem(replyKey())}catch{}
  page(`<small>✦ &nbsp; Always yours &nbsp; ✦</small>${mail(sent)}
  <h1>You have officially<br><em>stolen my heart.</em></h1>
  <details ${start?'':'open'}><summary>Our first day together</summary><input type="date" aria-label="Our first day together" id="date"></details><output id="clock"></output>
