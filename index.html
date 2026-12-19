@@ -123,36 +123,143 @@ main section:has(#finishCandy) .actions,main section:has(#finishCandy) .nav,main
 </style>
 <button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
 <dialog id="reader" aria-labelledby="bookTitle">
-<header><h2 id="bookTitle"></h2><button onclick="this.closest('dialog').close()">Close ×</button></header>
+<header><h2 id="bookTitle"></h2><button id="closeBook" onclick="this.closest('dialog').close()">Close ×</button></header>
+<style>
+#languages{display:flex;gap:4px;margin:10px 0 0;background:#76204011;padding:4px;border-radius:16px}
+#languages button{flex:1;border:0;min-height:40px;padding:5px}
+#languages button[aria-pressed=true]{background:#741f40;color:#fff1dd}
+#languages button[lang=ur]{font-size:19px}
+#reader #leaf.help[lang=ur]{font:18px/1.7 "Noto Naskh Arabic","Geeza Pro","Segoe UI",serif;text-align:right}
+#reader footer[dir=rtl] button{font-size:16px}
+</style>
+<div id="languages" hidden role="group" aria-label="Guide language"><button id="romanTab" onclick="guide('roman')">Roman Urdu</button><button id="urduTab" lang="ur" onclick="guide('ur')">اردو</button></div>
 <article id="leaf"></article>
-<footer><button id="prevPage">← Previous</button><span id="pageNum" aria-live="polite"></span><button id="nextPage">Next →</button></footer>
+<footer id="bookFoot"><button id="prevPage">← Previous</button><span id="pageNum" aria-live="polite"></span><button id="nextPage">Next →</button></footer>
 </dialog>
 <script>
-function guide(){
- book('Journey guide',[
- '01   Shuru kaise karein?\n\nApna 4-digit PIN likho. Apne phone par Remember this device select kar sakti ho. Device unlock na chale to PIN use karo.\n\nBegin our story dabao. Map se pehla level chuno, uska 5-character code likho aur Unwrap candy dabao.',
- '02   Candy kaise count karein?\n\nEk candy khane ke baad “Maine ek candy kha li” ek baar dabao. Saved ka intezar karo. Admin ko count aur waqt nazar aata hai.\n\nRoz sirf 5 candies, sab levels mila kar. Pakistan mein raat 12 baje naya din shuru hota hai. Purani progress save rehti hai.',
- '03   Level map · 50 candies\n\nLevel 1     8 candies   ·   total 8\nLevel 2     8 candies   ·   total 16\nLevel 3     8 candies   ·   total 24\nLevel 4     8 candies   ·   total 32\nLevel 5     9 candies   ·   total 41\nLevel 6     9 candies   ·   total 50\n\nPehle din 5/8 hoga. Agle din 3 aur count karne par Level 1 ka target poora hoga.',
- '04   Agla level\n\nLetter, Challenge aur Secret word ke alag buttons hain. Target poora ho to Complete level dabao aur confirm karo. Phir agle level ka code likho.\n\nAaj ki 5 mein se 3 khayi hain to agle level mein sirf 2 aur count hongi. Read again se purana letter khul jayega.',
- '05   Wapas kaise aana hai?\n\nInternet aur wahi browser use karo. Website band karne ke baad QR ya saved link se wapas aao. Browser data clear mat karna. Lock se device ka saved unlock hat jata hai.\n\n5 baar ghalat PIN ya code par 15 minute rukna hoga. 5 minute kuch na karo to screen lock ho jayegi.',
- '06   Final letter ♥\n\n6 levels complete karo, phir Final letter kholo. Apna jawab likho aur Open WhatsApp dabao. Number aur message check karke khud Send dabana.\n\nAgar WhatsApp na khule to Copy message se jawab copy kar lo.'
- ],'help')
+let guideLang='roman',guidePart=0;
+function guide(lang=guideLang){
+ const keep=document.getElementById('reader').open?guidePart:0;
+ guideLang=lang;
+ const ur=lang==='ur';
+ const pair=[
+ [`Alisha, pehla khat kholein? ♥
+
+Apna 4-digit PIN likho aur “Open my letter” dabao. Phir “Begin our story” se Level 1 chuno.
+
+Us level ka 5-character code likho aur “Unwrap candy” dabao. Tumhara pehla khat khul jayega.`,
+ `علیشہ، پہلا خط کھولیں؟ ♥
+
+اپنا چار ہندسوں والا پِن لکھو اور “Open my letter” دباؤ۔ پھر “Begin our story” دبا کر پہلا لیول چنو۔
+
+اس لیول کا پانچ حروف یا ہندسوں والا کوڈ لکھو اور “Unwrap candy” دباؤ۔ تمہارا پہلا خط کھل جائے گا۔`],
+ [`Ek candy, ek tap 🍬
+
+Jab bhi ek candy khao, “Maine ek candy kha li” sirf ek baar dabao. “Saved” aa jaye to samjho candy gin li gayi. Mujhe bhi ginti aur waqt nazar aayega.
+
+Din bhar mein 5 candies tak gin sakti ho. Paanchon khana zaroori nahi. Apni marzi se, aaram se khao. ♥`,
+ `ایک کینڈی، ایک بار بٹن دباؤ 🍬
+
+جب بھی ایک کینڈی کھاؤ، “Maine ek candy kha li” صرف ایک بار دباؤ۔ “Saved” آ جائے تو سمجھو کینڈی گن لی گئی۔ مجھے بھی گنتی اور وقت نظر آئے گا۔
+
+ایک دن میں زیادہ سے زیادہ ۵ کینڈیاں گن سکتی ہو۔ پانچوں کھانا ضروری نہیں۔ جب دل چاہے، آرام سے کھاؤ۔ ♥`],
+ [`Paanch ke baad button kyun ruk gaya?
+
+Pehle level ke liye 8 candies chahiye. Aaj 5 ho gayin to 5/8 par ruk jao. Pakistan mein raat 12 baje button phir chalne lagega. Pehli 5 yaad rahengi.
+
+Kal 3 aur se Level 1 poora ho jayega. Usi din Level 2 mein 2 aur gin sakti ho. Level badalne se din ki limit nahi badalti.`,
+ `پانچ کے بعد بٹن کیوں رک گیا؟
+
+پہلے لیول کے لیے ۸ کینڈیاں چاہئیں۔ آج ۵ ہو گئیں تو باقی ۳ کل کے لیے رہنے دو۔ پاکستان میں رات ۱۲ بجے بٹن پھر کام کرے گا۔ پہلی ۵ کی گنتی محفوظ رہے گی۔
+
+کل ۳ اور سے پہلا لیول پورا ہو جائے گا۔ اسی دن دوسرے لیول میں ۲ اور گن سکتی ہو۔ لیول بدلنے سے روز کی حد نہیں بدلتی۔`],
+ [`Tumhare 6 level aur 50 candies
+
+Level 1   ·   8 candies   ·   kul 8
+Level 2   ·   8 candies   ·   kul 16
+Level 3   ·   8 candies   ·   kul 24
+Level 4   ·   8 candies   ·   kul 32
+Level 5   ·   9 candies   ·   kul 41
+Level 6   ·   9 candies   ·   kul 50
+
+Har level ki ginti poori ho to “Complete level” dabao, phir haan karo. Ab agla level chuno aur uska code likho.`,
+ `تمہارے ۶ لیول اور ۵۰ کینڈیاں
+
+پہلا لیول   ·   ۸ کینڈیاں   ·   کُل ۸
+دوسرا لیول   ·   ۸ کینڈیاں   ·   کُل ۱۶
+تیسرا لیول   ·   ۸ کینڈیاں   ·   کُل ۲۴
+چوتھا لیول   ·   ۸ کینڈیاں   ·   کُل ۳۲
+پانچواں لیول   ·   ۹ کینڈیاں   ·   کُل ۴۱
+چھٹا لیول   ·   ۹ کینڈیاں   ·   کُل ۵۰
+
+گنتی پوری ہو تو “Complete level” دباؤ، پھر ہاں کرو۔ اب اگلا لیول چنو اور اس کا کوڈ لکھو۔`],
+ [`Har khat mein ek raaz hai
+
+“Letter” se khat parho. “Challenge” mein tumhare liye ek chhota sa kaam hai. “Secret word” mein ek lafz chhupa hai.
+
+Kisi purane khat ki yaad aaye to “Journey” par jao aur us level ka “Read again” dabao. Dobara code nahi chahiye.`,
+ `ہر خط میں ایک راز ہے
+
+“Letter” سے خط پڑھو۔ “Challenge” میں تمہارے لیے ایک چھوٹا سا کام ہے۔ “Secret word” میں ایک لفظ چھپا ہے۔
+
+کبھی کوئی پرانا خط یاد آئے تو “Journey” پر جاؤ اور اُس لیول کا “Read again” دباؤ۔ دوبارہ کوڈ نہیں چاہیے۔`],
+ [`Jahan chhora tha, wahin se shuru karo
+
+Internet on rakho. Usi phone aur browser mein QR ya saved link kholo. Browser ka data clear mat karna.
+
+Apne phone par “Remember this device” chun sakti ho. Agar device unlock na chale to PIN likho. “Lock” dabane par agli baar PIN dobara chahiye hoga.`,
+ `جہاں چھوڑا تھا، وہیں سے شروع کرو
+
+انٹرنیٹ آن رکھو۔ اُسی فون اور براؤزر میں کیو آر کوڈ یا محفوظ کیا ہوا لنک کھولو۔ براؤزر کا ڈیٹا صاف مت کرنا۔
+
+اپنے فون پر “Remember this device” چن سکتی ہو۔ اگر فون سے اَن لاک نہ ہو تو پِن لکھو۔ “Lock” دبانے پر اگلی بار دوبارہ پِن دینا ہوگا۔`],
+ [`Agar screen lock ho jaye
+
+5 minute tak kuch na karo to screen lock ho jayegi. Fikr mat karo, jo ginti save ho chuki hai woh mehfooz hai.
+
+Agar lagataar 5 baar PIN ya code ghalat ho jaye to 15 minute ruk kar dobara koshish karo.`,
+ `اگر سکرین لاک ہو جائے
+
+۵ منٹ تک کچھ نہ کرو تو سکرین لاک ہو جائے گی۔ فکر مت کرو، جو گنتی محفوظ ہو چکی ہے وہ ضائع نہیں ہو گی۔
+
+اگر لگاتار ۵ بار پِن یا کوڈ غلط ہو جائے تو ۱۵ منٹ رک کر دوبارہ کوشش کرو۔`],
+ [`Aakhri khat tumhare naam ♥
+
+Chhay level poore hon to “Final letter” kholo. “Secret words” mein saare lafz ek saath parhna.
+
+Jo dil mein aaye, likho. “Open WhatsApp” dabao, number aur paighaam dekh lo, phir “Send” dabao. Agar WhatsApp na khule to “Copy message” se apna jawab copy kar lena.`,
+ `آخری خط تمہارے نام ♥
+
+تمام چھ لیول پورے ہو جائیں تو “Final letter” کھولو۔ “Secret words” میں سارے لفظ ایک ساتھ پڑھنا۔
+
+جو دل میں آئے، لکھو۔ “Open WhatsApp” دباؤ، نمبر اور پیغام دیکھ لو، پھر “Send” دباؤ۔ اگر واٹس ایپ نہ کھلے تو “Copy message” سے اپنا جواب کاپی کر لینا۔`]
+ ];
+ book(ur?'تمہاری رہنمائی':'Alisha ki guide',pair.map(p=>p[ur?1:0]),'help',keep)
 }
 let repage=()=>{};
-function book(title,parts,mode=''){
+function book(title,parts,mode='',partStart=0){
  const modal=document.getElementById('reader'),leaf=document.getElementById('leaf'),prev=document.getElementById('prevPage'),next=document.getElementById('nextPage');
  document.getElementById('bookTitle').textContent=title;
  leaf.className=mode;leaf.lang=mode==='word'?'ur':'en';leaf.dir=mode==='word'?'rtl':'auto';
+ const help=mode==='help',rtl=help&&guideLang==='ur';
+ document.getElementById('languages').hidden=!help;
+ document.getElementById('romanTab').setAttribute('aria-pressed',String(!rtl));
+ document.getElementById('urduTab').setAttribute('aria-pressed',String(rtl));
+ document.getElementById('closeBook').textContent=rtl?'بند کریں ×':'Close ×';
+ document.getElementById('bookFoot').dir=rtl?'rtl':'ltr';
+ prev.textContent=rtl?'→ پچھلا':'← Previous';
+ if(help){leaf.lang=rtl?'ur':'ur-Latn';leaf.dir=rtl?'rtl':'ltr'}
  if(!modal.open)modal.showModal();
  let pages=[],i=0;
  function draw(){
+  if(help)guidePart=pages[i].part;
   leaf.textContent=pages[i].text;prev.disabled=i===0;
-  next.textContent=i===pages.length-1?'Done ✓':'Next →';
+  next.textContent=rtl?(i===pages.length-1?'مکمل ✓':'اگلا ←'):i===pages.length-1?'Done ✓':'Next →';
   document.getElementById('pageNum').textContent=(i+1)+' / '+pages.length
  }
  repage=()=>{
   if(!modal.open)return;
-  const old=pages[i]||{part:0,start:0};pages=[];i=0;
+  const old=pages[i]||{part:partStart,start:0};pages=[];i=0;
   leaf.textContent='';
   const available=Math.max(52,Math.floor(innerHeight*.90)-modal.offsetHeight-12);
   parts.forEach((txt,part)=>{
