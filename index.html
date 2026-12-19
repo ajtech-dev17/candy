@@ -121,6 +121,18 @@ main section:has(#finishCandy) .actions,main section:has(#finishCandy) .nav,main
 #dock{display:flex;align-items:center;justify-content:center;width:95%;gap:8px}#dock button.primary{width:auto}
 }
 
+
+body.keyEntry main section:has(#response){display:grid;grid-template-columns:1.35fr 1fr;gap:7px;width:min(94vw,425px);align-items:center}
+body.keyEntry main section #paper{display:block;grid-area:1/1/2/-1;width:100%;padding:8px}
+body.keyEntry main section #hint{display:block;grid-area:2/1/3/-1;font:12px/1.24 system-ui;margin:0}
+body.keyEntry main section :is(#sendReply,#copyReply){display:block;min-height:40px;width:100%;margin:0;padding:6px 2px;font-size:13px}
+body.keyEntry #response{height:clamp(64px,calc(var(--keySpace) - 230px),190px);font-size:16px;padding:7px;margin:4px 0}
+body.keyEntry #paper label{margin:0;font-size:17px}
+body.keyEntry #faces button{min-height:35px;padding:2px}
+body.keyEntry main.wideReply section:has(#response){width:min(95vw,780px);grid-template-columns:1.1fr 1fr 1fr}
+body.keyEntry main.wideReply section #paper{grid-area:1/1/3/2;padding:3px}
+body.keyEntry main.wideReply section #hint{grid-area:1/2/2/4}
+body.keyEntry main.wideReply #paper label{display:none}
 body.keyEntry{padding:0;min-height:0}
 body.keyEntry :is(#sound,#guideBtn),body.keyEntry main section>:not(form){display:none}
 body.keyEntry main{position:fixed;top:var(--keyTop);left:0;width:100%;height:var(--keySpace);display:grid;place-items:center;margin:0;padding:0}
@@ -278,10 +290,11 @@ document.addEventListener('visibilitychange',()=>{if(!data||!sound)return;if(doc
 let restingHeight=innerHeight;
 function fitEntry(){
  const vv=window.visualViewport,available=vv?vv.height:innerHeight;
- const active=main.querySelector('form input[type=password]');
+ const active=main.querySelector('form input[type=password],#response');
  const editing=active&&(active===document.activeElement||document.body.classList.contains('keyEntry'));
  if(!editing)restingHeight=innerHeight;
  const compact=!!editing&&(innerHeight-available>80||restingHeight-available>80||available<330);
+ main.classList.toggle('wideReply',compact&&active.id==='response'&&innerWidth>=600&&available<300);
  const changed=compact!==document.body.classList.contains('keyEntry');document.body.classList.toggle('keyEntry',compact);if(compact||changed)queueFit();
  if(compact){
   main.style.setProperty('--keySpace',available+'px');
