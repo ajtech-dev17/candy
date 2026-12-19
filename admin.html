@@ -3,9 +3,35 @@
 *{box-sizing:border-box}body{background:#faf4ef;color:#40202e;font:16px/1.5 system-ui;margin:0}main{width:min(94%,900px);margin:5vh auto}header{background:linear-gradient(110deg,#42132b,#8b304a);padding:clamp(20px,5vw,48px);border-radius:24px;color:#fff6eb}h1{font:normal clamp(32px,6vw,56px) Georgia;margin:12px 0}small{letter-spacing:2px;color:#ffd9ac}button,input{font:inherit;padding:12px 18px;border:1px solid #dcc2bf;border-radius:12px}button{cursor:pointer;color:white;background:#72233c}input{display:block;margin:12px 0;width:100%}form,article{padding:20px;background:white;border-radius:18px;margin:14px 0}form{max-width:440px;margin:24px auto}article{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr;gap:10px;align-items:center}article b{color:#872943}span{display:block;font-size:13px;color:#775d69}progress{width:100%;accent-color:#ad495a;height:20px}#reset{background:transparent;color:#72233c}footer{display:flex;justify-content:space-between}#live{font-weight:bold;color:#6c2840}@media(max-width:650px){article{grid-template-columns:1fr 1fr;font-size:14px}}
 #studio{background:linear-gradient(112deg,#47142a,#842b46);color:#fff5eb;border-radius:19px;padding:22px;margin:16px 0}#studio h2{font:normal 28px Georgia;margin:0}#studio p{margin:7px 0 14px;font-size:15px}#studio button{background:#f9ddb0;color:#492032;font-weight:600}
 #viewer{width:min(96vw,720px);max-width:100%;height:94vh;height:94dvh;max-height:98dvh;border:none;border-radius:20px;padding:0;background:#351124;color:#ffebd0;overflow:hidden}#viewer::backdrop{background:#160711cf}#viewer nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}#viewer button{padding:7px 13px;font-size:14px}#viewer iframe{display:block;width:100%;height:calc(100% - 58px);border:0}body:has(dialog[open]){overflow:hidden}
-#viewer.phoneSim{width:min(390px,100vw);height:min(902px,100dvh);max-height:100dvh;max-width:100vw}#viewer.phoneSim nav{padding:0 6px;gap:4px}#viewer.phoneSim nav b{display:flex;align-items:center;gap:5px;font-size:12px}#viewer.phoneSim nav button{padding:9px 7px;font-size:12px}#viewer.phoneSim #nextSim{background:#ffe2ae;color:#561530}@media(max-width:600px){#viewer.phoneSim{width:100vw;height:100dvh;border-radius:0}}</style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
+#viewer.phoneSim{width:min(390px,100vw);height:min(902px,100dvh);max-height:100dvh;max-width:100vw}#viewer.phoneSim nav{padding:0 6px;gap:4px}#viewer.phoneSim nav b{display:flex;align-items:center;gap:5px;font-size:12px}#viewer.phoneSim nav button{padding:9px 7px;font-size:12px}#viewer.phoneSim #nextSim{background:#ffe2ae;color:#561530}@media(max-width:600px){#viewer.phoneSim{width:100vw;height:100dvh;border-radius:0}}#activity{margin:16px 0;background:#fff;border-radius:20px;padding:18px;border:1px solid #ecdcd5}
+#activity .ahead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;font:23px Georgia}
+#presence{font:600 13px system-ui;padding:6px 11px;border-radius:20px;background:#f4eeeb}
+#presence.on{background:#dff6ea;color:#166247}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px;margin:16px 0}
+.stats div{background:#faf5f1;border-radius:12px;padding:12px;font-size:13px}
+.stats strong{display:block;font-size:15px;margin-top:6px;color:#721e40}
+#activity summary{cursor:pointer;font-weight:600;font-size:14px}
+#monitorNote,#historyRows{font-size:13px}#historyRows{max-height:260px;overflow:auto}
+#historyRows div{border-bottom:1px solid #ecdcd5;padding:8px 0}
+#alertLine{background:#fff0dc;padding:10px;border-radius:10px;margin-bottom:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:min(92%,440px);z-index:50;background:#4c1230;color:#fff6e9;border-radius:14px;padding:16px;text-align:center;box-shadow:0 5px 24px #32091d33;pointer-events:none}
+</style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
 <form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
-<p id="live" role="status"></p><div id="panel" hidden><div id="candyBox"></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button> <button id="simulation" style="margin-top:8px">Alisha Simulation · 5/day</button></div>
+<p id="live" role="status"></p><div id="panel" hidden><section id="activity">
+ <div class="ahead"><b>Alisha’s activity</b><span id="presence">Checking…</span></div>
+ <div class="stats">
+  <div>First recorded login<strong id="firstLogin">—</strong></div>
+  <div>Last login<strong id="lastLogin">—</strong></div>
+  <div>Last seen<strong id="lastSeen">—</strong></div>
+  <div>Wrong attempts<strong id="fails">—</strong></div>
+ </div>
+ <div id="alertLine" role="status">Waiting for new activity</div>
+ <details><summary>Login history &amp; attempts · Pakistan time</summary><div id="historyRows"></div></details>
+ <p id="monitorNote">Online is estimated from recent activity. History starts with this update.</p>
+ <button type="button" id="notifyMe">Enable browser alerts</button>
+</section>
+<div id="toast" role="status" hidden></div>
+<div id="candyBox"></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button> <button id="simulation" style="margin-top:8px">Alisha Simulation · 5/day</button></div>
 <dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog><section style="padding:18px;background:white;margin:16px 0;border-radius:16px"><b>Gift access</b><p id="mode">Checking…</p>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
@@ -13,7 +39,7 @@
 <p>Clears test levels and disconnects your test browser. The first regular QR visit with the correct PIN gets access. Keep the PIN private.</p>
 <button id="recover" disabled>Change phone · keep progress</button>
 <button id="revoke">Lock access</button></section><progress max="6" value="0"></progress><div id="rows"></div><p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p><footer><button onclick="logout()">Sign out</button><button id="reset">Reset journey</button></footer></div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=spark5"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=activity1"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 const fmt=t=>t?new Date(t.toMillis()).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
 function render(d){
@@ -28,9 +54,95 @@ function render(d){
 if(!firebaseConfig)live.textContent='Firebase setup pending. See SETUP.txt.';
 else connect(true,({F,ref,db})=>{
  let d,previous,mode='loading';
+ let person={},ping={},events=[],taps={},steps={},latest=0,hasRole=false,enabled=false,toastTimer,knownLogin=0,adminOffline=false;
+ const ms=t=>t?.toMillis?.()||0;
+ const stamp=t=>t?new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+ const alerts=el('notifyMe');
+ try{enabled=localStorage.getItem('sixAdminAlerts')==='yes'&&Notification.permission==='granted'}catch{}
+ function alertLabel(){alerts.textContent=enabled?'Disable browser alerts':'Enable browser alerts'}
+ alertLabel();
+ alerts.onclick=async()=>{
+  try{
+   if(!enabled&&await Notification.requestPermission()!=='granted')throw Error();
+   enabled=!enabled;alertLabel();localStorage.setItem('sixAdminAlerts',enabled?'yes':'no')
+  }catch{alerts.textContent='Browser alerts unavailable · In-panel alerts on'}
+ };
+ function notice(message,time){
+  const line=message+' · '+stamp(time);
+  el('alertLine').textContent=line;el('toast').textContent=line;el('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el('toast').hidden=true,6500);
+  if(enabled)try{new Notification('Candy Journey',{body:line})}catch{alerts.textContent='In-panel alerts only'}
+ }
+ function status(){
+  const t=Date.now(),since=ms(person.since),seen=ms(ping.at);
+  const active=person.mode==='active'&&!person.locked&&since&&t-since<3600000;
+  const online=active&&ping.visible&&seen>=since&&t-seen<100000;
+  const stale=adminOffline||!navigator.onLine;
+  el('presence').textContent=stale?'Status unavailable':online?'● Online':active&&seen<since?'No signal yet':'○ Offline';
+  el('presence').className=!stale&&online?'on':'';
+  el('lastSeen').textContent=stamp(Math.max(seen,latest,person.mode==='active'?since:0))
+ }
+ function history(){
+  const log=events.filter(v=>v.kind===-1).map(v=>ms(v.at));
+  const since=person.mode==='active'?ms(person.since):0;
+  const all=[...events];
+  if(since&&!log.includes(since))all.push({kind:-1,at:person.since,old:true});
+  all.sort((a,b)=>ms(b.at)-ms(a.at));
+  const signins=all.filter(v=>v.kind===-1);
+  el('firstLogin').textContent=stamp(ms(signins.at(-1)?.at));
+  el('lastLogin').textContent=stamp(ms(signins[0]?.at));
+  const wrong=events.filter(v=>v.kind===0).length;
+  el('fails').textContent=wrong+' PIN · '+events.filter(v=>v.kind>0).length+' level codes';
+  const list=el('historyRows');list.replaceChildren();
+  for(const v of all){
+   const row=document.createElement('div');
+   row.textContent=stamp(ms(v.at))+' · '+(v.kind===-1?(v.old?'Current login':'Successful login'):v.kind===0?'Wrong main PIN':'Wrong level '+v.kind+' code');
+   list.append(row)
+  }
+  if(!all.length)list.textContent='No recorded attempts yet.';
+  latest=Math.max(ms(signins[0]?.at),...Object.values(taps).map(ms),...Object.values(steps).map(ms),0);
+  status()
+ }
+ function unavailable(){el('monitorNote').textContent='Activity unavailable. Check Firestore rules and reload.'}
+ F.onSnapshot(F.collection(db,'sixActivity'),{includeMetadataChanges:true},snap=>{
+  if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+  events=snap.docs.map(x=>x.data());history()
+ },unavailable);
+ F.onSnapshot(F.doc(db,'sixPresence','current'),{includeMetadataChanges:true},snap=>{
+  if(!snap.metadata.fromCache){ping=snap.data()||{};status()}
+ },unavailable);
+ let gotCandy=false,gotSteps=false;
+ function seeCandy(v){
+  const times=v?.times||{};
+  for(const [k,t] of Object.entries(times)){
+   if(gotCandy&&ms(t)&&ms(t)!==ms(taps[k])&&person.mode==='active')notice('🍬 Candy '+k+' / 50 saved',ms(t))
+  }
+  taps=times;gotCandy=true;history()
+ }
+ function seeJourney(v){
+  const next={};
+  for(let i=1;i<=18;i++){
+   const t=v['t'+i];if(!ms(t))continue;
+   next[i]=t;
+   if(gotSteps&&ms(steps[i])!==ms(t)&&person.mode==='active'&&i%3!==2)
+    notice('Level '+Math.ceil(i/3)+(i%3===1?' unlocked':' completed ♥'),ms(t))
+  }
+  steps=next;gotSteps=true;history()
+ }
+ function seeRole(s){
+  adminOffline=s.metadata.fromCache;
+  if(!adminOffline&&!s.metadata.hasPendingWrites){
+   person=s.data()||{};
+   const t=person.mode==='active'?ms(person.since):0;
+   if(hasRole&&t&&t!==knownLogin)notice('♥ Successful login',t);
+   knownLogin=t;hasRole=true;history()
+  }else status()
+ }
+ setInterval(status,5000);
+ window.addEventListener('offline',status);window.addEventListener('online',status);
  const role=F.doc(db,'roles','player');
  F.onSnapshot(role,{includeMetadataChanges:true},r=>{
- mode=r.metadata.fromCache?'loading':r.data()?.mode||(r.exists()?'legacy':'locked');
+ seeRole(r);mode=r.metadata.fromCache?'loading':r.data()?.mode||(r.exists()?'legacy':'locked');
  el('mode').textContent=({loading:'Connecting…',locked:'Locked · test available',test:'Test browser approved',ready:'Ready · waiting for first PIN',active:'Connected · gift in progress',legacy:'Old approval · lock access before testing'})[mode];
  el('prepare').disabled=mode!=='test';
  el('recover').disabled=!['active','locked','legacy'].includes(mode);
@@ -207,10 +319,10 @@ else connect(true,({F,ref,db})=>{
  };
  el('exitPreview').onclick=()=>viewer.close();
  viewer.onclose=()=>{simulationActive=false;simPort?.close();viewer.querySelector('iframe')?.remove();viewer.classList.remove('phoneSim');viewer.querySelector('nav b').textContent='Preview · Only you'};
- el('panel').hidden=false;candyTracker({F,db},true);
+ el('panel').hidden=false;candyTracker({F,db},true,null,null,seeCandy);
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
  if(s.metadata.hasPendingWrites)return;
- d=s.data()||{step:0};render(d);
+ d=s.data()||{step:0};render(d);if(!s.metadata.fromCache)seeJourney(d);
  let n=Math.floor(d.step/3);
  live.textContent=s.metadata.fromCache?'Offline or reconnecting · Last saved view':'● Live · '+(n?'Last completion: Level '+n+' · '+fmt(d['t'+3*n]):'Waiting for the first completion');
  if(!s.metadata.fromCache){if(n>previous)document.title='♥ Level '+n+' complete';previous=n}

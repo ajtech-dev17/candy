@@ -12,6 +12,23 @@ window.connect=async function(admin,ready){
  await A.setPersistence(auth,admin?A.browserSessionPersistence:A.browserLocalPersistence);
  await auth.authStateReady();
  if(!admin){
+  const logRef=()=>F.doc(F.collection(db,'sixActivity'));
+  let timer=0,started=0,last=0,visible=false;
+  function pulse(){
+   const now=Date.now(),shown=!document.hidden;
+   if(!started||now-started>=3600000||!navigator.onLine)return;
+   if(shown===visible&&(!shown||now-last<45000))return;
+   last=now;visible=shown;
+   F.setDoc(F.doc(db,'sixPresence','current'),{visible:shown,at:F.serverTimestamp()}).catch(()=>{})
+  }
+  function monitor(){
+   if(!timer){
+    document.addEventListener('visibilitychange',pulse);
+    window.addEventListener('online',pulse);
+    timer=setInterval(pulse,15000)
+   }
+   started=Date.now();last=0;visible=false;pulse()
+  }
   const verify=async(kind,proof)=>{
    const user=auth.currentUser||(await A.signInAnonymously(auth)).user;
    const attempt=F.doc(db,'sixAttempts',user.uid);
@@ -24,12 +41,28 @@ window.connect=async function(admin,ready){
     }
    }
    try{await F.getDocFromServer(F.doc(db,'sixChecks',user.uid))}
-   catch(e){if(e.code==='permission-denied')throw Object.assign(e,{safe:'Incorrect code. 5 wrong attempts lock entry for 15 minutes.'});throw e}
+   catch(e){
+    if(e.code==='permission-denied'&&!demoVisit){
+     await F.setDoc(logRef(),{at:F.serverTimestamp(),kind}).catch(()=>{})
+    }
+    if(e.code==='permission-denied')throw Object.assign(e,{safe:'Incorrect code. 5 wrong attempts lock entry for 15 minutes.'});throw e}
    return user
   };
   ready({F,ref,db,verify,uid:()=>auth.currentUser?.uid,authorize:async(proof,waiting)=>{
    const user=await verify(0,proof);
-   const activate=()=>F.setDoc(F.doc(db,'roles','player'),{uid:user.uid,mode:demoVisit?'test':'active',since:F.serverTimestamp(),locked:false});
+   const activate=async()=>{
+    const r=F.doc(db,'roles','player');
+    const v={uid:user.uid,mode:demoVisit?'test':'active',since:F.serverTimestamp(),locked:false};
+    if(demoVisit)return F.setDoc(r,v);
+    const batch=F.writeBatch(db);
+    batch.set(r,v);batch.set(logRef(),{kind:-1,at:F.serverTimestamp()});
+    try{await batch.commit()}catch(e){
+     if(e.code!=='permission-denied')throw e;
+     await F.setDoc(r,v)
+    }
+    monitor()
+   };
+
    try{await activate();return}catch(e){if(!demoVisit||e.code!=='permission-denied')throw e}
    const req=F.doc(db,'requests',user.uid);
    const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -64,7 +97,7 @@ window.connect=async function(admin,ready){
  if(auth.currentUser)await start()
 }
 
-window.candyTracker=function({F,db},owner=false,statusFor,cap){
+window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
  const ref=F.doc(db,'candy','box'),empty=()=>({n:0,enabled:true,times:{}});
  let state,online=false,locked=false,message='';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Karachi'});
@@ -136,7 +169,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
  }
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
   if(s.metadata.hasPendingWrites)return;
-  online=!s.metadata.fromCache;state=s.data()||empty();draw()
+  online=!s.metadata.fromCache;state=s.data()||empty();draw();if(owner&&online&&onCount)onCount(state)
  },()=>{online=false;state=null;message='Candy tracker unavailable. Check access and Firestore rules, then reload.';draw()});
  if(owner)setInterval(draw,60000);
  else{let last=day(Date.now());setInterval(()=>{let d=day(Date.now());if(d!==last){last=d;message='';draw()}},1000)}

@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=spark5"></script><script src="device.js"></script>
+<script src="config.js"></script><script src="cloud.js?v=activity1"></script><script src="device.js"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -299,7 +299,7 @@ function chapterActions(n){
 }
 </script>
 <div id="entry"><p id="notice">Connecting…</p></div>
-<button hidden id="account" onclick="logout()">Sign out</button><main hidden tabindex="-1" style="outline:none"><section><small>✦ &nbsp; A private love letter &nbsp; ✦</small><h1>Six Chapters<br><em>of My Heart</em></h1><div class="art"><span>♥</span></div><p class="fine">Level progress aur timing journey owner ke saath share hogi. WhatsApp reply private rahega.</p><form><small>Enter your secret PIN</small><label><input aria-label="Four digit PIN" type=password maxlength=4 inputmode=numeric autocomplete=off required><div id=pins aria-hidden=true></div></label><div id=err role=status></div><button class=primary>Open my letter &nbsp; →</button></form><label id="trustRow"><input type="checkbox" id="remember">Remember this device</label><button id="homeStart" onclick="addHome()">Add to Home Screen</button></section></main>
+<button hidden id="account" onclick="logout()">Sign out</button><main hidden tabindex="-1" style="outline:none"><section><small>✦ &nbsp; A private love letter &nbsp; ✦</small><h1>Six Chapters<br><em>of My Heart</em></h1><div class="art"><span>♥</span></div><p class="fine">Admin ko login, ghalat attempts ki ginti, online status, last seen aur progress ka waqt dikhega. WhatsApp reply private rahega.</p><form><small>Enter your secret PIN</small><label><input aria-label="Four digit PIN" type=password maxlength=4 inputmode=numeric autocomplete=off required><div id=pins aria-hidden=true></div></label><div id=err role=status></div><button class=primary>Open my letter &nbsp; →</button></form><label id="trustRow"><input type="checkbox" id="remember">Remember this device</label><button id="homeStart" onclick="addHome()">Add to Home Screen</button></section></main>
 <script>
 const main=document.querySelector('main'),input=main.querySelector('input'),form=main.querySelector('form'),err=document.querySelector('#err');let data
 for(let j=0;j<58;j++){let el=document.createElement('i');el.textContent='✦';el.style.cssText='top:'+Math.random()*96+'%;left:'+Math.random()*97+'%;font-size:'+(4+Math.random()*10)+'px;animation-delay:-'+Math.random()*5+'s';document.body.append(el)}
