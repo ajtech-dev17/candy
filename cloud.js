@@ -1,3 +1,9 @@
+async function derive(value,salt,iterations){
+ const enc=new TextEncoder(),s=crypto.subtle;
+ const k=await s.importKey('raw',enc.encode(value),'PBKDF2',false,['deriveBits']);
+ const bytes=await s.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations,hash:'SHA-256'},k,256);
+ return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+}
 window.connect=async function(admin,ready){
  const root='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
  const [core,A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(root+m+'.js')));
@@ -6,14 +12,25 @@ window.connect=async function(admin,ready){
  await A.setPersistence(auth,admin?A.browserSessionPersistence:A.browserLocalPersistence);
  await auth.authStateReady();
  if(!admin){
-  ready({F,ref,db,uid:()=>auth.currentUser?.uid,authorize:async(proof,waiting)=>{
+  const verify=async(kind,proof)=>{
    const user=auth.currentUser||(await A.signInAnonymously(auth)).user;
-   try{await F.getDocFromServer(ref);return}
-   catch(e){if(e.code!=='permission-denied')throw e}
-   if(new URLSearchParams(location.search).get('test')!=='1'){
-    await F.setDoc(F.doc(db,'roles','player'),{uid:user.uid,mode:'active',proof});
-    await F.getDocFromServer(ref);return
+   const attempt=F.doc(db,'sixAttempts',user.uid);
+   const put=n=>F.setDoc(attempt,{kind,proof,n,at:F.serverTimestamp()});
+   try{await put(1)}catch(e){
+    if(e.code!=='permission-denied')throw e;
+    try{await F.updateDoc(attempt,{kind,proof,n:F.increment(1),at:F.serverTimestamp()})}catch(e){
+     if(e.code==='permission-denied')throw Object.assign(e,{safe:'Too many attempts or access denied. Wait 15 minutes.'});
+     throw e
+    }
    }
+   try{await F.getDocFromServer(F.doc(db,'sixChecks',user.uid))}
+   catch(e){if(e.code==='permission-denied')throw Object.assign(e,{safe:'Incorrect code. 5 wrong attempts lock entry for 15 minutes.'});throw e}
+   return user
+  };
+  ready({F,ref,db,verify,uid:()=>auth.currentUser?.uid,authorize:async(proof,waiting)=>{
+   const user=await verify(0,proof);
+   const activate=()=>F.setDoc(F.doc(db,'roles','player'),{uid:user.uid,mode:demoVisit?'test':'active',since:F.serverTimestamp(),locked:false});
+   try{await activate();return}catch(e){if(!demoVisit||e.code!=='permission-denied')throw e}
    const req=F.doc(db,'requests',user.uid);
    const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
    await F.setDoc(req,{code,at:F.serverTimestamp()});
@@ -24,7 +41,7 @@ window.connect=async function(admin,ready){
      if(!s.exists()||s.data().code!==code){stop();resolve()}
     },reject);
    });
-   await F.getDocFromServer(ref)
+   await verify(0,proof);await activate()
   }});return
  }
  const login=document.querySelector('#login'),msg=document.querySelector('#status');
@@ -51,6 +68,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
  const ref=F.doc(db,'candy','box'),empty=()=>({n:0,enabled:true,times:{}});
  let state,online=false,locked=false,message='';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Karachi'});
+ const today=times=>Object.values(times).filter(t=>t&&day(t.toMillis())===day(Date.now())).length;
  function draw(){
   const status=owner?'':statusFor(state?.n??0,online&&!!state);
   const box=document.getElementById('candyBox');
@@ -81,12 +99,14 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
   }else{
    box.insertAdjacentHTML('beforeend',status);
    if(box.dataset?.final)return;
+   const used=today(times);
+   box.insertAdjacentHTML('beforeend','<div>Today · '+used+' / 5 · Pakistan</div>');
    if(sticky){
     const count=document.createElement('div');
     count.textContent=n+' / '+cap()+' · '+Math.max(0,cap()-n)+' baqi';
     dock.append(count)
    }
-   btn(cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||n>=cap());
+   btn(cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':used>=5?'Daily limit · Midnight PKT':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||used>=5||n>=cap());
    box.insertAdjacentHTML('beforeend','<div style="font-size:13px">Har tap ka waqt admin ko nazar aayega.</div>')
   }
   const note=document.createElement('div');note.textContent=online?message:'Offline · Check connection or access';(sticky?dock:box).append(note)
@@ -104,7 +124,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
     else if(action==='reset'){v.n=0;v.times={}}
     else if(action==='minus'){delete v.times[v.n--]}
     else{
-     if(v.n>=50||(!owner&&(!v.enabled||v.n>=cap())))throw Error();
+     if(v.n>=50||(!owner&&(!v.enabled||v.n>=cap()||today(v.times)>=5)))throw Error();
      v.times[++v.n]=owner?null:F.serverTimestamp()
     }
     tx.set(ref,v)
@@ -119,5 +139,6 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap){
   online=!s.metadata.fromCache;state=s.data()||empty();draw()
  },()=>{online=false;state=null;message='Candy tracker unavailable. Check access and Firestore rules, then reload.';draw()});
  if(owner)setInterval(draw,60000);
+ else{let last=day(Date.now());setInterval(()=>{let d=day(Date.now());if(d!==last){last=d;message='';draw()}},1000)}
  return draw
 }
