@@ -52,6 +52,135 @@ body{justify-content:center}
 #dock button.primary{padding:12px 8px;max-width:95%}
 body:has(#dock:not(:empty)){padding-bottom:calc(156px + env(safe-area-inset-bottom))}
 </style><div id="dock" aria-live="polite"></div>
+<style>
+body,body:has(#dock:not(:empty)){display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100dvh;padding:calc(60px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));gap:6px}
+main,#entry{margin:auto;flex:none}#dock{order:2;position:static;transform:none;width:min(100%,440px);padding:6px;border-radius:20px;border:1px solid #f6d89855;line-height:1.3;flex:none}
+button:not(.art){font:600 13px/1.25 system-ui;text-transform:none;letter-spacing:.15px;min-height:42px;border:1px solid #ffdfaa52;border-radius:15px;padding:10px 13px;background-color:#fff4e20b}
+button.primary{border:0;font-size:14px;background:linear-gradient(110deg,#fff0c5,#efb273);color:#4f1728;box-shadow:0 4px 14px #2907144d}
+button:disabled{opacity:.68;cursor:default;box-shadow:none}
+#guideBtn,#sound{position:fixed;top:calc(14px + env(safe-area-inset-top));z-index:10;background:#411025fa;color:#ffe3ab;min-height:39px;font-size:13px;padding:8px 14px;right:max(19px,calc(50% - 228px))}
+#guideBtn{left:max(19px,calc(50% - 228px));right:auto}
+main section{display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.4dvh,15px)}
+main section>br{display:none}h1,main p,.note,.progress,form,#paper,details,#clock,#trustRow,label,.nav{margin:0 auto}
+h1,.chapter h1{margin:0;font-size:clamp(29px,5dvh,46px);line-height:1.06;text-wrap:balance}
+main p{font-size:17px;line-height:1.35}small{letter-spacing:1.5px}
+.art,.chapter .art{width:clamp(90px,17dvh,170px);margin:12px auto;font-size:clamp(31px,6dvh,52px)}
+.mail{width:min(38vw,20dvh);margin:9dvh auto 4dvh}
+#typed{font-size:clamp(20px,3.4dvh,30px);min-height:2.6em}
+form{width:min(100%,320px)}form label{margin:8px auto 0}#pins b{height:46px;line-height:46px}#err{font-size:13px;min-height:22px}
+#faces{display:flex;justify-content:center}#paper{padding:10px;transform:none;width:96%}#response{height:clamp(65px,14dvh,145px)}#paper button{padding:5px}
+.nav,.actions{display:flex;gap:8px;width:100%;justify-content:center}.nav button,.actions button{flex:1;min-width:0;padding:8px 4px}
+#candyBox{width:100%;margin:0!important;padding:10px!important;font:14px/1.38 system-ui!important;border:1px solid #ffd89140}
+#candyBox>div{margin:3px auto!important}
+#candyBox>div:nth-child(3){max-width:90%}
+#candyBox[data-final]{font-size:14px}
+#candyBox[data-final]>div:nth-child(4){font-size:14px}
+#candyBox>button{max-width:95%}
+#candyBox>div:empty{display:none}
+#finishCandy{background:#ffe8af;color:#541326;width:100%}
+#finishCandy:disabled{background:transparent;color:#fff1ce}
+.levels{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.levels button{padding:9px 2px;color:#fff3d9;font-size:14px}
+.levels span{display:block;font-size:11px;margin-top:3px;font-weight:500}
+.levels .now{background:#ffe2a51f;border:1px solid #f9c77a;color:#ffe7ae}
+.levels .done{background:#9ccfc11c;color:#ccffe9}
+#reader{width:min(91vw,424px);padding:18px;border:1px solid #dfa865;border-radius:24px;background:linear-gradient(145deg,#fff7e6,#ffe9cf);color:#50162a;box-shadow:0 24px 60px #1c061a80;text-align:left;max-height:94dvh;max-width:none}
+#reader::backdrop{background:#190512c9;backdrop-filter:blur(5px)}
+#reader header,#reader footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#reader header{border-bottom:1px solid #a7685840;padding-bottom:9px}
+#reader h2{font:normal 26px/1.08 Georgia;margin:0}
+#reader button{color:#601d32;border-color:#8f405345;padding:9px 12px}
+#reader footer button:last-child{background:#741f40;color:#fff1dd}
+#reader article{white-space:pre-line;overflow-wrap:anywhere;font:17px/1.52 Georgia;padding:0 1px;margin:14px 0}
+#reader article.help{font:15px/1.52 system-ui}
+#reader article[lang=ur]{font:28px/1.9 serif;text-align:center}
+#pageNum{font:600 12px system-ui}
+@media(max-height:720px){
+main section{gap:6px}main p,.fine,#hint{font-size:13px;line-height:1.34}
+h1,.chapter h1{font-size:29px}.art,.chapter .art{width:83px;margin:10px auto}
+#candyBox{padding:6px!important;font-size:13px!important;line-height:1.23!important}
+.levels button{padding:6px 2px}.progress{font-size:17px}
+#dock{font-size:12px}#dock button.primary{padding:8px}
+}
+@media(max-height:490px){
+main:has(form) .art,main:has(form) h1,main:has(form) .fine,main:has(textarea) h1{display:none}
+}
+main:has(#finishCandy) #candyBox>b,main:has(#finishCandy) #candyBox>div:nth-child(3){display:none}
+main:has(#finishCandy) #candyBox>div:nth-child(4){margin:2px!important}
+main:has(#finishCandy) .progress{display:none}
+main:has(#finishCandy) .art{width:clamp(72px,13dvh,119px);font-size:clamp(28px,5dvh,44px)}
+main:has(#finishCandy) h1{font-size:clamp(23px,4dvh,32px)}
+@media(max-height:630px){main:has(#finishCandy) .art{display:none}main section{gap:5px}#paper label{margin-bottom:4px}}
+@media(orientation:landscape) and (max-height:520px) and (min-width:600px){
+main{width:min(90vw,820px)}main section{display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:6px 15px}
+main section>.art,main section>.mail,main .progress{display:none}
+main section>.levels,main section>#paper,main section>form{grid-column:1;grid-row:2/span 2}
+main section>#candyBox{grid-column:2;grid-row:2/span 2}
+main section:has(#finishCandy) #candyBox{grid-column:1;grid-row:2/span 3}
+main section:has(#finishCandy) .actions,main section:has(#finishCandy) .nav,main section:has(#finishCandy) #finishCandy{grid-column:2}
+#dock{display:flex;align-items:center;justify-content:center;width:95%;gap:8px}#dock button.primary{width:auto}
+}
+</style>
+<button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
+<dialog id="reader" aria-labelledby="bookTitle">
+<header><h2 id="bookTitle"></h2><button onclick="this.closest('dialog').close()">Close ×</button></header>
+<article id="leaf"></article>
+<footer><button id="prevPage">← Previous</button><span id="pageNum" aria-live="polite"></span><button id="nextPage">Next →</button></footer>
+</dialog>
+<script>
+function guide(){
+ book('Journey guide',[
+ '01   Shuru kaise karein?\n\nApna 4-digit PIN likho. Apne phone par Remember this device select kar sakti ho. Device unlock na chale to PIN use karo.\n\nBegin our story dabao. Map se pehla level chuno, uska 5-character code likho aur Unwrap candy dabao.',
+ '02   Candy kaise count karein?\n\nEk candy khane ke baad “Maine ek candy kha li” ek baar dabao. Saved ka intezar karo. Admin ko count aur waqt nazar aata hai.\n\nRoz sirf 5 candies, sab levels mila kar. Pakistan mein raat 12 baje naya din shuru hota hai. Purani progress save rehti hai.',
+ '03   Level map · 50 candies\n\nLevel 1     8 candies   ·   total 8\nLevel 2     8 candies   ·   total 16\nLevel 3     8 candies   ·   total 24\nLevel 4     8 candies   ·   total 32\nLevel 5     9 candies   ·   total 41\nLevel 6     9 candies   ·   total 50\n\nPehle din 5/8 hoga. Agle din 3 aur count karne par Level 1 ka target poora hoga.',
+ '04   Agla level\n\nLetter, Challenge aur Secret word ke alag buttons hain. Target poora ho to Complete level dabao aur confirm karo. Phir agle level ka code likho.\n\nAaj ki 5 mein se 3 khayi hain to agle level mein sirf 2 aur count hongi. Read again se purana letter khul jayega.',
+ '05   Wapas kaise aana hai?\n\nInternet aur wahi browser use karo. Website band karne ke baad QR ya saved link se wapas aao. Browser data clear mat karna. Lock se device ka saved unlock hat jata hai.\n\n5 baar ghalat PIN ya code par 15 minute rukna hoga. 5 minute kuch na karo to screen lock ho jayegi.',
+ '06   Final letter ♥\n\n6 levels complete karo, phir Final letter kholo. Apna jawab likho aur Open WhatsApp dabao. Number aur message check karke khud Send dabana.\n\nAgar WhatsApp na khule to Copy message se jawab copy kar lo.'
+ ],'help')
+}
+let repage=()=>{};
+function book(title,parts,mode=''){
+ const modal=document.getElementById('reader'),leaf=document.getElementById('leaf'),prev=document.getElementById('prevPage'),next=document.getElementById('nextPage');
+ document.getElementById('bookTitle').textContent=title;
+ leaf.className=mode;leaf.lang=mode==='word'?'ur':'en';leaf.dir=mode==='word'?'rtl':'auto';
+ if(!modal.open)modal.showModal();
+ let pages=[],i=0;
+ function draw(){
+  leaf.textContent=pages[i].text;prev.disabled=i===0;
+  next.textContent=i===pages.length-1?'Done ✓':'Next →';
+  document.getElementById('pageNum').textContent=(i+1)+' / '+pages.length
+ }
+ repage=()=>{
+  if(!modal.open)return;
+  const old=pages[i]||{part:0,start:0};pages=[];i=0;
+  leaf.textContent='';
+  const available=Math.max(52,Math.floor(innerHeight*.90)-modal.offsetHeight-12);
+  parts.forEach((txt,part)=>{
+   const words=String(txt).match(/\S+\s*/gu)||[''];let start=0;
+   while(start<words.length){
+    let low=start+1,hi=words.length;
+    while(low<hi){
+     const mid=Math.ceil((low+hi)/2);leaf.textContent=words.slice(start,mid).join('').trim();
+     if(leaf.offsetHeight<=available)low=mid;else hi=mid-1
+    }
+    if(old.part===part&&old.start>=start)i=pages.length;
+    pages.push({text:words.slice(start,low).join('').trim(),part,start});start=low
+   }
+  });draw()
+ };
+ prev.onclick=()=>{if(i>0){i--;draw()}};
+ next.onclick=()=>{if(i===pages.length-1)modal.close();else{i++;draw()}};
+ modal.onclose=()=>{leaf.textContent='';prev.onclick=next.onclick=null;repage=()=>{}};
+ repage()
+}
+window.addEventListener('resize',()=>repage());
+function readPart(n,type){
+ const a=data.notes[n];book(['Letter · '+(n+1),'Little challenge','Secret word'][type],[a[type+1]],type===2?'word':'')
+}
+function chapterActions(n){
+ return '<div class="actions">'+['✉ Letter','Challenge','Secret word'].map((label,k)=>'<button onclick="readPart('+n+','+k+')">'+label+'</button>').join('')+'</div>'
+}
+</script>
 <div id="entry"><p id="notice">Connecting…</p></div>
 <button hidden id="account" onclick="logout()">Sign out</button><main hidden tabindex="-1" style="outline:none"><section><small>✦ &nbsp; A private love letter &nbsp; ✦</small><h1>Six Chapters<br><em>of My Heart</em></h1><div class="art"><span>♥</span></div><p class="fine">Level progress aur timing journey owner ke saath share hogi. WhatsApp reply private rahega.</p><form><small>Enter your secret PIN</small><label><input aria-label="Four digit PIN" type=password maxlength=4 inputmode=numeric autocomplete=off required><div id=pins aria-hidden=true></div></label><div id=err role=status></div><button class=primary>Open my letter &nbsp; →</button></form><label id="trustRow"><input type="checkbox" id="remember">Remember this device</label><button id="homeStart" onclick="addHome()">Add to Home Screen</button></section></main>
 <script>
@@ -92,6 +221,21 @@ function play(){
 }
 music.onclick=()=>{sound=!sound;music.textContent='♫ Music '+(sound?'on':'off');music.setAttribute('aria-pressed',sound);if(sound){prepare();play()}else{clearInterval(loop);audio?.suspend()}};
 document.addEventListener('visibilitychange',()=>{if(!data||!sound)return;if(document.hidden){clearInterval(loop);audio?.suspend()}else{prepare();play()}});
+function fitScreen(){
+ if(main.hidden)return;
+ const section=main.querySelector('section');
+ if(!section)return;
+ section.style.zoom='';
+ const style=getComputedStyle(document.body),dock=$('#dock');
+ const space=innerHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-dock.offsetHeight-12;
+ const h=section.offsetHeight;
+ if(h>space&&h>0)section.style.zoom=Math.max(.76,Math.floor(100*space/h)/100)
+}
+let layoutFrame;
+function queueFit(){cancelAnimationFrame(layoutFrame);layoutFrame=requestAnimationFrame(fitScreen)}
+const layoutWatch=new MutationObserver(queueFit);
+for(const el of [main,$('#dock')])layoutWatch.observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+window.addEventListener('resize',queueFit);queueFit();
 function buzz(){if(!reduced&&navigator.vibrate)navigator.vibrate(24)}
 function page(html,tone='#862c46'){
  clearInterval(beat);clearInterval(typing);
@@ -103,7 +247,7 @@ function page(html,tone='#862c46'){
  }
  main.focus({preventScroll:true})
 }
-function nav(back){return '<div class="nav"><button onclick="'+back+'">← Back</button><button onclick="lockGift()">Lock ↗</button></div>'}
+function nav(back){return '<div class="nav"><button onclick="'+back+'">← '+(back==='dashboard()'?'Journey':'Back')+'</button><button onclick="lockGift()">Lock ↗</button></div>'}
 function mail(closed=false){return '<div aria-hidden="true" class="mail '+(closed?'closed':'')+'"><b>Alisha</b><span>♥</span></div>'}
 function intro(){
  count=0;music.hidden=false;play();buzz();
@@ -125,7 +269,7 @@ function goalStatus(total,online=true){
  const b=document.getElementById('finishCandy');
  if(b){
   b.disabled=!meets(i);
-  b.textContent=!online?'Connecting…':left?left+' candies baqi hain':'Saari kha li hain →';
+  b.textContent=!online?'Connecting…':left?'Complete level · '+left+' baqi':'Complete level →';
  }
  return '<div style="margin:9px 0;color:#ffe197">Level 0'+(i+1)+' · '+Math.max(0,size-left)+' / '+size+' candies<br>'+(!left?'Target complete ♥':'Total target '+limit()+' · '+left+' baqi')+'</div>'
 }
@@ -188,23 +332,20 @@ function reread(n){
  const a=data.notes[n];
  page(`<small>✓ Completed · Level 0${n+1}</small>
  <div class="art"><strong style="color:${n===5?'#ffe197':'#812436'}">${data.name[n]}</strong></div>
- <h1>${a[0]}</h1><p>${a[1]}</p>
- <div class="note"><small>Little challenge</small><p>${a[2]}</p></div>
- <small>Secret word · 0${n+1}</small><div class="word" lang="ur" dir="rtl">${a[3]}</div>
+ <h1>${a[0]}</h1>${chapterActions(n)}
  <button class="primary" onclick="dashboard()">← Back to our journey</button><br><button onclick="lockGift()">Lock ↗</button>`,themes[n]);
  $('.art').style.backgroundImage='url("'+data.art[n]+'")'
 }
 function dashboard(){
  const n=Math.floor(j.step/3);
- page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet<br><em>little journey</em></h1>
- <div class="progress">${'♥'.repeat(n)}${'♡'.repeat(6-n)}</div>
- <div id="candyBox" aria-live="polite"></div>
- <div class="note">${Array.from({length:6},(_,i)=>i<n?
- `<button type="button" style="display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 5px;border-bottom:1px solid #ffffff30;color:#ffe197;letter-spacing:1px" onclick="reread(${i})"><span>✓ Level 0${i+1}</span><span>Read again →</span></button>`:
- `<div style="display:flex;justify-content:space-between;padding:9px 5px;color:${i===n?'#ffe197':'#ffebdd'}">Level 0${i+1}<span>${i>n?'Locked':j.step%3?'In progress ♥':'Enter PIN'}</span></div>`).join('')}</div>
- <button class="primary" onclick="${n===6?'question()':'show('+n+')'}">${n===6?'Final letter':(j.step%3?'Continue Journey · Level ':'Unlock level ')+(n+1)} →</button>
- ${cloud?'<p class="fine">Progress saved online ♥</p>'+ (demoVisit?'':'<button onclick="addHome()">Add to Home Screen</button>'):`<p class="fine">Saved in this browser. Keep a backup before switching phones or clearing data.</p>
- <button onclick="backup()">Save backup</button><button onclick="restore()">Restore backup</button>`} <br><button onclick="lockGift()">Lock ↗</button>`)
+ page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet <em>journey</em></h1>
+ <div class="levels">${targets.slice(1).map((t,i)=>{
+  const done=i<n,current=i===n;
+  return `<button class="${done?'done':current?'now':''}" ${done?'onclick="reread('+i+')"':current?'onclick="show('+i+')"':'disabled'}>${done?'✓ ':''}Level ${i+1}<span>${done?'Read again':current?(j.step%3?'Continue':'Enter code'):'Locked'}</span></button>`
+ }).join('')}</div>
+ <div id="candyBox" ${n===6?'data-final="yes"':''} aria-live="polite"></div>
+ ${n===6?'<button class="primary" onclick="question()">Final letter ♥</button>':''}
+ <div class="actions">${demoVisit?'':'<button onclick="addHome()">Add to Home Screen</button>'}<button onclick="lockGift()">Lock ↗</button></div>`)
 }
 function finish(n){
  if(!meets(n))return;
@@ -247,20 +388,21 @@ function show(n){
  let art='<strong style="color:'+(n===5?'#ffe197':'#812436')+'">'+data.name[n]+'</strong>';
  page(`<small>For Alisha &nbsp; / &nbsp; 0${n+1} of 06</small>
  <div class="progress" aria-label="${count} of 6 hearts unlocked">${'♥'.repeat(count)}${'♡'.repeat(6-count)}</div>
- ${open?'<div class="art">'+art+'</div>':'<button class="art" aria-label="Unwrap candy" onclick="unwrap('+n+')">'+art+'</button>'}
+ <div class="art">${art}</div>
  <h1>${a[0]}</h1>
- ${open?`<p>${a[1]}</p><div class="note"><small>Little challenge</small><p>${a[2]}</p></div><small>Secret word · 0${n+1}</small><div class="word" lang="ur" dir="rtl">${a[3]}</div>
+ ${open?`${chapterActions(n)}
  <div id="candyBox" aria-live="polite"></div>
- <p>Level ka target poora karke confirm karo.</p><button onclick="dashboard()">Back to journey ♥</button><br><button id="finishCandy" disabled onclick="finish(${n})">Saari kha li hain →</button>`:'<p><em>Tap the candy to open your letter.</em></p><button class="primary" onclick="unwrap('+n+')">Unwrap candy ♥</button>'}
+ <button id="finishCandy" disabled onclick="finish(${n})">Complete level</button>`:'<button class="primary" onclick="unwrap('+n+')">Unwrap candy ♥</button>'}
  ${nav('dashboard()')}`,themes[n]);
  $('.art').style.backgroundImage='url("'+data.art[n]+'")'
 }
-async function unwrap(n){if(await advance(3*n+1)){buzz();show(n)}}
+async function unwrap(n){if(await advance(3*n+1)){buzz();show(n);readPart(n,0)}}
 function question(){if(j.step!==18)return dashboard();
  page(`<small>Day ${day()} · 6 / 6 complete ♥</small><div class="art"></div>
  <div id="candyBox" data-final="yes" aria-live="polite"></div>
- <h1>Alisha, <em>meri jaan</em></h1><p class="word" lang="ur" dir="rtl">${data.notes.map(a=>a[3]).join(' ')}</p>
- <p>${data.letter}</p><div class="note"><p>Alisha, agar mujhe hazaar zindagiyan bhi milen, toh main har baar tumhein chununga.</p><p><em>Kya tum bhi mujhe chunogi? ♥</em></p></div>
+ <h1>Alisha, <em>meri jaan</em></h1>
+ <div class="actions"><button onclick="book('Final letter',[data.letter])">✉ Final letter</button><button onclick="book('Secret words',[data.notes.map(a=>a[3]).join(' ')],'word')">Secret words</button></div>
+ <div class="note"><p>Alisha, agar mujhe hazaar zindagiyan bhi milen, toh main har baar tumhein chununga.</p><p><em>Kya tum bhi mujhe chunogi? ♥</em></p></div>
  <button class="primary" onclick="writeBack(true)">Yes, forever ❤️</button><br>
  <button onclick="writeBack(false)">I want to write something 💌</button>
  ${nav('dashboard()')}`);
