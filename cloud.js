@@ -47,11 +47,12 @@ window.connect=async function(admin,ready){
  if(auth.currentUser)await start()
 }
 
-window.candyTracker=function({F,db},owner=false){
+window.candyTracker=function({F,db},owner=false,statusFor,cap){
  const ref=F.doc(db,'candy','box'),empty=()=>({n:0,enabled:true,times:{}});
  let state,online=false,locked=false,message='';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Karachi'});
  function draw(){
+  const status=owner?'':statusFor(state?.n??0,online&&!!state);
   const box=document.getElementById('candyBox');
   if(!box)return;
   box.style.cssText='margin:16px auto;padding:16px;border-radius:20px;background:'+(owner?'white':'#32091d66')+';text-align:center;line-height:1.6';
@@ -75,7 +76,8 @@ window.candyTracker=function({F,db},owner=false){
    btn('−1','minus',!n);btn('+1','plus',n===50);btn(enabled?'Pause':'Resume','toggle');btn('Reset count','reset',!n);
    box.insertAdjacentHTML('beforeend','<details '+(open?'open':'')+'><summary>Daily totals & history</summary>'+Object.entries(days).map(([d,v])=>d+' · '+v).join('<br>')+'<hr>'+list.join('<br>')+'</details>')
   }else{
-   btn(n===50?'All 50 complete ♥':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||n===50);
+   box.insertAdjacentHTML('beforeend',status);
+   btn(n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||n>=cap());
    box.insertAdjacentHTML('beforeend','<div style="font-size:13px">Har tap ka waqt admin ko nazar aayega.</div>')
   }
   const note=document.createElement('div');note.textContent=online?message:'Offline · Check connection or access';box.append(note)
@@ -93,7 +95,7 @@ window.candyTracker=function({F,db},owner=false){
     else if(action==='reset'){v.n=0;v.times={}}
     else if(action==='minus'){delete v.times[v.n--]}
     else{
-     if(v.n>=50||(!owner&&!v.enabled))throw Error();
+     if(v.n>=50||(!owner&&(!v.enabled||v.n>=cap())))throw Error();
      v.times[++v.n]=owner?null:F.serverTimestamp()
     }
     tx.set(ref,v)
