@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{background:#faf4ef;color:#40202e;font:16px/1.5 system-ui;margin:0}main{width:min(94%,900px);margin:5vh auto}header{background:linear-gradient(110deg,#42132b,#8b304a);padding:clamp(20px,5vw,48px);border-radius:24px;color:#fff6eb}h1{font:normal clamp(32px,6vw,56px) Georgia;margin:12px 0}small{letter-spacing:2px;color:#ffd9ac}button,input{font:inherit;padding:12px 18px;border:1px solid #dcc2bf;border-radius:12px}button{cursor:pointer;color:white;background:#72233c}input{display:block;margin:12px 0;width:100%}form,article{padding:20px;background:white;border-radius:18px;margin:14px 0}form{max-width:440px;margin:24px auto}article{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1fr;gap:10px;align-items:center}article b{color:#872943}span{display:block;font-size:13px;color:#775d69}progress{width:100%;accent-color:#ad495a;height:20px}#reset{background:transparent;color:#72233c}footer{display:flex;justify-content:space-between}#live{font-weight:bold;color:#6c2840}@media(max-width:650px){article{grid-template-columns:1fr 1fr;font-size:14px}}
 #studio{background:linear-gradient(112deg,#47142a,#842b46);color:#fff5eb;border-radius:19px;padding:22px;margin:16px 0}#studio h2{font:normal 28px Georgia;margin:0}#studio p{margin:7px 0 14px;font-size:15px}#studio button{background:#f9ddb0;color:#492032;font-weight:600}
 #viewer{width:min(96vw,720px);max-width:100%;height:94vh;height:94dvh;max-height:98dvh;border:none;border-radius:20px;padding:0;background:#351124;color:#ffebd0;overflow:hidden}#viewer::backdrop{background:#160711cf}#viewer nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}#viewer button{padding:7px 13px;font-size:14px}#viewer iframe{display:block;width:100%;height:calc(100% - 58px);border:0}body:has(dialog[open]){overflow:hidden}
-</style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
+#viewer.phoneSim{width:min(390px,100vw);height:min(902px,100dvh);max-height:100dvh;max-width:100vw}#viewer.phoneSim nav{padding:0 6px;gap:4px}#viewer.phoneSim nav b{display:flex;align-items:center;gap:5px;font-size:12px}#viewer.phoneSim nav button{padding:9px 7px;font-size:12px}#viewer.phoneSim #nextSim{background:#ffe2ae;color:#561530}@media(max-width:600px){#viewer.phoneSim{width:100vw;height:100dvh;border-radius:0}}</style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
 <form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <p id="live" role="status"></p><div id="panel" hidden><div id="candyBox"></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button> <button id="simulation" style="margin-top:8px">Alisha Simulation · 5/day</button></div>
 <dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog><section style="padding:18px;background:white;margin:16px 0;border-radius:16px"><b>Gift access</b><p id="mode">Checking…</p>
@@ -85,63 +85,117 @@ else connect(true,({F,ref,db})=>{
  catch{el('feedback').textContent='Could not disconnect.'}
  };
  setupVault(F,db);const viewer=el('viewer');
- function simulateAlisha(){
-  let number=1,used=0,started=false;
-  const draw=paintDemo;
-  const tools=document.getElementById('tools');
-  tools.textContent='Journey';
-  tools.onclick=()=>dashboard();
-  document.getElementById('demoCandy')?.remove();
-  document.querySelector('main .fine').textContent='Alisha simulation · 5 candies per day · No live changes';
-  day=()=>number;
-  jump=()=>dashboard();
-  libraryView=()=>{if(started)return dashboard();started=true;intro()};
-  restartPreview=()=>{number=1;used=0;demoEaten=demoUntil=0;verifiedCount=-1;j={step:0,first:0,last:0};draft=reaction=start='';dashboard()};
-  paintDemo=()=>{
-   const box=document.getElementById('demoCandy');
-   if(!box)return;
-   draw();
-   const b=box.querySelector('button');
-   if(!b)return;
-   const status=document.createElement('div');
-   status.style.cssText='color:#ffe197;font:600 14px/1.6 system-ui;margin:8px 0';
-   const level=Math.floor(j.step/3)+1;
-   status.textContent='Day '+number+' · Today '+used+' / 5'+(level<6?' · Level '+(level+1)+' locked':'');
-   b.before(status);
-   if(used>=5&&j.step%3!==0&&demoEaten<limit()){
-    b.disabled=true;b.textContent='Daily limit · Midnight PKT'
+ function demoPlayer(){
+  const realNow=Date.now.bind(Date);
+  let offset=0,port,store={},subs={},codes=[],bad=0,until=0,permitted=-1;
+  Date.now=()=>realNow()+offset;
+  const snap=k=>({metadata:{fromCache:false,hasPendingWrites:false},data:()=>{
+   const v=store[k];return v?.times?{...v,times:{...v.times}}:v
+  }});
+  const notify=k=>(subs[k]||[]).forEach(f=>f(snap(k)));
+  const F={
+   doc:(_,a,b)=>a+'/'+b,
+   getDocFromServer:async k=>snap(k),
+   serverTimestamp:()=>{const t=Date.now();return {toMillis:()=>t}},
+   onSnapshot:(k,o,fn)=>{(subs[k]??=[]).push(fn);fn(snap(k));return ()=>{}},
+   runTransaction:async(_,task)=>{
+    const changes={};
+    await task({get:async k=>snap(k),set:(k,v,opt)=>{changes[k]=opt?.merge?{...store[k],...v}:v}});
+    const next=changes.journey;
+    if(next&&(next.step-1)%3===0&&permitted!==1+(next.step-1)/3)throw Error();
+    Object.assign(store,changes);
+    if(next)permitted=-1;
+    Object.keys(changes).forEach(notify)
    }
-   if(j.step===18)b.remove();
-   const control=(label,fn)=>{
-    const button=document.createElement('button');
-    button.textContent=label;button.type='button';button.onclick=fn;
-    button.style.cssText='letter-spacing:.4px;margin:6px 3px 0;padding:10px;border:1px solid #dfb87880;border-radius:16px';
-    box.append(button)
-   };
-   if(j.step<18)control('Next day →',()=>{number++;used=0;demoUntil=0;dashboard()});
-   control('Reset simulation',restartPreview)
   };
-  eatDemo=()=>{
-   if(!started||used>=5||j.step%3===0||demoEaten>=limit()||Date.now()<demoUntil)return;
-   used++;demoEaten++;demoUntil=Date.now()+1200;paintDemo();setTimeout(paintDemo,1250);rain()
-  };
+  async function verify(i,p){
+   if(until>Date.now())throw {safe:'Wait 15 minutes or reset the simulation.'};
+   if(p!==codes[i]){
+    if(++bad>=5){until=Date.now()+900000;bad=0}
+    throw {safe:'Incorrect code. 5 wrong attempts lock entry for 15 minutes.'}
+   }
+   bad=0;permitted=i
+  }
+  const note=text=>port.postMessage(text);
+  Object.assign(window,{demoVisit:false,clearTrust(){},watchAccess(){},offerUnlock(){},
+   remember:async()=>note('Preview only · No device saved'),
+   addHome:()=>note('Preview only · Home screen unchanged'),
+   lockGift:()=>port.postMessage('lock'),
+   open:()=>null,
+   connect:async(_,ready)=>{
+    window.addEventListener('message',event=>{
+     if(event.source!==parent||port||!event.ports[0])return;
+     port=event.ports[0];
+     port.onmessage=({data:v})=>{
+      if(v==='day'){
+       offset+=86400000;notify('candy/box');
+       if(document.getElementById('candyBox')&&!document.getElementById('finishCandy')&&j.step!==18)dashboard();
+       return
+      }
+      if(v.init){
+       codes=v.codes;offset=v.offset;store=v.saved||{};
+       for(const [k,d] of Object.entries(store)){
+        const obj=k==='candy/box'?d.times:d;
+        for(const [name,t] of Object.entries(obj))if(t?.stamp)obj[name]={toMillis:()=>t.stamp};
+       }
+       v.letters.forEach((x,i)=>store['sixLetters/'+i]=x);
+       ready({F,db:{},ref:'journey',verify,authorize:p=>verify(0,p)})
+      }
+     };
+     window.lockGift=()=>{
+      const state=JSON.stringify({journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
+      port.postMessage({lock:true,saved:JSON.parse(state),offset})
+     }
+    })
+   }
+  });
  }
+ let simPort,simulationActive=false;
  el('simulation').onclick=async()=>{
-  const button=el('simulation');
+  const button=el('simulation'),normal=el('previewButton');
   if(button.disabled||viewer.open)return;
-  button.disabled=true;el('previewButton').disabled=true;
+  button.disabled=normal.disabled=true;
+  const nav=viewer.querySelector('nav b');
   try{
-   const html=(await F.getDocFromServer(F.doc(db,'sixVault','preview'))).data().html;
-   const frame=document.createElement('iframe');
-   frame.setAttribute('sandbox','allow-scripts allow-forms');
-   frame.title='Alisha simulation';
-   const end=html.lastIndexOf('</scr'+'ipt>');
-   if(end<0)throw Error();
-   frame.srcdoc=html.slice(0,end).replaceAll('>All levels<','>Journey<')+'\n;('+simulateAlisha.toString()+')();\n'+html.slice(end);
-   viewer.querySelector('nav b').textContent='Simulation · 5/day';
-   viewer.append(frame);viewer.showModal()
-  }catch{live.textContent='Simulation unavailable. Check connection and private setup.'}
-  finally{button.disabled=false;el('previewButton').disabled=false}
+   const response=await fetch('./index.html',{cache:'no-store'});
+   if(!response.ok)throw Error();
+   const source=await response.text();
+   if(!source.includes('id="guideBtn"'))throw Error();
+   const [keyDoc,...docs]=await Promise.all([F.getDocFromServer(F.doc(db,'sixVault','keys')),
+    ...Array.from({length:7},(_,n)=>F.getDocFromServer(F.doc(db,'sixLetters',String(n))))]);
+   const codes=keyDoc.data().codes,letters=docs.map(d=>d.data());
+   if(letters.some(v=>!v))throw Error();
+   const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
+   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
+    .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">`)
+     .replace(/window\.open\([^\n]+/, "hint.textContent='Preview only · WhatsApp stays closed.'};")
+    .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'","hint.textContent='Preview only · Clipboard unchanged.'");
+   if(/<script src=/.test(html)||html.includes('https://wa.me/'))throw Error();
+   viewer.classList.add('phoneSim');simulationActive=true;
+   nav.innerHTML='<span id="simDay">Day 1</span><button id="nextSim">Next day →</button><button id="resetSim">Reset</button>';
+   let days=1;
+   function mount(saved,offset=0){
+    simPort?.close();viewer.querySelector('iframe')?.remove();
+    const frame=document.createElement('iframe'),channel=new MessageChannel();
+    frame.setAttribute('sandbox','allow-scripts allow-forms');
+    frame.title='Alisha mobile simulation';
+    simPort=channel.port1;
+    simPort.onmessage=({data:v})=>{
+     if(!simulationActive||simPort!==channel.port1)return;
+     if(v?.lock)mount(v.saved,v.offset);
+     else if(typeof v==='string')alert(v)
+    };
+    frame.onload=()=>{if(frame.isConnected&&channel.port1===simPort){
+     frame.contentWindow.postMessage('start','*',[channel.port2]);
+     simPort.postMessage({init:true,codes,letters,offset,saved})
+    }};
+    frame.srcdoc=html;viewer.append(frame)
+   }
+   el('nextSim').onclick=()=>{el('simDay').textContent='Day '+(++days);simPort.postMessage('day')};
+   el('resetSim').onclick=()=>{days=1;el('simDay').textContent='Day 1';mount()};
+   viewer.showModal();mount()
+  }catch{alert('Check the updated index.html and your private import.')}
+  finally{button.disabled=normal.disabled=false}
  };
  el('previewButton').onclick=async()=>{
  if(viewer.open||el('simulation').disabled)return;viewer.querySelector('nav b').textContent='Preview · Only you';
@@ -152,7 +206,7 @@ else connect(true,({F,ref,db})=>{
  viewer.append(frame);viewer.showModal()
  };
  el('exitPreview').onclick=()=>viewer.close();
- viewer.onclose=()=>viewer.querySelector('iframe')?.remove();
+ viewer.onclose=()=>{simulationActive=false;simPort?.close();viewer.querySelector('iframe')?.remove();viewer.classList.remove('phoneSim');viewer.querySelector('nav b').textContent='Preview · Only you'};
  el('panel').hidden=false;candyTracker({F,db},true);
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
  if(s.metadata.hasPendingWrites)return;
