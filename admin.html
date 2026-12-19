@@ -146,7 +146,7 @@ svg{width:20px;height:20px}.brand svg{width:31px;height:31px}
 #overview label,#live{color:#545d77}#alertLine{background:#ebe8ff;color:#5137af}
 main #live{display:block;font-size:12px;text-align:center;padding:0 6px 7px}
 #live:empty{display:none}
-@media(max-width:1050px){
+@media(max-width:1023px){
 .workspace{padding:12px;gap:10px}
 #panel{display:block}
 #menuKey{display:block;min-height:36px;padding:6px 10px}
@@ -174,13 +174,29 @@ main{width:98vw}
 #overview b{margin:0}
 #studio{gap:4px;padding:12px}.brand{margin-bottom:4px}
 }
-@media(max-width:1050px){
+@media(max-width:1023px){
 #panel.showMenu #studio{position:relative;inset:auto;width:100%;border-radius:20px;box-shadow:none;padding:12px;gap:4px}
 #panel.showMenu .workspace{display:none}
 #panel.showMenu .brand{margin-bottom:5px}
 }
 #steps button:hover:not(:disabled){background:#f5f3ff}
 #steps{min-height:clamp(216px,33.3dvh,390px)}
+@media(min-width:1024px){
+body:has(#panel:not([hidden])){background:#f6f8ff;display:block}
+main:has(#panel:not([hidden])){width:100vw;height:100dvh;background:linear-gradient(to right,white clamp(205px,19vw,260px),#f6f8ff 0);box-shadow:none;border-radius:0;display:grid;grid-template-rows:1fr auto}
+#studio{border-radius:0}
+.workspace{grid-template-rows:auto auto 1fr auto auto}
+.paper{display:grid;grid-template-rows:auto auto auto 1fr;align-content:stretch}
+#steps{display:grid;grid-template-columns:100%;grid-template-rows:repeat(6,1fr)}
+main #live{margin-left:clamp(205px,19vw,260px)}
+#panel{position:relative}
+#studio{padding-bottom:4dvh;margin-bottom:0}
+}
+@media(min-width:1024px) and (max-height:680px){
+.workspace{padding-block:8px;gap:6px}
+.metrics,.paper,#bottom{padding-block:7px}
+#studio{gap:4px;padding-block:12px}
+}
 </style><main>
 <header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>
@@ -236,10 +252,11 @@ function fmt(t){return t?pkTime(t.toMillis()):'—'}
 let logKind='taps',logIndex=0,selectedLevel=0;
 function openSheet(id){const m=el(id);if(!m.open)m.showModal();fit(m)}
 function fit(node){
- node.style.zoom='';
- const max=innerHeight-12;
+ node.style.zoom='';if(node.tagName==='MAIN'){node.style.width='';node.style.height=''}
+ const full=node.tagName==='MAIN'&&innerWidth>=1024&&!el('panel').hidden;
+ const max=innerHeight-(full?0:12);
  const h=Math.max(node.scrollHeight,node.offsetHeight);
- if(h>max)node.style.zoom=Math.max(.35,Math.floor(max/h*100)/100)
+ if(h>max)node.style.zoom=Math.max(.35,Math.floor(max/h*100)/100);if(full&&node.style.zoom){node.style.width=innerWidth/node.style.zoom+"px";node.style.height=innerHeight/node.style.zoom+"px"}
 }
 function chooseLevel(i){
  selectedLevel=i;
