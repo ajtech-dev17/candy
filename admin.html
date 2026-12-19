@@ -5,7 +5,7 @@
 #viewer{width:min(96vw,720px);max-width:100%;height:94vh;height:94dvh;max-height:98dvh;border:none;border-radius:20px;padding:0;background:#351124;color:#ffebd0;overflow:hidden}#viewer::backdrop{background:#160711cf}#viewer nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}#viewer button{padding:7px 13px;font-size:14px}#viewer iframe{display:block;width:100%;height:calc(100% - 58px);border:0}body:has(dialog[open]){overflow:hidden}
 </style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
 <form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
-<p id="live" role="status"></p><div id="panel" hidden><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button></div>
+<p id="live" role="status"></p><div id="panel" hidden><div id="candyBox"></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button></div>
 <dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog><section style="padding:18px;background:white;margin:16px 0;border-radius:16px"><b>Gift access</b><p id="mode">Checking…</p>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
@@ -91,7 +91,7 @@ else connect(true,({F,ref,db})=>{
  };
  el('exitPreview').onclick=()=>viewer.close();
  viewer.onclose=()=>viewer.querySelector('iframe')?.remove();
- el('panel').hidden=false;
+ el('panel').hidden=false;candyTracker({F,db},true);
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
  if(s.metadata.hasPendingWrites)return;
  d=s.data()||{step:0};render(d);

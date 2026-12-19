@@ -90,6 +90,9 @@ function page(html,tone='#862c46'){
  clearInterval(beat);clearInterval(typing);
  document.body.style.setProperty('--tone',tone);
  main.innerHTML='<section class="chapter">'+html+'</section>';window.scrollTo(0,0);
+ if(cloud && document.getElementById('candyBox')){
+  drawCandy ||= candyTracker(cloud);drawCandy()
+ }
  main.focus({preventScroll:true})
 }
 function nav(back){return '<div class="nav"><button onclick="'+back+'">← Back</button><button onclick="location.reload()">Lock ↗</button></div>'}
@@ -103,7 +106,7 @@ function intro(){
 }
 const themes=['#972e4a','#995035','#623761','#24565b','#75422f','#982045'];
 const chapterKeys=[["f1207dea3c6052eef78c3b5b5dff379d", "fc7ae69a2659f7b01a4d84544e500843bbd69dc819b09d84ddc567dd01296ed6"], ["53341a3122924daee9e67bb0270f87d3", "617bf40eade6aa77de173d23879ca60ea5615a5c3e5c67699a5d51c49ff60e85"], ["54d0ac914328f6d52f9200d865e37f67", "1a50984a36b54e11c16128aa57448d7a38c704344dcab2375fb7f6bcbdc51c6b"], ["b3f953ac13c0d72ad336f51057acb4f5", "67312e0092c6f10f70c94e57831691b388196aaad1fc57d7d25e1c127dda5f2e"], ["611d98d96d94ad03d39e308cd67dc0f9", "09bc91ed67cc5df0c027db6584c8ac02a047c72ec6408532a95461cd16918744"], ["80ff25ef611d67a2faa47afea9b55de4", "a4cd319b52cadf297ba83703552b36df20cb14547d55f11614597b233df08eca"]];
-let cloud=null,busy=false;
+let drawCandy;let cloud=null,busy=false;
 const slot='alisha.candy.demo.v3';
 function startSite(c){
  cloud=c;$('#entry').hidden=true;main.hidden=false;$('#account').hidden=true;
@@ -169,6 +172,7 @@ function dashboard(){
  const n=Math.floor(j.step/3);
  page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet<br><em>little journey</em></h1>
  <div class="progress">${'♥'.repeat(n)}${'♡'.repeat(6-n)}</div>
+ <div id="candyBox" aria-live="polite"></div>
  <div class="note">${Array.from({length:6},(_,i)=>`<div style="display:flex;justify-content:space-between;padding:9px 5px;color:${i===n?'#ffe197':'#ffebdd'}">Level 0${i+1}<span>${i<n?'✓ Completed':i>n?'Locked':j.step%3?'In progress ♥':'Enter PIN'}</span></div>`).join('')}</div>
  <button class="primary" onclick="${n===6?'question()':'show('+n+')'}">${n===6?'Final letter':(j.step%3?'Continue':'Unlock')+' level '+(n+1)} →</button>
  ${cloud?'<p class="fine">Progress saved online ♥</p>':`<p class="fine">Saved in this browser. Keep a backup before switching phones or clearing data.</p>
@@ -237,6 +241,7 @@ function show(n){
  ${open?'<div class="art">'+art+'</div>':'<button class="art" aria-label="Unwrap candy" onclick="unwrap('+n+')">'+art+'</button>'}
  <h1>${a[0]}</h1>
  ${open?`<p>${a[1]}</p><div class="note"><small>Little challenge</small><p>${a[2]}</p></div><small>Secret word · 0${n+1}</small><div class="word" lang="ur" dir="rtl">${a[3]}</div>
+ <div id="candyBox" aria-live="polite"></div>
  <p>Abhi candies baqi hain?</p><button class="primary" onclick="dashboard()">Abhi baqi hain ♥</button><br><button onclick="finish(${n})">Saari kha li hain →</button>`:'<p><em>Tap the candy to open your letter.</em></p><button class="primary" onclick="unwrap('+n+')">Unwrap candy ♥</button>'}
  ${nav('dashboard()')}`,themes[n]);
  $('.art').style.backgroundImage='url("'+data.art[n]+'")'
@@ -244,6 +249,7 @@ function show(n){
 async function unwrap(n){if(await advance(3*n+1)){buzz();show(n)}}
 function question(){if(j.step!==18)return dashboard();
  page(`<small>Day ${day()} · 6 / 6 complete ♥</small><div class="art"></div>
+ <div id="candyBox" aria-live="polite"></div>
  <h1>Alisha, <em>meri jaan</em></h1><p class="word" lang="ur" dir="rtl">${data.notes.map(a=>a[3]).join(' ')}</p>
  <p>${data.letter}</p><div class="note"><p>Alisha, agar mujhe hazaar zindagiyan bhi milen, toh main har baar tumhein chununga.</p><p><em>Kya tum bhi mujhe chunogi? ♥</em></p></div>
  <button class="primary" onclick="writeBack(true)">Yes, forever ❤️</button><br>
@@ -263,7 +269,7 @@ function writeBack(yes){
  page(`<small>✦ &nbsp; Alisha’s letter &nbsp; ✦</small><h1>${yes?'Yes, <em>forever</em>':'From <em>my heart</em>'}</h1>
  <div id="paper"><label for="response">My reply to you</label>
  <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Jo dil mein hai, yahan likho…"></textarea>
- <div id="faces">${['❤️','🥹','🐥','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
+ <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(x===reaction)+'">'+x+'</button>').join('')}</div></div>
  <p id="hint" role="status">WhatsApp mein number aur message check karke Send dabao ♥</p>
  <button class="primary" id="sendReply">Open WhatsApp ↗</button><br>
  <button id="copyReply">Copy message</button><br><button onclick="ending(false,${yes})">Finish journey</button>${nav('question()')}`);

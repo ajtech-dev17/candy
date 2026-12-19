@@ -46,3 +46,67 @@ window.connect=async function(admin,ready){
  msg.textContent='';login.hidden=false;
  if(auth.currentUser)await start()
 }
+
+window.candyTracker=function({F,db},owner=false){
+ const ref=F.doc(db,'candy','box'),empty=()=>({n:0,enabled:true,times:{}});
+ let state,online=false,locked=false,message='';
+ const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Karachi'});
+ function draw(){
+  const box=document.getElementById('candyBox');
+  if(!box)return;
+  box.style.cssText='margin:16px auto;padding:16px;border-radius:20px;background:'+(owner?'white':'#32091d66')+';text-align:center;line-height:1.6';
+  if(!state){box.textContent=message||'🍬 Connecting…';return}
+  const {n,enabled,times}=state;
+  const open=box.querySelector('details')?.open;
+  box.innerHTML='<b>🍬 My Candy Journey</b><div>'+n+' / 50 eaten · '+(50-n)+' left</div><div style="margin:10px auto;height:7px;background:#c8879044;border-radius:8px;overflow:hidden"><div style="height:100%;background:#ef8294;width:'+2*n+'%"></div></div>';
+  function btn(label,action,disabled=false){
+   const b=document.createElement('button');b.textContent=label;b.disabled=disabled||locked||!online;
+   if(!owner)b.className='primary';
+   b.style.margin='4px';b.onclick=()=>change(action);box.append(b)
+  }
+  if(owner){
+   const days={},list=[];
+   for(let i=n;i>0;i--){
+    const time=times[i];
+    if(time){const d=day(time.toMillis());days[d]=(days[d]||0)+1}
+    list.push('#'+i+' · '+(time?fmt(time):'Admin adjustment'))
+   }
+   box.insertAdjacentHTML('beforeend','<div>Today · '+(days[day(Date.now())]||0)+' taps (Pakistan)</div>');
+   btn('−1','minus',!n);btn('+1','plus',n===50);btn(enabled?'Pause':'Resume','toggle');btn('Reset count','reset',!n);
+   box.insertAdjacentHTML('beforeend','<details '+(open?'open':'')+'><summary>Daily totals & history</summary>'+Object.entries(days).map(([d,v])=>d+' · '+v).join('<br>')+'<hr>'+list.join('<br>')+'</details>')
+  }else{
+   btn(n===50?'All 50 complete ♥':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||n===50);
+   box.insertAdjacentHTML('beforeend','<div style="font-size:13px">Har tap ka waqt admin ko nazar aayega.</div>')
+  }
+  const note=document.createElement('div');note.textContent=online?message:'Offline · Check connection or access';box.append(note)
+ }
+ async function change(action){
+  if(locked||!online)return;
+  if(['reset','minus'].includes(action)&&!confirm(action==='reset'?'Clear candy count and all candy history?':'Remove the latest candy entry?'))return;
+  locked=true;message='Saving…';draw();
+  const expected=state;
+  try{
+   await F.runTransaction(db,async tx=>{
+    const s=await tx.get(ref),v=s.data()||empty();
+    if(v.n!==expected.n||v.enabled!==expected.enabled)throw Error();
+    if(action==='toggle')v.enabled=!v.enabled;
+    else if(action==='reset'){v.n=0;v.times={}}
+    else if(action==='minus'){delete v.times[v.n--]}
+    else{
+     if(v.n>=50||(!owner&&!v.enabled))throw Error();
+     v.times[++v.n]=owner?null:F.serverTimestamp()
+    }
+    tx.set(ref,v)
+   });
+   message=owner?'Saved':'Tum se meethi koi candy nahi ♥';
+   if(!owner&&document.getElementById('candyBox')){draw();rain()}
+  }catch{message='Check the count and connection before retrying.'}
+  finally{setTimeout(()=>{locked=false;draw()},owner?100:1200)}
+ }
+ F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
+  if(s.metadata.hasPendingWrites)return;
+  online=!s.metadata.fromCache;state=s.data()||empty();draw()
+ },()=>{online=false;state=null;message='Candy tracker unavailable. Check access and Firestore rules, then reload.';draw()});
+ if(owner)setInterval(draw,60000);
+ return draw
+}
