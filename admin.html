@@ -5,7 +5,7 @@
 #viewer{width:min(96vw,720px);max-width:100%;height:94vh;height:94dvh;max-height:98dvh;border:none;border-radius:20px;padding:0;background:#351124;color:#ffebd0;overflow:hidden}#viewer::backdrop{background:#160711cf}#viewer nav{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:14px}#viewer button{padding:7px 13px;font-size:14px}#viewer iframe{display:block;width:100%;height:calc(100% - 58px);border:0}body:has(dialog[open]){overflow:hidden}
 </style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
 <form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
-<p id="live" role="status"></p><div id="panel" hidden><div id="candyBox"></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button></div>
+<p id="live" role="status"></p><div id="panel" hidden><div id="candyBox"></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button> <button id="simulation" style="margin-top:8px">Alisha Simulation · 5/day</button></div>
 <dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog><section style="padding:18px;background:white;margin:16px 0;border-radius:16px"><b>Gift access</b><p id="mode">Checking…</p>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
@@ -85,7 +85,66 @@ else connect(true,({F,ref,db})=>{
  catch{el('feedback').textContent='Could not disconnect.'}
  };
  setupVault(F,db);const viewer=el('viewer');
+ function simulateAlisha(){
+  let number=1,used=0,started=false;
+  const draw=paintDemo;
+  const tools=document.getElementById('tools');
+  tools.textContent='Journey';
+  tools.onclick=()=>dashboard();
+  document.getElementById('demoCandy')?.remove();
+  document.querySelector('main .fine').textContent='Alisha simulation · 5 candies per day · No live changes';
+  day=()=>number;
+  jump=()=>dashboard();
+  libraryView=()=>{if(started)return dashboard();started=true;intro()};
+  restartPreview=()=>{number=1;used=0;demoEaten=demoUntil=0;verifiedCount=-1;j={step:0,first:0,last:0};draft=reaction=start='';dashboard()};
+  paintDemo=()=>{
+   const box=document.getElementById('demoCandy');
+   if(!box)return;
+   draw();
+   const b=box.querySelector('button');
+   if(!b)return;
+   const status=document.createElement('div');
+   status.style.cssText='color:#ffe197;font:600 14px/1.6 system-ui;margin:8px 0';
+   const level=Math.floor(j.step/3)+1;
+   status.textContent='Day '+number+' · Today '+used+' / 5'+(level<6?' · Level '+(level+1)+' locked':'');
+   b.before(status);
+   if(used>=5&&j.step%3!==0&&demoEaten<limit()){
+    b.disabled=true;b.textContent='Daily limit · Midnight PKT'
+   }
+   if(j.step===18)b.remove();
+   const control=(label,fn)=>{
+    const button=document.createElement('button');
+    button.textContent=label;button.type='button';button.onclick=fn;
+    button.style.cssText='letter-spacing:.4px;margin:6px 3px 0;padding:10px;border:1px solid #dfb87880;border-radius:16px';
+    box.append(button)
+   };
+   if(j.step<18)control('Next day →',()=>{number++;used=0;demoUntil=0;dashboard()});
+   control('Reset simulation',restartPreview)
+  };
+  eatDemo=()=>{
+   if(!started||used>=5||j.step%3===0||demoEaten>=limit()||Date.now()<demoUntil)return;
+   used++;demoEaten++;demoUntil=Date.now()+1200;paintDemo();setTimeout(paintDemo,1250);rain()
+  };
+ }
+ el('simulation').onclick=async()=>{
+  const button=el('simulation');
+  if(button.disabled||viewer.open)return;
+  button.disabled=true;el('previewButton').disabled=true;
+  try{
+   const html=(await F.getDocFromServer(F.doc(db,'sixVault','preview'))).data().html;
+   const frame=document.createElement('iframe');
+   frame.setAttribute('sandbox','allow-scripts allow-forms');
+   frame.title='Alisha simulation';
+   const end=html.lastIndexOf('</scr'+'ipt>');
+   if(end<0)throw Error();
+   frame.srcdoc=html.slice(0,end).replaceAll('>All levels<','>Journey<')+'\n;('+simulateAlisha.toString()+')();\n'+html.slice(end);
+   viewer.querySelector('nav b').textContent='Simulation · 5/day';
+   viewer.append(frame);viewer.showModal()
+  }catch{live.textContent='Simulation unavailable. Check connection and private setup.'}
+  finally{button.disabled=false;el('previewButton').disabled=false}
+ };
  el('previewButton').onclick=async()=>{
+ if(viewer.open||el('simulation').disabled)return;viewer.querySelector('nav b').textContent='Preview · Only you';
  const frame=document.createElement('iframe');
  frame.setAttribute('sandbox','allow-scripts allow-forms');
  frame.title='Journey preview';
