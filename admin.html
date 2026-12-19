@@ -106,21 +106,97 @@ progress{height:7px;margin-top:8px;display:block}
 #activity .stats{grid-template-columns:1fr 1fr;gap:6px}
 #activity .stats strong{font-size:13px}
 body:has(#panel[hidden]) #live{display:block}
+body{background:linear-gradient(115deg,#dea0ea,#4524e1);color:#181a2b}
+main{width:min(96vw,1430px);background:#f6f8ff;border-radius:24px;box-shadow:0 15px 44px #27126952;position:relative}
+header{background:#5838df}main:has(#panel:not([hidden])) header{display:none}
+#panel{grid-template-columns:clamp(205px,19vw,260px) minmax(0,1fr);margin:0;gap:0}
+#studio{grid-column:auto;display:flex;flex-direction:column;background:white;padding:3dvh 14px;border-radius:24px 0 0 24px;gap:clamp(3px,1dvh,12px)}
+.brand,#studio button{display:flex;align-items:center;gap:11px}
+.brand{font-size:22px;font-weight:750;margin:0 6px 3dvh;letter-spacing:-.8px}
+svg{width:20px;height:20px}.brand svg{width:31px;height:31px}
+#studio button,#studio #simulation{border:none;color:#606782;background:white;padding:10px;min-height:40px;border-radius:9px}
+#studio button.active,#studio button:hover,#studio #simulation:hover,#menuKey,#candyBox button:nth-of-type(-n+2){background:#5932ea;color:white;border:0}
+#studio button:last-child{margin-top:auto!important}
+.workspace{padding:2.6dvh 3vw 1dvh;display:grid;gap:1.65dvh;min-width:0;grid-template-columns:100%}
+.workspace h1,h2{font:720 clamp(20px,2vw,30px)/1.2 system-ui;letter-spacing:-.6px;margin:0}
+.workspace h2{font-size:20px}
+#pk{margin-left:auto;color:#565e7a;font-size:13px}
+#menuKey{display:none}
+.metrics,.paper,#bottom{background:white;box-shadow:0 5px 22px #40589b09;border-radius:19px;padding:2dvh 2vw}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr)}
+.metrics>div{display:flex;gap:1vw;align-items:center;justify-content:center;font-size:13px;color:#727890}
+.metrics>div+div{border-left:1px solid #edf0f8}
+.metrics svg{width:clamp(43px,7dvh,74px);height:auto;padding:12px;background:linear-gradient(#d3ffec,#effff9);border-radius:50%;color:#009b6c}
+.metrics strong{display:block;font-size:clamp(21px,3.6dvh,34px);color:#222337}
+#findLevel{width:155px;background:#f6f8ff;border:none;font-size:13px;padding:8px 12px;margin:0}
+#summary{color:#008164;font-size:13px;margin:4px 0 1dvh}
+#steps{display:block;margin:0}
+.titles,#steps button{width:100%;display:grid;grid-template-columns:13% 11% 1fr 1fr 110px;align-items:center;font-size:13px;padding:0 5px;min-height:clamp(36px,5.55dvh,65px)}
+.titles{color:#747b93;min-height:30px}
+#steps button:is(*,.done,.current){background:white;color:#24283c;border:none;border-top:1px solid #eef0f6;border-radius:0}
+#steps button:hover{background:#f6f5ff}
+#steps b{font-weight:500}#steps b:first-child{font-weight:700}
+.titles b:last-child{text-align:center}
+#steps button span{margin:0;text-align:center;border-radius:6px;padding:5px 0;color:#a1334a;background:#ffedf1}
+#steps .current span{background:#ebe7ff;color:#5030cf}#steps .done span{background:#cdf7ec;color:#006b54}
+#bottom{padding:1dvh 2vw;font-size:14px}
+#candyBox>div:nth-of-type(-n+3){display:none}
+#candyBox button{background:#f3f1ff;color:#4e32bf;border:0;min-height:37px}
+#overview.tile{background:none;border:0;padding:0;font-size:12px}
+#overview label,#live{color:#545d77}#alertLine{background:#ebe8ff;color:#5137af}
+main #live{display:block;font-size:12px;text-align:center;padding:0 6px 7px}
+#live:empty{display:none}
+@media(max-width:1050px){
+.workspace{padding:12px;gap:10px}
+#panel{display:block}
+#menuKey{display:block;min-height:36px;padding:6px 10px}
+#studio{display:none}
+#panel.showMenu #studio{display:flex;position:absolute;inset:0 auto 0 0;width:245px;z-index:4;box-shadow:8px 0 28px #28204e30}
+}
+@media(max-width:780px){
+main{width:98vw}
+.titles,#steps button{grid-template-columns:1fr 1fr 105px}
+.titles b:nth-child(3),.titles b:nth-child(4),#steps b:nth-child(3),#steps b:nth-child(4){display:none}
+.metrics svg,#bottom>b{display:none}
+.metrics>div{text-align:center;font-size:12px}
+.metrics strong{font-size:19px}
+.metrics,.paper{padding:10px}
+.workspace{padding:10px;gap:8px}
+.workspace h1,.workspace h2{font-size:16px}
+.workspace>.flex{flex-wrap:wrap;gap:5px}
+#presence,#pk,#summary,main #live{font-size:11px}
+#presence{padding:4px 6px}
+#findLevel{width:112px;padding:7px}
+#bottom{justify-content:center;padding:6px 0}
+#candyBox button{padding:7px;font-size:12px;min-width:36px}
+#overview.tile{grid-template-columns:1fr 1fr;gap:4px;font-size:11px}
+#overview #alertLine{grid-column:1/-1;padding:5px;font-size:11px}
+#overview b{margin:0}
+#studio{gap:4px;padding:12px}.brand{margin-bottom:4px}
+}
+@media(max-width:1050px){
+#panel.showMenu #studio{position:relative;inset:auto;width:100%;border-radius:20px;box-shadow:none;padding:12px;gap:4px}
+#panel.showMenu .workspace{display:none}
+#panel.showMenu .brand{margin-bottom:5px}
+}
+#steps button:hover:not(:disabled){background:#f5f3ff}
+#steps{min-height:clamp(216px,33.3dvh,390px)}
 </style><main>
-<header><div class="flex"><small>PRIVATE  /  SIX CHAPTERS</small><span id="pk"></span></div>
-<div class="flex"><h1>Alisha’s journey</h1><span id="presence" hidden>Checking…</span></div>
-<div id="summary">Sign in to view progress</div></header>
-<form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
+<header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>
-<section class="tile"><div class="flex"><h2>Candy tracker</h2><span>Daily limit · 5</span></div><div id="candyBox"></div></section>
-<section class="tile"><div class="flex"><h2>Level map</h2><span>Tap for timings</span></div><progress max="6" value="0"></progress><div id="steps"></div></section>
-<section class="tile" id="overview"><div><label>Last seen · PKT</label><b id="lastSeen">—</b></div><div><label>Gift access</label><b id="mode">Checking…</b></div><div id="alertLine" role="status">Waiting for new activity</div></section>
-<div id="studio">
-<button id="simulation">Alisha Simulation</button><button id="previewButton">Admin preview</button>
-<button onclick="logs('taps')">Candy history</button><button onclick="openSheet('activity')">Login activity</button>
-<button onclick="openSheet('access')">Gift access</button><button onclick="openSheet('settings')">Settings</button></div>
-<div id="bottom"><p id="live" role="status"></p><button id="seedGo" hidden onclick="openSheet('setup')">Setup</button><button onclick="logout()">Sign out</button></div>
-<div id="toast" role="status" hidden></div>
+<aside id="studio" onclick="document.getElementById('panel').classList.remove('showMenu');fit(document.querySelector('main'))"><div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 2L22 8V16L12 22L2 16V8Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg> Dashboard</div><button class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></svg>Dashboard</button>
+<button id="simulation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M6 2H18V22H6Z M11 19H13"/></svg>Alisha Simulation</button><button id="previewButton"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>Admin preview</button>
+<button onclick="logs('taps')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8M12 7V12L16 14"/></svg>Candy history</button><button onclick="openSheet('activity')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M2 12H7L10 4L14 20L17 12H22"/></svg>Login activity</button>
+<button onclick="openSheet('access')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 10H21V22H3ZM2 6H22V10H2ZM12 22V6C0 6 8 -3 12 6C16 -3 24 6 12 6"/></svg>Gift access</button><button onclick="openSheet('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 7H9M13 7H21M3 17H13M17 17H21M9 4H13V10H9ZM13 14H17V20H13Z"/></svg>Settings</button><button id="seedGo" hidden onclick="openSheet('setup')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 5V19M5 12H19"/></svg>Setup</button><button onclick="logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M10 3H3V21H10M9 12H22L17 7M22 12L17 17"/></svg>Sign out</button></aside>
+<div class="workspace">
+<div class="flex"><button id="menuKey" aria-label="Toggle menu" onclick="document.getElementById('panel').classList.toggle('showMenu');fit(document.querySelector('main'))">☰</button><h1>Alisha’s journey</h1><span id="presence" hidden>Checking…</span><span id="pk"></span></div>
+<div class="metrics"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M6 12L2 10V18L6 16M18 8L22 6V14L18 12M18 12A6 6 0 1 1 6 12A6 6 0 1 1 18 12"/></svg><div>Candies<strong id="totalK">—</strong></div></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 5H21V21H3ZM3 10H21M8 2V7M16 2V7M9 15L11 17L15 13"/></svg><div>Today<strong id="todayK">—</strong></div></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 21V15H8V21ZM10 21V9H15V21ZM17 21V3H22V21Z"/></svg><div>Levels<strong id="levelK">—</strong></div></div></div>
+<div class="paper">
+<div class="flex"><h2>Level progress</h2><input type="search" id="findLevel" placeholder="Search levels" aria-label="Search levels by name or status" oninput="filterLevels()"></div>
+<div id="summary">Connecting…</div><progress hidden max="6" value="0"></progress>
+<div class="titles"><b>Level</b><b>Target</b><b>Started · PKT</b><b>Completed · PKT</b><b>Status</b></div><div id="steps"></div></div>
+<div id="bottom"><b>Candy controls</b><div id="candyBox"></div></div>
+<section class="tile" id="overview"><div><label>Last seen · PKT</label><b id="lastSeen">—</b></div><div><label>Gift access</label><b id="mode">Checking…</b></div><div id="alertLine" role="status">Waiting for new activity</div></section></div></div><p id="live" role="status"></p><div id="toast" role="status" hidden></div>
 <dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog>
 <dialog class="sheet" id="activity"><div class="flex"><h2>Login activity</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <div class="stats">
@@ -196,6 +272,8 @@ function candyRows(v){
   const t=v.times[i];tapRows.push('#'+i+' · '+(t?fmt(t):'Admin adjustment'));
   if(t){const date=fmt(t).split(' · ')[0];days[date]=(days[date]||0)+1}
  }
+ el('totalK').textContent=(v?.n||0)+' / 50';
+ el('todayK').textContent=(days[pkTime(Date.now()).split(' · ')[0]]||0)+' / 5';
  dailyRows=Object.entries(days).map(([date,n])=>date+' · '+n+' candies');
  if(el('logSheet').open)drawLog()
 }
@@ -231,11 +309,17 @@ function initLayout(){
  window.addEventListener('resize',()=>{if(el('logSheet').open)drawLog();resize()});resize()
 }
 if(typeof MutationObserver!=='undefined')initLayout();
+function filterLevels(){
+ const term=(el('findLevel').value||'').trim().toLowerCase();
+ for(const row of el('steps').children)row.hidden=!row.innerText.toLowerCase().includes(term)&&!row.textContent.toLowerCase().includes(term)
+}
 function render(d){
  const n=Math.floor(d.step/3);
  el('summary').textContent='Candy target '+[8,16,24,32,41,50,50][n]+' / 50 · '+n+' of 6 complete · '+(n===6?'Journey complete':(d.step%3?'Active level ':'Awaiting code for level ')+(n+1));
  document.querySelector('progress').value=n;
- el('steps').innerHTML=Array.from({length:6},(_,i)=>'<button class="'+(i<n?'done':i===n?'current':'')+'" onclick="chooseLevel('+i+')">Level '+(i+1)+'<span>'+(i<n?'✓ Done':i===n?(d.step%3?'In progress':'Awaiting PIN'):'Locked')+'</span></button>').join('');
+ el('levelK').textContent=n+' / 6';
+ el('steps').innerHTML=Array.from({length:6},(_,i)=>'<button class="'+(i<n?'done':i===n?'current':'')+'" onclick="chooseLevel('+i+')"><b>Level '+(i+1)+'</b><b>'+[8,16,24,32,41,50][i]+' 🍬</b><b>'+fmt(d['t'+(3*i+1)])+'</b><b>'+fmt(d['t'+(3*i+3)])+'</b><span>'+(i<n?'Done':i===n?(d.step%3?'In progress':'Awaiting PIN'):'Locked')+'</span></button>').join('');
+ filterLevels();
  el('rows').innerHTML=Array.from({length:6},(_,i)=>{
  let a=d['t'+(3*i+1)],b=d['t'+(3*i+3)],m=a?Math.max(0,Math.floor(((b?b.toMillis():Date.now())-a.toMillis())/60000)):0;
  return '<article '+(i===selectedLevel?'':'hidden')+'><b>Level 0'+(i+1)+'<span>'+(b?'✓ Completed':a?'In progress':i===n?'Awaiting PIN':'Locked')+'</span></b><div><span>Started</span>'+fmt(a)+'</div><div><span>Completed</span>'+fmt(b)+'</div><div><span>Duration</span>'+(a?Math.floor(m/1440)+'d '+Math.floor(m/60)%24+'h '+m%60+'m':'—')+'</div></article>'
