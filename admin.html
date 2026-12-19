@@ -206,6 +206,31 @@ main #live{margin-left:clamp(205px,19vw,260px)}
  .paper{display:grid;grid-template-columns:100%;grid-template-rows:auto auto auto 1fr}
  #steps{display:grid;grid-template-columns:100%;grid-template-rows:repeat(6,1fr)}
 }
+body{background:#0e223c;color:#10243e}
+main,body:has(#panel:not([hidden])),main:has(#panel:not([hidden])){background:#eff4f8}
+@media(min-width:1024px){main:has(#panel:not([hidden])){background:linear-gradient(to right,#10253e clamp(205px,19vw,260px),#eff4f8 0)}}
+header,#studio,#viewer nav,#toast{background:#10253e;color:#f5fbff}
+.brand svg{color:#56e1ce}
+#studio button,#studio #simulation{background:transparent;color:#cedced}
+#studio button:hover,#studio #simulation:hover{background:#203e58;color:white}
+#studio button.active,#menuKey,#candyBox button:nth-of-type(-n+2),#login button{background:#08766f;color:white}
+#studio button.active{background:#107b77}
+#pk,#overview label,main #live,.metrics>div,.titles{color:#53657c}
+#summary{color:#006e68}
+.metrics strong,#steps button:is(*,.done,.current){color:#142b45}
+.metrics svg,#presence.on,#steps .done span{color:#00645b;background:#d6f6ee}
+.metrics>div:nth-child(2) svg,#steps .current span{color:#1e56a7;background:#e1edff}
+.metrics>div:nth-child(3) svg{color:#915009;background:#fff1d7}
+#presence,#steps button span,#findLevel{color:#455870;background:#edf2f7}
+#steps button:hover:not(:disabled){background:#effaf9}
+#candyBox button,#alertLine{background:#dcefeb;color:#065c55}
+#candyBox button:nth-of-type(4),#reset,#revoke{color:#a72b40;background:#ffeaef;border-color:#f9c8d1}
+.sheet,#activity.sheet,#login{background:white;color:#142b45}
+.sheet button,#viewer button,#viewer.phoneSim #nextSim{background:#e6f1f5;color:#153955;border-color:#ccdee6}
+.sheet .stats div,.sheet article,#logs div{background:#eff5f9;color:#27415b;border-color:#dae4ed}
+.sheet .stats strong,.sheet article b,#logTabs button[aria-pressed=true]{color:#056c64}
+.sheet::backdrop{background:#071e37b8}
+button:focus-visible,input:focus-visible{outline-color:#0ba59b}
 </style><main>
 <header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>

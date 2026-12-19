@@ -120,6 +120,16 @@ main section:has(#finishCandy) #candyBox{grid-column:1;grid-row:2/span 3}
 main section:has(#finishCandy) .actions,main section:has(#finishCandy) .nav,main section:has(#finishCandy) #finishCandy{grid-column:2}
 #dock{display:flex;align-items:center;justify-content:center;width:95%;gap:8px}#dock button.primary{width:auto}
 }
+
+body.keyEntry{padding:0;min-height:0}
+body.keyEntry :is(#sound,#guideBtn),body.keyEntry main section>:not(form){display:none}
+body.keyEntry main{position:fixed;top:var(--keyTop);left:0;width:100%;height:var(--keySpace);display:grid;place-items:center;margin:0;padding:0}
+body.keyEntry main section{display:block;width:min(94vw,340px);padding:0;margin:0}
+body.keyEntry main form{margin:auto;grid-area:auto}
+body.keyEntry form label{margin:5px auto 0;max-width:100%}
+body.keyEntry #pins b{height:40px;line-height:40px}
+body.keyEntry #err{margin:2px auto;line-height:1.15;min-height:16px}
+body.keyEntry form button{margin:0;min-height:38px;padding:8px 14px}
 </style>
 <button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
 <dialog id="reader" aria-labelledby="bookTitle">
@@ -264,7 +274,32 @@ function play(){
 }
 music.onclick=()=>{sound=!sound;music.textContent='♫ Music '+(sound?'on':'off');music.setAttribute('aria-pressed',sound);if(sound){prepare();play()}else{clearInterval(loop);audio?.suspend()}};
 document.addEventListener('visibilitychange',()=>{if(!data||!sound)return;if(document.hidden){clearInterval(loop);audio?.suspend()}else{prepare();play()}});
+
+let restingHeight=innerHeight;
+function fitEntry(){
+ const vv=window.visualViewport,available=vv?vv.height:innerHeight;
+ const active=main.querySelector('form input[type=password]');
+ const editing=active&&(active===document.activeElement||document.body.classList.contains('keyEntry'));
+ if(!editing)restingHeight=innerHeight;
+ const compact=!!editing&&(innerHeight-available>80||restingHeight-available>80||available<330);
+ const changed=compact!==document.body.classList.contains('keyEntry');document.body.classList.toggle('keyEntry',compact);if(compact||changed)queueFit();
+ if(compact){
+  main.style.setProperty('--keySpace',available+'px');
+  main.style.setProperty('--keyTop',(vv?.offsetTop||0)+'px');
+ }
+}
+for(const event of ['focusin','focusout'])document.addEventListener(event,fitEntry);
+window.addEventListener('resize',fitEntry);
+window.visualViewport?.addEventListener('resize',fitEntry);
+window.visualViewport?.addEventListener('scroll',fitEntry);
+new MutationObserver(fitEntry).observe(main,{childList:true});
 function fitScreen(){
+ if(document.body.classList.contains('keyEntry')){
+  const section=main.querySelector('section');
+  section.style.zoom='';
+  if(section.offsetHeight>main.clientHeight-6)section.style.zoom=Math.max(.5,(main.clientHeight-6)/section.offsetHeight);
+  return
+ }
  if(main.hidden)return;
  const section=main.querySelector('section');
  if(!section)return;
