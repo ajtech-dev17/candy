@@ -15,40 +15,230 @@
 #historyRows div{border-bottom:1px solid #ecdcd5;padding:8px 0}
 #alertLine{background:#fff0dc;padding:10px;border-radius:10px;margin-bottom:12px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:min(92%,440px);z-index:50;background:#4c1230;color:#fff6e9;border-radius:14px;padding:16px;text-align:center;box-shadow:0 5px 24px #32091d33;pointer-events:none}
-</style><main><header><small>PRIVATE &nbsp; / &nbsp; SIX CHAPTERS</small><h1>Alisha’s journey</h1><div id="summary">Sign in to view progress</div></header>
+[hidden]{display:none!important}
+body{background:radial-gradient(ellipse at top left,#f6ded9,transparent 60%),#faf6f1;color:#42182a;display:grid;place-items:center;height:100dvh;overflow:hidden;font:14px/1.35 system-ui}
+main{width:min(1090px,96vw);margin:0;--g:clamp(8px,1.65dvh,18px)}
+header{padding:clamp(12px,2.7dvh,26px);background:radial-gradient(circle at 92% 0,#a44355,transparent 48%),#431329;border-radius:22px}
+h1{font-size:clamp(28px,5dvh,48px);margin:4px 0}
+small{font-size:10px;letter-spacing:2px}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#summary{color:#ffead2;font-size:14px}#pk{color:#ffe3b4;font-weight:600;white-space:nowrap}
+#presence{color:#672640;white-space:nowrap}
+#panel{display:grid;grid-template-columns:1fr 1.1fr;gap:var(--g);margin-top:var(--g)}
+.tile,#studio{background:#fff;border:1px solid #ecdcd6;border-radius:18px;padding:clamp(12px,2dvh,22px);min-width:0;margin:0;color:inherit}
+h2{margin:0;font:normal 23px Georgia}
+#candyBox{background:transparent!important;margin:0!important;padding:0!important;line-height:1.35!important;text-align:left!important}
+#candyBox>b,#candyBox details{display:none}
+#candyBox>div:first-of-type{font:normal clamp(20px,3.5dvh,32px) Georgia;color:#862845;margin:8px 0}
+#candyBox>div:nth-of-type(2){margin:7px 0!important;background:#f4e7e4!important}
+#candyBox>div:nth-of-type(2) div{background:linear-gradient(90deg,#83213d,#eb9279)!important}
+#candyBox>div:nth-of-type(3){font-weight:600;margin-bottom:6px}
+button,#studio button{font:600 14px/1.25 system-ui;border-radius:12px;border:1px solid #e4d1cb;background:#fffaf6;color:#6a1b37;min-height:42px;padding:9px 13px;cursor:pointer}
+button:disabled{opacity:.54;cursor:default}
+button:hover:not(:disabled){border-color:#9b4859;background:#fae8de}
+button:focus-visible{outline:3px solid #ce8855}
+#candyBox button{margin:3px 4px 0 0!important;min-width:46px}
+#candyBox button:first-of-type,#candyBox button:nth-of-type(2),#studio #simulation{background:#76213f;color:#fff;border-color:#76213f}
+#candyBox>div:last-child{font-size:12px;color:#874156}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+#steps button{text-align:left;padding:11px}
+#steps span{margin-top:3px;font-size:12px;font-weight:500}
+#steps .done{background:#edf6ef;border-color:#dcebdd;color:#1b6147}
+#steps .current{background:#ffeed2;border-color:#dda770}
+progress{height:7px;margin-top:8px;display:block}
+#overview,#studio{grid-column:1/-1}
+#overview{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px;align-items:center}
+#overview b{display:block;margin-top:5px}
+#overview label{font-size:12px;color:#89606b}
+#alertLine{margin:0;overflow-wrap:anywhere;font-size:13px}
+#studio{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:0;background:none;border:0}
+#studio button{margin:0!important;min-height:50px;padding:8px}
+#bottom{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+#live{margin:0;font-weight:500}
+#bottom button{white-space:nowrap;min-height:34px;padding:5px 10px}
+.sheet{border:none;border-radius:20px;padding:20px;width:min(94vw,510px);color:#42182a;background:#fffcf8;max-height:96dvh;font-size:14px}
+.sheet::backdrop{background:#20081dc2}
+.sheet .flex{margin-bottom:10px}
+.sheet p{margin:9px 0}
+.sheet button{margin:3px 0}
+.sheet input{padding:8px;margin:6px 0}
+.sheet article{display:block;margin:0;padding:8px}
+.sheet article div{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #ecdbd9}
+.sheet article b{display:block;font-size:20px;padding-bottom:10px}
+.sheet article b span{font-size:14px}
+#logs{display:grid;gap:4px;margin:12px 0}
+#logs div{background:#f7eeea;border-radius:9px;padding:9px;font-size:13px}
+#pending p{padding:6px;background:#ffeed2}
+#reset{color:#9d1839}
+#seedGo{background:#ffe6be}
+#login{margin:12px auto 0}
+@media(max-width:750px){
+ main{width:94vw;--g:8px}
+ header{padding:14px}#summary{font-size:12px}
+ #panel{grid-template-columns:1fr}
+ #overview{grid-template-columns:1fr 1fr;gap:7px}
+ #overview b{font-size:12px;margin:2px 0}
+ #alertLine{grid-column:1/-1;padding:7px;font-size:12px}
+ #studio{grid-template-columns:repeat(3,1fr)}
+ #studio button{min-height:42px;padding:6px}
+ .tile{padding:11px 13px}
+ h2{font-size:19px}
+ button,#studio button{font-size:12px;padding:7px 9px;min-height:38px}
+ #steps{gap:5px}#steps button{padding:7px}#steps span{font-size:11px}
+ #candyBox>div:first-of-type{font-size:21px;margin:4px 0}
+ #candyBox button{min-width:38px}
+ #presence{font-size:11px}
+ #pk{font-size:11px}small{letter-spacing:1px}
+}
+@media(max-height:670px){
+ main{--g:5px}header,.tile{padding:8px 10px}h1{font-size:24px;margin:0}#steps button{padding:5px}
+ #studio button{min-height:36px}#candyBox>div:nth-of-type(3){margin:0}
+ #overview{gap:5px}#steps{gap:4px}#alertLine{padding:5px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #panel{grid-template-columns:1fr 1fr}#studio{grid-template-columns:repeat(6,1fr)}
+ #overview{grid-template-columns:1fr 1fr 1.5fr}#alertLine{grid-column:auto}
+ header .flex:first-child{display:none}#summary{font-size:11px}
+ #panel button{min-height:30px;padding:5px}
+}
+#activity.sheet{margin:auto;padding:16px;border:none}
+.sheet{overflow:hidden}
+#activity .stats{grid-template-columns:1fr 1fr;gap:6px}
+#activity .stats strong{font-size:13px}
+body:has(#panel[hidden]) #live{display:block}
+</style><main>
+<header><div class="flex"><small>PRIVATE  /  SIX CHAPTERS</small><span id="pk"></span></div>
+<div class="flex"><h1>Alisha’s journey</h1><span id="presence" hidden>Checking…</span></div>
+<div id="summary">Sign in to view progress</div></header>
 <form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
-<p id="live" role="status"></p><div id="panel" hidden><section id="activity">
- <div class="ahead"><b>Alisha’s activity</b><span id="presence">Checking…</span></div>
- <div class="stats">
+<div id="panel" hidden>
+<section class="tile"><div class="flex"><h2>Candy tracker</h2><span>Daily limit · 5</span></div><div id="candyBox"></div></section>
+<section class="tile"><div class="flex"><h2>Level map</h2><span>Tap for timings</span></div><progress max="6" value="0"></progress><div id="steps"></div></section>
+<section class="tile" id="overview"><div><label>Last seen · PKT</label><b id="lastSeen">—</b></div><div><label>Gift access</label><b id="mode">Checking…</b></div><div id="alertLine" role="status">Waiting for new activity</div></section>
+<div id="studio">
+<button id="simulation">Alisha Simulation</button><button id="previewButton">Admin preview</button>
+<button onclick="logs('taps')">Candy history</button><button onclick="openSheet('activity')">Login activity</button>
+<button onclick="openSheet('access')">Gift access</button><button onclick="openSheet('settings')">Settings</button></div>
+<div id="bottom"><p id="live" role="status"></p><button id="seedGo" hidden onclick="openSheet('setup')">Setup</button><button onclick="logout()">Sign out</button></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog>
+<dialog class="sheet" id="activity"><div class="flex"><h2>Login activity</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
+<div class="stats">
   <div>First recorded login<strong id="firstLogin">—</strong></div>
   <div>Last login<strong id="lastLogin">—</strong></div>
-  <div>Last seen<strong id="lastSeen">—</strong></div>
+  <div>Last seen<strong id="seenDetail">—</strong></div>
   <div>Wrong attempts<strong id="fails">—</strong></div>
  </div>
- <div id="alertLine" role="status">Waiting for new activity</div>
- <details><summary>Login history &amp; attempts · Pakistan time</summary><div id="historyRows"></div></details>
- <p id="monitorNote">Online is estimated from recent activity. History starts with this update.</p>
- <button type="button" id="notifyMe">Enable browser alerts</button>
-</section>
-<div id="toast" role="status" hidden></div>
-<div id="candyBox"></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div><div id="studio"><h2>Private preview</h2><p>Explore all six levels and the final reply. Live progress and device access stay unchanged.</p><button id="previewButton">Open admin preview →</button> <button id="simulation" style="margin-top:8px">Alisha Simulation · 5/day</button></div>
-<dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog><section style="padding:18px;background:white;margin:16px 0;border-radius:16px"><b>Gift access</b><p id="mode">Checking…</p>
+ 
+<button onclick="this.closest('dialog').close();logs('login')">Login history &amp; attempts</button>
+<p id="monitorNote">Online is estimated from recent activity. History starts with the activity update.</p><div hidden id="historyRows"></div></dialog>
+<dialog class="sheet" id="access"><div class="flex"><h2>Gift access</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
 <button id="prepare" disabled>Ready for Alisha</button>
 <p>Clears test levels and disconnects your test browser. The first regular QR visit with the correct PIN gets access. Keep the PIN private.</p>
 <button id="recover" disabled>Change phone · keep progress</button>
-<button id="revoke">Lock access</button></section><progress max="6" value="0"></progress><div id="rows"></div><p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p><footer><button onclick="logout()">Sign out</button><button id="reset">Reset journey</button></footer></div></main>
+<button id="revoke">Lock access</button>
+<div id="requestsNav"></div></dialog>
+<dialog class="sheet" id="settings"><div class="flex"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
+<button type="button" id="notifyMe">Enable browser alerts</button>
+<p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p>
+<button id="reset">Reset journey</button></dialog>
+<dialog class="sheet" id="setup"><div class="flex"><h2>Private setup</h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div></dialog>
+<dialog class="sheet" id="levelSheet"><div class="flex"><h2>Level timings</h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="rows"></div></dialog>
+<dialog class="sheet" id="logSheet"><div class="flex"><h2 id="logTitle"></h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
+<div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
+<div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
+</div></main>
 <script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=activity1"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
-const fmt=t=>t?new Date(t.toMillis()).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+function pkTime(ms,clock=false){
+ const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
+ return clock?p:new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric'}).format(ms)+' · '+p
+}
+function fmt(t){return t?pkTime(t.toMillis()):'—'}
+let logKind='taps',logIndex=0,selectedLevel=0;
+function openSheet(id){const m=el(id);if(!m.open)m.showModal();fit(m)}
+function fit(node){
+ node.style.zoom='';
+ const max=innerHeight-12;
+ const h=Math.max(node.scrollHeight,node.offsetHeight);
+ if(h>max)node.style.zoom=Math.max(.35,Math.floor(max/h*100)/100)
+}
+function chooseLevel(i){
+ selectedLevel=i;
+ Array.from(el('rows').children).forEach((row,k)=>row.hidden=k!==i);
+ openSheet('levelSheet')
+}
+function logs(kind){logKind=kind;logIndex=0;drawLog();openSheet('logSheet')}
+function moveLog(by){logIndex+=by;drawLog()}
+function drawLog(){
+ const login=logKind==='login',daily=logKind==='daily';
+ el('logTitle').textContent=login?'Login history':'Candy history';
+ el('logTabs').hidden=login;
+ const rows=login?Array.from(el('historyRows').children,x=>x.textContent):(daily?dailyRows:tapRows);
+ const size=Math.max(1,Math.min(8,Math.floor((innerHeight-215)/60)));
+ const count=Math.max(1,Math.ceil(rows.length/size));
+ logIndex=Math.max(0,Math.min(count-1,logIndex));
+ const list=el('logs');list.replaceChildren();
+ if(!rows.length)list.textContent='No entries yet.';
+ for(const text of rows.slice(logIndex*size,(logIndex+1)*size)){
+  const r=document.createElement('div');r.textContent=text;list.append(r)
+ }
+ el('olderPage').disabled=!logIndex;el('newerPage').disabled=logIndex+1>=count;
+ el('pg').textContent=(logIndex+1)+' / '+count;
+ if(el('logSheet').open)fit(el('logSheet'))
+}
+let dailyRows=[],tapRows=[],requestPage=0;
+function candyRows(v){
+ const days={};tapRows=[];
+ for(let i=v?.n||0;i>0;i--){
+  const t=v.times[i];tapRows.push('#'+i+' · '+(t?fmt(t):'Admin adjustment'));
+  if(t){const date=fmt(t).split(' · ')[0];days[date]=(days[date]||0)+1}
+ }
+ dailyRows=Object.entries(days).map(([date,n])=>date+' · '+n+' candies');
+ if(el('logSheet').open)drawLog()
+}
+function requestList(){
+ const box=el('pending'),items=Array.from(box.children),bar=el('requestsNav');
+ requestPage=Math.min(requestPage,Math.max(items.length-1,0));
+ items.forEach((x,i)=>x.hidden=i!==requestPage);
+ bar.replaceChildren();if(items.length<2||box.hidden)return;
+ for(const n of [-1,1]){
+  const b=document.createElement('button');b.textContent=n<0?'Previous request':'Next request';
+  b.disabled=requestPage+n<0||requestPage+n>=items.length;
+  b.onclick=()=>{requestPage+=n;requestList()};bar.append(b)
+ }
+}
+function initLayout(){
+ const main=document.querySelector('main');
+ document.querySelectorAll('dialog').forEach(d=>document.body.append(d));
+ const tick=()=>el('pk').textContent=pkTime(Date.now(),true)+' PKT';
+ tick();setInterval(tick,1000);
+ let frame;
+ function resize(){
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{
+   el('presence').hidden=el('panel').hidden;
+   el('seedGo').hidden=el('seed').hidden;
+   if(el('seed').hidden&&el('setup').open)el('setup').close();
+   fit(main);document.querySelectorAll('dialog.sheet[open]').forEach(fit)
+  })
+ }
+ const observer=new MutationObserver(resize);for(const node of [main,...document.querySelectorAll("dialog.sheet")])observer.observe(node,{childList:true,subtree:true,characterData:true});
+ new MutationObserver(requestList).observe(el('pending'),{childList:true,attributes:true,attributeFilter:['hidden']});
+ new MutationObserver(()=>{if(el('logSheet').open&&logKind==='login')drawLog()}).observe(el('historyRows'),{childList:true});
+ window.addEventListener('resize',()=>{if(el('logSheet').open)drawLog();resize()});resize()
+}
+if(typeof MutationObserver!=='undefined')initLayout();
 function render(d){
  const n=Math.floor(d.step/3);
  el('summary').textContent='Candy target '+[8,16,24,32,41,50,50][n]+' / 50 · '+n+' of 6 complete · '+(n===6?'Journey complete':(d.step%3?'Active level ':'Awaiting code for level ')+(n+1));
  document.querySelector('progress').value=n;
+ el('steps').innerHTML=Array.from({length:6},(_,i)=>'<button class="'+(i<n?'done':i===n?'current':'')+'" onclick="chooseLevel('+i+')">Level '+(i+1)+'<span>'+(i<n?'✓ Done':i===n?(d.step%3?'In progress':'Awaiting PIN'):'Locked')+'</span></button>').join('');
  el('rows').innerHTML=Array.from({length:6},(_,i)=>{
  let a=d['t'+(3*i+1)],b=d['t'+(3*i+3)],m=a?Math.max(0,Math.floor(((b?b.toMillis():Date.now())-a.toMillis())/60000)):0;
- return '<article><b>Level 0'+(i+1)+'<span>'+(b?'✓ Completed':a?'In progress':i===n?'Awaiting PIN':'Locked')+'</span></b><div><span>Started</span>'+fmt(a)+'</div><div><span>Completed</span>'+fmt(b)+'</div><div><span>Duration</span>'+(a?Math.floor(m/1440)+'d '+Math.floor(m/60)%24+'h '+m%60+'m':'—')+'</div></article>'
+ return '<article '+(i===selectedLevel?'':'hidden')+'><b>Level 0'+(i+1)+'<span>'+(b?'✓ Completed':a?'In progress':i===n?'Awaiting PIN':'Locked')+'</span></b><div><span>Started</span>'+fmt(a)+'</div><div><span>Completed</span>'+fmt(b)+'</div><div><span>Duration</span>'+(a?Math.floor(m/1440)+'d '+Math.floor(m/60)%24+'h '+m%60+'m':'—')+'</div></article>'
  }).join('')
 }
 if(!firebaseConfig)live.textContent='Firebase setup pending. See SETUP.txt.';
@@ -56,7 +246,7 @@ else connect(true,({F,ref,db})=>{
  let d,previous,mode='loading';
  let person={},ping={},events=[],taps={},steps={},latest=0,hasRole=false,enabled=false,toastTimer,knownLogin=0,adminOffline=false;
  const ms=t=>t?.toMillis?.()||0;
- const stamp=t=>t?new Date(t).toLocaleString('en-GB',{timeZone:'Asia/Karachi',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';
+ const stamp=t=>t?pkTime(t):'—';
  const alerts=el('notifyMe');
  try{enabled=localStorage.getItem('sixAdminAlerts')==='yes'&&Notification.permission==='granted'}catch{}
  function alertLabel(){alerts.textContent=enabled?'Disable browser alerts':'Enable browser alerts'}
@@ -80,7 +270,7 @@ else connect(true,({F,ref,db})=>{
   const stale=adminOffline||!navigator.onLine;
   el('presence').textContent=stale?'Status unavailable':online?'● Online':active&&seen<since?'No signal yet':'○ Offline';
   el('presence').className=!stale&&online?'on':'';
-  el('lastSeen').textContent=stamp(Math.max(seen,latest,person.mode==='active'?since:0))
+  el('seenDetail').textContent=el('lastSeen').textContent=stamp(Math.max(seen,latest,person.mode==='active'?since:0))
  }
  function history(){
   const log=events.filter(v=>v.kind===-1).map(v=>ms(v.at));
@@ -113,6 +303,7 @@ else connect(true,({F,ref,db})=>{
  },unavailable);
  let gotCandy=false,gotSteps=false;
  function seeCandy(v){
+  candyRows(v);
   const times=v?.times||{};
   for(const [k,t] of Object.entries(times)){
    if(gotCandy&&ms(t)&&ms(t)!==ms(taps[k])&&person.mode==='active')notice('🍬 Candy '+k+' / 50 saved',ms(t))
@@ -146,7 +337,7 @@ else connect(true,({F,ref,db})=>{
  el('mode').textContent=({loading:'Connecting…',locked:'Locked · test available',test:'Test browser approved',ready:'Ready · waiting for first PIN',active:'Connected · gift in progress',legacy:'Old approval · lock access before testing'})[mode];
  el('prepare').disabled=mode!=='test';
  el('recover').disabled=!['active','locked','legacy'].includes(mode);
- el('pending').hidden=mode!=='locked';
+ el('pending').hidden=mode!=='locked';el('requestsNav').hidden=mode!=='locked';
  },()=>el('mode').textContent='Check the new Firestore rules.');
  async function arm(clear){
  const expected=mode;

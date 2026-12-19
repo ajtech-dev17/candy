@@ -143,108 +143,34 @@ function guide(lang=guideLang){
  guideLang=lang;
  const ur=lang==='ur';
  const pair=[
- [`Alisha, pehla khat kholein? ♥
-
-Apna 4-digit PIN likho aur “Open my letter” dabao. Phir “Begin our story” se Level 1 chuno.
-
-Us level ka 5-character code likho aur “Unwrap candy” dabao. Tumhara pehla khat khul jayega.`,
- `علیشہ، پہلا خط کھولیں؟ ♥
-
-اپنا چار ہندسوں والا پِن لکھو اور “Open my letter” دباؤ۔ پھر “Begin our story” دبا کر پہلا لیول چنو۔
-
-اس لیول کا پانچ حروف یا ہندسوں والا کوڈ لکھو اور “Unwrap candy” دباؤ۔ تمہارا پہلا خط کھل جائے گا۔`],
  [`Alisha, meri jaan ♥
 
-Tumhare liye ye khat likhte hue main baar baar yehi sochta raha ke kis baat par tum muskuraogi. Kaash main us pal tumhare paas hota. ♥ 
-
-Mujhe tumhari sehat ka bhi bohat khayal hai. Game mein ek din mein zyada se zyada 5 candies gin sakti ho. Paanchon khana zaroori nahi. Jis din dil na kare, ek bhi mat khana. Mere khat tumhara intezar kar sakte hain.`,
+Jab dil chahe, ek candy khao. Mujhe tumhari sehat ka khayal hai, is liye aaram se khana. Roz paanch khana zaroori nahi. Jis din dil na kare, us din rehne dena. ♥`,
  `علیشہ، میری جان ♥
 
-تمہارے لیے یہ خط لکھتے ہوئے میں بار بار یہی سوچتا رہا کہ کس بات پر تم مسکراؤ گی۔ کاش میں اُس پل تمہارے پاس ہوتا۔ ♥
+جب دل چاہے، ایک کینڈی کھاؤ۔ مجھے تمہاری صحت کا خیال ہے، اس لیے آرام سے کھانا۔ روز پانچ کینڈیاں کھانا ضروری نہیں۔ جس دن دل نہ کرے، اُس دن رہنے دینا۔ ♥`],
+ [`Ek candy, ek tap 🍬
 
-مجھے تمہاری صحت کا بھی بہت خیال ہے۔ اس کھیل میں تم ایک دن میں زیادہ سے زیادہ ۵ کینڈیاں گن سکتی ہو۔ پانچوں کھانا ضروری نہیں۔ جس دن دل نہ کرے، ایک بھی مت کھانا۔ میرے خط تمہارا انتظار کر سکتے ہیں۔`],
- [`Candy kaise ginun? 🍬
+Candy khane ke baad “Maine ek candy kha li” sirf ek baar dabao. “Saved” nazar aaye to samjho candy gin li gayi.
 
-Jab ek candy khao, “Maine ek candy kha li” ka button ek baar dabao. “Saved” likha aa jaye to samjho ginti save ho gayi. Mujhe bhi ginti aur waqt nazar aayega.
+Agar ginti foran na badle to pehle internet aur ginti check kar lena, taake ek candy do baar na gin lo.`,
+ `ایک کینڈی، ایک بار بٹن دباؤ 🍬
 
-Agar 5 ke baad button band ho jaye to fikr mat karna. Pakistan ke waqt ke mutabiq raat 12 baje naya din shuru hota hai. Pehle ki ginti mehfooz rehti hai.`,
- `کینڈی کیسے گنوں؟ 🍬
+کینڈی کھانے کے بعد “Maine ek candy kha li” صرف ایک بار دباؤ۔ “Saved” نظر آئے تو سمجھو کینڈی گن لی گئی۔
 
-جب ایک کینڈی کھاؤ تو “Maine ek candy kha li” کا بٹن ایک بار دباؤ۔ “Saved” لکھا آ جائے تو سمجھو گنتی محفوظ ہو گئی۔ مجھے بھی گنتی اور وقت نظر آئے گا۔
+اگر گنتی فوراً نہ بدلے تو پہلے انٹرنیٹ اور گنتی دیکھ لینا تاکہ ایک ہی کینڈی دو بار نہ گن لو۔`],
+ [`Aaj kitni candies gin sakti ho?
 
-اگر آج کے لیے بٹن بند ہو جائے تو فکر مت کرنا۔ پاکستان کے وقت کے مطابق رات ۱۲ بجے نیا دن شروع ہوتا ہے۔ پہلے کی گنتی محفوظ رہتی ہے۔`],
- [`Agar pehle level par 5/8 likha ho?
+Ek din mein zyada se zyada 5 candies gin sakti ho. Agar “Today” ke saamne 3/5 likha hai to aaj 2 aur gin sakti ho.
 
-Iska matlab hai ke 5 candies gin li hain aur 3 baqi hain. Baqi 3 jab chaho, jitne dinon mein chaho, gin lena.
+5/5 par button ruk jayega. Pakistan mein raat 12 baje aaj ki ginti phir zero se shuru hogi. Kul ginti mehfooz rahegi.`,
+ `آج کتنی کینڈیاں گن سکتی ہو؟
 
-Agar kisi din 3 candies se pehla level poora ho jaye, to us din doosre level mein 2 aur gin sakti ho. Din ki limit sab levels mila kar 5 hai.`,
- `اگر پہلے لیول پر ۵/۸ لکھا ہو؟
+ایک دن میں زیادہ سے زیادہ ۵ کینڈیاں گن سکتی ہو۔ اگر “Today” کے سامنے ۳/۵ لکھا ہے تو آج ۲ اور گن سکتی ہو۔
 
-اس کا مطلب ہے کہ ۵ کینڈیاں گن لی ہیں اور ۳ باقی ہیں۔ باقی ۳ جب چاہو، جتنے دنوں میں چاہو، گن لینا۔
-
-اگر کسی دن ۳ کینڈیوں سے پہلا لیول پورا ہو جائے تو اُس دن دوسرے لیول میں ۲ اور گن سکتی ہو۔ دن کی حد سب لیول ملا کر ۵ ہے۔`],
- [`Tumhare 6 level aur 50 candies
-
-Level 1   ·   8 candies   ·   kul 8
-Level 2   ·   8 candies   ·   kul 16
-Level 3   ·   8 candies   ·   kul 24
-Level 4   ·   8 candies   ·   kul 32
-Level 5   ·   9 candies   ·   kul 41
-Level 6   ·   9 candies   ·   kul 50
-
-Har level ki ginti poori ho to “Complete level” dabao, phir haan karo. Ab agla level chuno aur uska code likho.`,
- `تمہارے ۶ لیول اور ۵۰ کینڈیاں
-
-پہلا لیول   ·   ۸ کینڈیاں   ·   کُل ۸
-دوسرا لیول   ·   ۸ کینڈیاں   ·   کُل ۱۶
-تیسرا لیول   ·   ۸ کینڈیاں   ·   کُل ۲۴
-چوتھا لیول   ·   ۸ کینڈیاں   ·   کُل ۳۲
-پانچواں لیول   ·   ۹ کینڈیاں   ·   کُل ۴۱
-چھٹا لیول   ·   ۹ کینڈیاں   ·   کُل ۵۰
-
-گنتی پوری ہو تو “Complete level” دباؤ، پھر ہاں کرو۔ اب اگلا لیول چنو اور اس کا کوڈ لکھو۔`],
- [`Har khat mein ek raaz hai
-
-“Letter” se khat parho. “Challenge” mein tumhare liye ek chhota sa kaam hai. “Secret word” mein ek lafz chhupa hai.
-
-Kisi purane khat ki yaad aaye to “Journey” par jao aur us level ka “Read again” dabao. Dobara code nahi chahiye.`,
- `ہر خط میں ایک راز ہے
-
-“Letter” سے خط پڑھو۔ “Challenge” میں تمہارے لیے ایک چھوٹا سا کام ہے۔ “Secret word” میں ایک لفظ چھپا ہے۔
-
-کبھی کوئی پرانا خط یاد آئے تو “Journey” پر جاؤ اور اُس لیول کا “Read again” دباؤ۔ دوبارہ کوڈ نہیں چاہیے۔`],
- [`Jahan chhora tha, wahin se shuru karo
-
-Internet on rakho. Usi phone aur browser mein QR ya saved link kholo. Browser ka data clear mat karna.
-
-Apne phone par “Remember this device” chun sakti ho. Agar device unlock na chale to PIN likho. “Lock” dabane par agli baar PIN dobara chahiye hoga.`,
- `جہاں چھوڑا تھا، وہیں سے شروع کرو
-
-انٹرنیٹ آن رکھو۔ اُسی فون اور براؤزر میں کیو آر کوڈ یا محفوظ کیا ہوا لنک کھولو۔ براؤزر کا ڈیٹا صاف مت کرنا۔
-
-اپنے فون پر “Remember this device” چن سکتی ہو۔ اگر فون سے اَن لاک نہ ہو تو پِن لکھو۔ “Lock” دبانے پر اگلی بار دوبارہ پِن دینا ہوگا۔`],
- [`Agar screen lock ho jaye
-
-5 minute tak kuch na karo to screen lock ho jayegi. Fikr mat karo, jo ginti save ho chuki hai woh mehfooz hai.
-
-Agar lagataar 5 baar PIN ya code ghalat ho jaye to 15 minute ruk kar dobara koshish karo.`,
- `اگر سکرین لاک ہو جائے
-
-۵ منٹ تک کچھ نہ کرو تو سکرین لاک ہو جائے گی۔ فکر مت کرو، جو گنتی محفوظ ہو چکی ہے وہ ضائع نہیں ہو گی۔
-
-اگر لگاتار ۵ بار پِن یا کوڈ غلط ہو جائے تو ۱۵ منٹ رک کر دوبارہ کوشش کرو۔`],
- [`Aakhri khat tumhare naam ♥
-
-Chhay level poore hon to “Final letter” kholo. “Secret words” mein saare lafz ek saath parhna.
-
-Jo dil mein aaye, likho. “Open WhatsApp” dabao, number aur paighaam dekh lo, phir “Send” dabao. Agar WhatsApp na khule to “Copy message” se apna jawab copy kar lena.`,
- `آخری خط تمہارے نام ♥
-
-تمام چھ لیول پورے ہو جائیں تو “Final letter” کھولو۔ “Secret words” میں سارے لفظ ایک ساتھ پڑھنا۔
-
-جو دل میں آئے، لکھو۔ “Open WhatsApp” دباؤ، نمبر اور پیغام دیکھ لو، پھر “Send” دباؤ۔ اگر واٹس ایپ نہ کھلے تو “Copy message” سے اپنا جواب کاپی کر لینا۔`]
+۵/۵ پر بٹن رک جائے گا۔ پاکستان میں رات ۱۲ بجے نئے دن کی گنتی صفر سے شروع ہو گی۔ کُل گنتی محفوظ رہے گی۔`]
  ];
- book(ur?'تمہاری رہنمائی':'Alisha ki guide',pair.map(p=>p[ur?1:0]),'help',keep)
+ book(ur?'کینڈی کی گنتی':'Candy ki ginti',pair.map(p=>p[ur?1:0]),'help',keep)
 }
 let repage=()=>{};
 function book(title,parts,mode='',partStart=0){
