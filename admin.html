@@ -197,6 +197,15 @@ main #live{margin-left:clamp(205px,19vw,260px)}
 .metrics,.paper,#bottom{padding-block:7px}
 #studio{gap:4px;padding-block:12px}
 }
+
+@media(max-width:1023px){
+ body:has(#panel:not([hidden])){display:block;background:#f6f8ff}
+ main:has(#panel:not([hidden])){width:100vw;height:100dvh;display:grid;grid-template-rows:1fr auto;grid-template-columns:100%;border-radius:0;box-shadow:none}
+ #panel:not(.showMenu){display:grid;grid-template-columns:100%}
+ .workspace{grid-template-rows:auto auto 1fr auto auto}
+ .paper{display:grid;grid-template-columns:100%;grid-template-rows:auto auto auto 1fr}
+ #steps{display:grid;grid-template-columns:100%;grid-template-rows:repeat(6,1fr)}
+}
 </style><main>
 <header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>
@@ -253,7 +262,7 @@ let logKind='taps',logIndex=0,selectedLevel=0;
 function openSheet(id){const m=el(id);if(!m.open)m.showModal();fit(m)}
 function fit(node){
  node.style.zoom='';if(node.tagName==='MAIN'){node.style.width='';node.style.height=''}
- const full=node.tagName==='MAIN'&&innerWidth>=1024&&!el('panel').hidden;
+ const full=node.tagName==='MAIN'&&!el('panel').hidden;
  const max=innerHeight-(full?0:12);
  const h=Math.max(node.scrollHeight,node.offsetHeight);
  if(h>max)node.style.zoom=Math.max(.35,Math.floor(max/h*100)/100);if(full&&node.style.zoom){node.style.width=innerWidth/node.style.zoom+"px";node.style.height=innerHeight/node.style.zoom+"px"}
