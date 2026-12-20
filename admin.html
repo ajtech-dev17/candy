@@ -231,6 +231,11 @@ header,#studio,#viewer nav,#toast{background:#10253e;color:#f5fbff}
 .sheet .stats strong,.sheet article b,#logTabs button[aria-pressed=true]{color:#056c64}
 .sheet::backdrop{background:#071e37b8}
 button:focus-visible,input:focus-visible{outline-color:#0ba59b}
+#viewer.quick nav b{flex:1;min-width:0}
+#viewer.quick select{width:0;min-width:0;flex:1;border-radius:10px;background:#fff;color:#10253e;padding:10px 3px;font:600 13px system-ui}
+#viewer.quick nav b span{color:#9ff3e6}
+#viewer.quick nav button{min-width:34px}
+#viewer.quick nav{gap:6px}
 </style><main>
 <header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>
@@ -593,7 +598,37 @@ else connect(true,({F,ref,db})=>{
        }
        for(const [k,value] of Object.entries(v.design||{}))store["sixDesign/"+k]=value;
        v.letters.forEach((x,i)=>store['sixLetters/'+i]=x);
-       ready({F,db:{},ref:'journey',verify,authorize:p=>verify(0,p)})
+       const jump=v.jump;
+       const testCode=async i=>{permitted=i};
+       ready({F,db:{},ref:'journey',verify:jump?testCode:verify,authorize:jump?async()=>{}:p=>verify(0,p)});
+       if(jump&&jump!=='pin'){
+        const level=Number(jump.slice(-1))-1;
+        const chapter=jump.startsWith('level');
+        const last=['final','reply','surprise','thanks'].includes(jump);
+        const step=last?18:chapter?level*3+2:jump==='done'?3:jump==='limit'?2:0;
+        const total=last?50:chapter?targets[level]+2:jump==='done'?8:jump==='limit'?5:0;
+        const now=Date.now(),times={};
+        for(let i=1;i<=total;i++){
+         const daysAgo=Math.floor((total-i+(chapter?3:0))/5);
+         const stamp=now-daysAgo*86400000;
+         times[i]={toMillis:()=>stamp}
+        }
+        store.journey={step};
+        for(let i=1;i<=step;i++)store.journey['t'+i]={toMillis:()=>now};
+        store['candy/box']={n:total,times,enabled:true};
+        sync().then(()=>{
+         music.hidden=false;
+         if(chapter)show(level);
+         else if(jump==='limit')show(0);
+         else if(jump==='welcome')intro();
+         else if(jump==='done')celebrate(0);
+         else if(jump==='surprise')celebrate(5);
+         else if(jump==='final')question();
+         else if(jump==='reply')writeBack(false);
+         else if(jump==='thanks'){writeBack(false);returnChoice=false;returned()}
+         else{dashboard();if(jump==='guide')guide()}
+        }).catch(()=>note('Preview could not load. Reopen it to retry.'));
+       }
       }
      };
      window.lockGift=()=>{
@@ -605,7 +640,9 @@ else connect(true,({F,ref,db})=>{
   });
  }
  let simPort,simulationActive=false;
- el('simulation').onclick=async()=>{
+ el('simulation').onclick=()=>openGiftView(false);
+ el('previewButton').onclick=()=>openGiftView(true);
+ async function openGiftView(quick){
   const button=el('simulation'),normal=el('previewButton');
   if(button.disabled||viewer.open)return;
   button.disabled=normal.disabled=true;
@@ -615,10 +652,13 @@ else connect(true,({F,ref,db})=>{
    if(!response.ok)throw Error();
    const source=await response.text();
    if(!source.includes('id="guideBtn"'))throw Error();
-   const [keyDoc,...docs]=await Promise.all([F.getDocFromServer(F.doc(db,'sixVault','keys')),
+   const [keyDoc,...docs]=await Promise.all([quick?null:F.getDocFromServer(F.doc(db,'sixVault','keys')),
     ...Array.from({length:7},(_,n)=>F.getDocFromServer(F.doc(db,'sixLetters',String(n))))]);
    const design=Object.fromEntries(await Promise.all(['portrait','0','1','2','3','4','5','6'].map(async key=>[key,await F.getDocFromServer(styleDoc(key)).then(s=>s.data()).catch(()=>null)])));
-   const codes=keyDoc.data().codes,letters=docs.map(d=>d.data());
+   if(quick&&(!design.portrait?.photo||docs.some((_,i)=>!design[i]?.body))){
+    alert('Private design unavailable. Check your connection, Firestore rules and Settings → Upload private design.');return
+   }
+   const codes=quick?[]:keyDoc.data().codes,letters=docs.map(d=>d.data());
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
    const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
@@ -627,41 +667,43 @@ else connect(true,({F,ref,db})=>{
     .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'","hint.textContent='Preview only · Clipboard unchanged.'");
    if(/<script src=/.test(html)||html.includes('https://wa.me/'))throw Error();
    viewer.classList.add('phoneSim');simulationActive=true;
-   nav.innerHTML='<span id="simDay">Day 1</span><button id="nextSim">Next day →</button><button id="resetSim">Reset</button>';
+   const screens=[['welcome','Welcome'],['pin','PIN'],['journey','Journey'],['guide','Guide'],...Array.from('ALISHA',(letter,i)=>['level'+(i+1),'Level '+(i+1)+' · '+letter]),['limit','Daily limit'],['done','Celebration'],['surprise','Surprise'],['final','Final letter'],['reply','Reply'],['thanks','Thank you']];
+   viewer.classList.toggle('quick',quick);
+   if(quick)nav.innerHTML='<span>Preview</span><button id="backScene" aria-label="Previous screen">‹</button><select id="scenePick" aria-label="Preview screen">'+screens.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select><button id="nextScene" aria-label="Next screen">›</button>';
+   else nav.innerHTML='<span id="simDay">Day 1</span><button id="nextSim">Next day →</button><button id="resetSim">Reset</button>';
    let days=1;
    function mount(saved,offset=0){
     simPort?.close();viewer.querySelector('iframe')?.remove();
     const frame=document.createElement('iframe'),channel=new MessageChannel();
     frame.setAttribute('sandbox','allow-scripts allow-forms');
-    frame.title='Alisha mobile simulation';
+    frame.title=quick?'Alisha admin preview':'Alisha mobile simulation';
     simPort=channel.port1;
     simPort.onmessage=({data:v})=>{
      if(!simulationActive||simPort!==channel.port1)return;
-     if(v?.lock)mount(v.saved,v.offset);
+     if(v?.lock){if(quick){el('scenePick').value='pin';mount()}else mount(v.saved,v.offset)}
      else if(typeof v==='string')alert(v)
     };
     frame.onload=()=>{if(frame.isConnected&&channel.port1===simPort){
      frame.contentWindow.postMessage('start','*',[channel.port2]);
-     simPort.postMessage({init:true,codes,letters,design,offset,saved})
+     simPort.postMessage({init:true,codes,letters,design,offset,saved,jump:quick?el("scenePick").value:null})
     }};
     frame.srcdoc=html;viewer.append(frame)
    }
+   if(quick){
+    const pick=el('scenePick');
+    pick.onchange=()=>mount();
+    const change=n=>{pick.selectedIndex=(pick.selectedIndex+n+screens.length)%screens.length;mount()};
+    el('backScene').onclick=()=>change(-1);el('nextScene').onclick=()=>change(1)
+   }else{
    el('nextSim').onclick=()=>{el('simDay').textContent='Day '+(++days);simPort.postMessage('day')};
    el('resetSim').onclick=()=>{days=1;el('simDay').textContent='Day 1';mount()};
+   }
    viewer.showModal();mount()
   }catch{alert('Check the updated index.html and your private import.')}
   finally{button.disabled=normal.disabled=false}
  };
- el('previewButton').onclick=async()=>{
- if(viewer.open||el('simulation').disabled)return;viewer.querySelector('nav b').textContent='Preview · Only you';
- const frame=document.createElement('iframe');
- frame.setAttribute('sandbox','allow-scripts allow-forms');
- frame.title='Journey preview';
- try{frame.srcdoc=(await F.getDocFromServer(F.doc(db,'sixVault','preview'))).data().html}catch{live.textContent='Complete private setup first.';return}
- viewer.append(frame);viewer.showModal()
- };
  el('exitPreview').onclick=()=>viewer.close();
- viewer.onclose=()=>{simulationActive=false;simPort?.close();viewer.querySelector('iframe')?.remove();viewer.classList.remove('phoneSim');viewer.querySelector('nav b').textContent='Preview · Only you'};
+ viewer.onclose=()=>{simulationActive=false;simPort?.close();viewer.querySelector('iframe')?.remove();viewer.classList.remove('phoneSim','quick');viewer.querySelector('nav b').textContent='Preview · Only you'};
  el('panel').hidden=false;candyTracker({F,db},true,null,null,seeCandy);
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
  if(s.metadata.hasPendingWrites)return;
