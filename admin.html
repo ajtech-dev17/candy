@@ -324,12 +324,27 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 #activity #monitorNote{margin:3px 0;font-size:12px}
 #activity button{min-height:30px;padding:5px}
 }
+#studio #labLaunch{font-size:13px;line-height:1.2;text-align:left}
+#presenceLab{padding:16px;width:min(95vw,455px);font:14px/1.4 system-ui}
+#presenceLab h2{font-size:clamp(16px,4vw,21px)}
+#presenceLab p{color:#594561;margin:12px 0}
+.labRead{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(130deg,#4a175d,#281036);color:#fff;padding:16px;border-radius:16px;gap:6px}
+#labState{display:block;font-size:22px;color:#f5e7ff;margin-bottom:8px}
+#labState[data-state=Online]{color:#d1f445}#labState[data-state=Away]{color:#ffc883}
+#labTime{display:block;font-variant-numeric:tabular-nums}
+#labClock{width:78px;aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(#d1f445 var(--left),#674a76 0);display:grid;place-items:center}
+#labSeconds{border-radius:50%;width:86%;aspect-ratio:1;display:grid;place-items:center;background:#331243;font-size:19px}
+.labButtons{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#presenceLab button{margin:0;padding:9px 6px;font-size:13px;min-height:40px}
+#presenceLab [data-lab=lost]{color:white;background:#642682}
+#presenceLab [data-lab=open]:first-child{background:#d6f65d;color:#30113f}
+@media(max-height:470px){#presenceLab{padding:8px;width:min(96vw,570px)}#presenceLab p{margin:4px 0}.labButtons{grid-template-columns:repeat(3,1fr)}.labRead{padding:6px 14px}#labClock{width:62px}#labState{margin:0;font-size:17px}#presenceLab button{min-height:32px;padding:5px}}
 </style><main>
 <header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>
 <aside id="studio" onclick="document.getElementById('panel').classList.remove('showMenu');fit(document.querySelector('main'))"><div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 2L22 8V16L12 22L2 16V8Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg> Chilli Milli</div><button class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></svg>Overview</button>
 <small class="group">Preview &amp; test</small><button id="simulation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M6 2H18V22H6Z M11 19H13"/></svg>Test as Alisha</button><button id="previewButton"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>Preview screens</button>
-<small class="group">History</small><button onclick="logs('taps')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8M12 7V12L16 14"/></svg>Candy history</button><button onclick="openSheet('activity')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M2 12H7L10 4L14 20L17 12H22"/></svg>Login activity</button>
+<button type="button" id="labLaunch"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M9 2h6M12 5V2M12 8v5l3 2"/></svg>Presence Simulation</button><small class="group">History</small><button onclick="logs('taps')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8M12 7V12L16 14"/></svg>Candy history</button><button onclick="openSheet('activity')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M2 12H7L10 4L14 20L17 12H22"/></svg>Login activity</button>
 <small class="group">Manage</small><button onclick="openSheet('access')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 10H21V22H3ZM2 6H22V10H2ZM12 22V6C0 6 8 -3 12 6C16 -3 24 6 12 6"/></svg>Gift access</button><button onclick="openSheet('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 7H9M13 7H21M3 17H13M17 17H21M9 4H13V10H9ZM13 14H17V20H13Z"/></svg>Settings</button><button id="seedGo" hidden onclick="openSheet('setup')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 5V19M5 12H19"/></svg>Setup</button><button onclick="logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M10 3H3V21H10M9 12H22L17 7M22 12L17 17"/></svg>Sign out</button></aside>
 <div class="workspace">
 <div class="flex"><button id="menuKey" aria-label="Toggle menu" onclick="document.getElementById('panel').classList.toggle('showMenu');fit(document.querySelector('main'))">☰</button><h1>Alisha’s journey</h1><button id="presence" hidden onclick="openSheet('activity')" title="Login activity">Checking…</button><span id="pk"></span></div>
@@ -344,6 +359,13 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <p><b>+1</b> adds to the total without using Alisha’s daily allowance.</p><p><b>−1</b> removes the most recent entry after confirmation.</p><p><b>Pause / Resume</b> stops or allows new candy taps.</p><p><b>Reset count</b> clears the count and all candy history after confirmation.</p>
 <p>To try the game without changing live counts, choose <b>Test as Alisha</b> from the menu.</p></dialog>
 <dialog id="viewer"  aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog>
+<dialog class="sheet" id="presenceLab" aria-labelledby="labTitle">
+<div class="flex"><h2 id="labTitle">Presence Simulation</h2><button type="button" id="labExit">Close ×</button></div>
+<p>Local test only · Live progress stays unchanged.</p>
+<div class="labRead"><div><b id="labState" role="status"></b><div>Last seen · PKT</div><strong id="labTime"></strong></div><div id="labClock"><b id="labSeconds"></b></div></div>
+<p id="labNote"></p>
+<div class="labButtons"><button data-lab="open">Open website</button><button data-lab="away">Minimize</button><button data-lab="closed">Close website</button><button data-lab="lost">Disconnect internet</button><button data-lab="open">Reconnect</button><button data-lab="idle">Reset test</button></div>
+</dialog>
 <dialog class="sheet" id="activity"><div class="flex"><h2>Login activity</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <div class="stats">
   <div>First recorded login<strong id="firstLogin">—</strong></div>
@@ -442,7 +464,44 @@ function requestList(){
   b.onclick=()=>{requestPage+=n;requestList()};bar.append(b)
  }
 }
+function giftPresence(t,since,seen,person,ping,latest,stale){
+  const active=person.mode==='active'&&!person.locked&&since&&t-since<3600000;
+  const online=active&&ping.visible&&seen>=since&&t>=seen-5000&&t-seen<18000;
+  const label=stale?'Unknown':online?'Online':!since&&person.mode==='ready'?'Waiting':active&&seen<since?(t-since<18000?'No signal':'Offline'):person.mode==='active'&&since&&t-since>=3600000?'Unknown':seen>t+5000?'Unknown':active&&seen>=since&&!ping.visible&&!ping.closed&&t-seen<18000?'Away':!seen&&!latest?'No activity':'Offline';
+  return label
+}
+function installPresenceLab(){
+ const dialog=el('presenceLab');
+ let mode='idle',signal=0,started=0,timer,hidden=false;
+ function paint(){
+  const now=Date.now();
+  if(mode==='open'&&now-signal>=7000)signal=now;
+  const timed=mode==='lost'||mode==='away';
+  const left=timed?Math.max(0,Math.ceil((18000-(now-signal))/1000)):0;
+  const label=mode==='idle'?'Ready':giftPresence(now,started,signal,{mode:'active'},{visible:!hidden,closed:mode==='closed'},signal,false);
+  const note=mode==='idle'?'Choose Open website to begin.':mode==='closed'?'Close signal received. Last seen has been saved locally.':mode==='open'?'Signal every 7 seconds. Disconnect to test the 18-second fallback.':!left?'No signal for 18 seconds. Last seen stays at the last signal.':mode==='away'?'Page hidden. Reopen to return online.':'Final signal sent. Countdown to Offline has started.';
+  const values={labState:label,labNote:note,labTime:signal?pkTime(signal):'—',labSeconds:timed?left+'s':'—'};
+  for(const [id,value] of Object.entries(values))if(el(id).textContent!==value)el(id).textContent=value;
+  el('labState').dataset.state=label;
+  el('labClock').style.setProperty('--left',left/18*100+'%');
+ }
+ function select(next){
+  const now=Date.now();
+  if(next==='idle'){started=signal=0;hidden=false}
+  else{
+   if(!started||next==='open')started=now;
+   hidden=next==='away'||next==='closed';
+   signal=now
+  }
+  mode=next;paint()
+ }
+ el('labLaunch').onclick=()=>{clearInterval(timer);select('idle');openSheet('presenceLab');timer=setInterval(paint,200)};
+ dialog.querySelectorAll('[data-lab]').forEach(b=>b.onclick=()=>select(b.dataset.lab));
+ el('labExit').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{if(!dialog.open){clearInterval(timer);select('idle')}})
+}
 function adminLinks(){
+ installPresenceLab();
  function link(e,label,fn){
   e.tabIndex=0;e.setAttribute('role','button');e.title=label;e.setAttribute('aria-label',label);e.onclick=fn;
   e.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();fn()}}
@@ -524,12 +583,10 @@ else connect(true,({F,ref,db})=>{
  let presenceReady=false;
  function status(){
   const t=Date.now(),since=ms(person.since),seen=ms(ping.at);
-  const active=person.mode==='active'&&!person.locked&&since&&t-since<3600000;
-  const online=active&&ping.visible&&seen>=since&&t>=seen-5000&&t-seen<18000;
   const stale=adminOffline||!navigator.onLine||!hasRole||!presenceReady;
-  const label=stale?'Unknown':online?'Online':!since&&person.mode==='ready'?'Waiting':active&&seen<since?(t-since<18000?'No signal':'Offline'):person.mode==='active'&&since&&t-since>=3600000?'Unknown':seen>t+5000?'Unknown':active&&seen>=since&&!ping.visible&&!ping.closed&&t-seen<18000?'Away':!seen&&!latest?'No activity':'Offline';
+  const label=giftPresence(t,since,seen,person,ping,latest,stale);
   const badge=el('presence');
-  if(badge.textContent!==label)badge.textContent=label;badge.className=!stale&&online?'on':'';
+  if(badge.textContent!==label)badge.textContent=label;badge.className=label==='Online'?'on':'';
   const last=Math.max(seen,latest,person.mode==='active'?since:0);
   const age=Math.floor((t-last)/1000);
   if(el('lastSeen').textContent!==stamp(last))el('seenDetail').textContent=el('lastSeen').textContent=stamp(last);
