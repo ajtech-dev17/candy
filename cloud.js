@@ -13,21 +13,29 @@ window.connect=async function(admin,ready){
  await auth.authStateReady();
  if(!admin){
   const logRef=()=>F.doc(F.collection(db,'sixActivity'));
-  let timer=0,started=0,last=0,visible=false;
-  function pulse(){
-   const now=Date.now(),shown=!document.hidden;
+  let timer=0,started=0,last=0,phase='',leaving=false,sequence=0;
+  function pulse(force=false){
+   const now=Date.now();
    if(!started||now-started>=3600000||!navigator.onLine)return;
-   if(shown===visible&&(!shown||now-last<45000))return;
-   last=now;visible=shown;
-   F.setDoc(F.doc(db,'sixPresence','current'),{visible:shown,at:F.serverTimestamp()}).catch(()=>{})
+   const next=leaving?'closed':document.hidden?'away':'visible';
+   if(!force&&phase===next&&(next!=='visible'||now-last<7000))return;
+   const token=++sequence;
+   last=now;phase=next;
+   const packet={visible:next==='visible',at:F.serverTimestamp()};
+   if(next==='closed')packet.closed=true;
+   F.setDoc(F.doc(db,'sixPresence','current'),packet).catch(()=>{
+    if(token===sequence){phase='';last=0}
+   })
   }
   function monitor(){
    if(!timer){
-    document.addEventListener('visibilitychange',pulse);
-    window.addEventListener('online',pulse);
-    timer=setInterval(pulse,15000)
+    document.addEventListener('visibilitychange',()=>pulse());
+    window.addEventListener('pagehide',()=>{leaving=true;pulse()});
+    window.addEventListener('pageshow',()=>{leaving=false;pulse(true)});
+    window.addEventListener('online',()=>{if(!leaving)pulse(true)});
+    timer=setInterval(()=>pulse(),1000)
    }
-   started=Date.now();last=0;visible=false;pulse()
+   started=Date.now();leaving=false;pulse(true)
   }
   const verify=async(kind,proof)=>{
    const user=auth.currentUser||(await A.signInAnonymously(auth)).user;

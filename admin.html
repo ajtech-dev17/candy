@@ -353,7 +353,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
  </div>
  
 <button onclick="this.closest('dialog').close();logs('login')">Login history &amp; attempts</button>
-<p id="monitorNote">Online means the gift page was visible within the last 100 seconds. Closing a browser may take that long to show. All times are Pakistan time (PKT).</p><div hidden id="historyRows"></div></dialog>
+<p id="monitorNote">Online means a recent signal. A hidden page shows Away. A close signal or 18 seconds of silence shows Offline. Last seen is the last confirmed activity. All times are Pakistan time (PKT).</p><div hidden id="historyRows"></div></dialog>
 <dialog class="sheet" id="access"><div class="flex"><h2>Gift access</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
@@ -379,7 +379,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
 <div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
 </div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=gift50"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=presence18"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 function pkTime(ms,clock=false){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
@@ -525,16 +525,16 @@ else connect(true,({F,ref,db})=>{
  function status(){
   const t=Date.now(),since=ms(person.since),seen=ms(ping.at);
   const active=person.mode==='active'&&!person.locked&&since&&t-since<3600000;
-  const online=active&&ping.visible&&seen>=since&&t>=seen-5000&&t-seen<100000;
+  const online=active&&ping.visible&&seen>=since&&t>=seen-5000&&t-seen<18000;
   const stale=adminOffline||!navigator.onLine||!hasRole||!presenceReady;
-  const label=stale?'Unknown':online?'Online':!since&&person.mode==='ready'?'Waiting':active&&seen<since?'No signal':person.mode==='active'&&since&&t-since>=3600000?'Unknown':seen>t+5000?'Unknown':active&&seen>=since&&!ping.visible?'Away':!seen&&!latest?'No activity':'Offline';
+  const label=stale?'Unknown':online?'Online':!since&&person.mode==='ready'?'Waiting':active&&seen<since?(t-since<18000?'No signal':'Offline'):person.mode==='active'&&since&&t-since>=3600000?'Unknown':seen>t+5000?'Unknown':active&&seen>=since&&!ping.visible&&!ping.closed&&t-seen<18000?'Away':!seen&&!latest?'No activity':'Offline';
   const badge=el('presence');
-  badge.textContent=label;badge.className=!stale&&online?'on':'';
+  if(badge.textContent!==label)badge.textContent=label;badge.className=!stale&&online?'on':'';
   const last=Math.max(seen,latest,person.mode==='active'?since:0);
   const age=Math.floor((t-last)/1000);
-  el('seenDetail').textContent=el('lastSeen').textContent=stamp(last);
-  el('ago').textContent=!last?'':stale?'Last saved':age< -5?'Check device clock':age<60?'Just now':age<3600?Math.floor(age/60)+' min ago':age<86400?Math.floor(age/3600)+' hr ago':Math.floor(age/86400)+'d ago';
-  el('ago').hidden=!last;
+  if(el('lastSeen').textContent!==stamp(last))el('seenDetail').textContent=el('lastSeen').textContent=stamp(last);
+  const relative=!last?'':stale?'Last saved':age< -5?'Check device clock':age<60?'Just now':age<3600?Math.floor(age/60)+' min ago':age<86400?Math.floor(age/3600)+' hr ago':Math.floor(age/86400)+'d ago';
+  if(el('ago').textContent!==relative)el('ago').textContent=relative;el('ago').hidden=!last;
  }
  function history(){
   const log=events.filter(v=>v.kind===-1).map(v=>ms(v.at));
@@ -593,7 +593,7 @@ else connect(true,({F,ref,db})=>{
    knownLogin=t;hasRole=true;history()
   }else status()
  }
- setInterval(status,5000);document.addEventListener('visibilitychange',status);
+ setInterval(status,1000);document.addEventListener('visibilitychange',status);
  window.addEventListener('offline',status);window.addEventListener('online',status);
  const role=F.doc(db,'roles','player');
  F.onSnapshot(role,{includeMetadataChanges:true},r=>{
