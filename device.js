@@ -19,7 +19,7 @@ async function remember(proof){
   const key=await protect(id,salt);
   const blob=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(proof));
   localStorage.setItem(handleKey,JSON.stringify({uid:cloud.uid(),expires:Date.now()+30*86400000,id,salt,iv:[...iv],blob:[...new Uint8Array(blob)]}))
- }catch{alert('Device unlock unavailable or cancelled. Use your 4-digit PIN next time.')}
+ }catch{alert('Device unlock unavailable or cancelled.')}
 }
 function offerUnlock(c){
  if(demoVisit)return;
@@ -33,7 +33,7 @@ function offerUnlock(c){
    const key=await protect(r.id,r.salt);
    const proof=(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(r.iv)},key,new Uint8Array(r.blob))));
    await c.authorize(proof,()=>{});await resume()
-  }catch(e){err.textContent='Use your PIN to continue.';if(e.safe||e.code==="permission-denied")clearTrust()}
+  }catch(e){err.textContent='Device unlock unavailable.';if(e.safe||e.code==="permission-denied")clearTrust()}
   finally{b.disabled=false}
  }
 }
@@ -76,5 +76,5 @@ async function addHome(){
   const p=installEvent;installEvent=null;
   try{await p.prompt();await p.userChoice;return}catch{}
  }
- alert('Android Chrome → Menu ⋮ → Add to Home screen.\n\niPhone Safari → Share → Add to Home Screen.\n\nChoose a browser shortcut if offered. Use the same browser for your saved access. Install before entering your PIN if opening as a separate app.')
+ guide(guideLang,7)
 }

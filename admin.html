@@ -401,7 +401,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
 <div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
 </div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=presence18"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=guideonly"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 function pkTime(ms,clock=false){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
@@ -894,7 +894,7 @@ else connect(true,({F,ref,db})=>{
    const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
     .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'">`)
      .replace(/window\.open\([^\n]+/, "hint.textContent='Preview only · WhatsApp stays closed.'};")
-    .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'","hint.textContent='Preview only · Clipboard unchanged.'");
+    .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥'","hint.textContent='Preview only · Clipboard unchanged.'");
    if(/<script src=/.test(html)||html.includes('https://wa.me/'))throw Error();
    viewer.classList.add('phoneSim');simulationActive=true;
    const screens=[['welcome','Welcome'],['pin','PIN'],['journey','Journey'],['guide','Guide'],...Array.from('ALISHA',(letter,i)=>['level'+(i+1),'Level '+(i+1)+' · '+letter]),['limit','Daily limit'],['done','Celebration'],['surprise','Surprise'],['final','Final letter'],['gift','Gift 7'],['reply','Reply'],['thanks','Thank you']];

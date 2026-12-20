@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=presence18"></script><script src="device.js"></script>
+<script src="config.js"></script><script src="cloud.js?v=guideonly"></script><script src="device.js"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -232,7 +232,7 @@ main .chapter .art.monogram strong{display:grid;place-items:center;padding:0;bac
 #reader #extras:empty{display:none}
 #reader #leaf.sweetNote{font:21px/1.7 "Noto Naskh Arabic",serif}
 @media(max-height:520px){#reader:has(.khat){padding:9px}#reader #leaf.khat{font-size:17px;margin:6px 0}#reader:has(.khat) button{min-height:32px;padding:4px 7px}}
-</style><div id="lostLink" hidden role="status">Offline · Internet check karo</div><button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
+main:has(#trustRow) .art{margin-block:clamp(10px,3dvh,26px)}#hint:empty{display:none}</style><div id="lostLink" hidden role="status">Offline</div><button id="guideBtn" onclick="guide()">Guide &amp; Privacy</button>
 <dialog id="reader" aria-labelledby="bookTitle">
 <header><h2 id="bookTitle"></h2><button id="closeBook" onclick="this.closest('dialog').close()">Close ×</button></header>
 <style>
@@ -263,14 +263,18 @@ main .chapter .art.monogram strong{display:grid;place-items:center;padding:0;bac
 </dialog>
 <script>
 let guideLang='roman',guidePart=0;
-function guide(lang=guideLang){
- const keep=document.getElementById('reader').open?guidePart:0;
+function guide(lang=guideLang,section=0){
+ const keep=document.getElementById('reader').open?guidePart:section;
  guideLang=lang;
  const ur=lang==='ur';
  const pair=[
   [
-    "1 · Hamari kahani ka aaghaz ♥\n\nAlisha, meri ladli madam, is safar mein koi jaldi nahi. Jab dil kare, aaram se aage barhna.\n\nQR code scan karo ya link kholo. Chaar hindson ka PIN darj karo aur “Open my letter” par tap karo. Phir “Begin our story” par tap karo.\n\n“Remember this device” sirf apne phone par select karna. Agli baar “Unlock with device” nazar aaye to ye sahulat bhi istemal kar sakti ho.",
-    "۱ · ہماری کہانی کا آغاز ♥\n\nعلیشہ، میری لاڈلی میڈم، اس سفر میں کوئی جلدی نہیں۔ جب دل کرے، آرام سے آگے بڑھنا۔\n\nکیو آر کوڈ اسکین کرو یا لنک کھولو۔ چار ہندسوں کا پن درج کرو اور “Open my letter” پر ٹیپ کرو۔ پھر “Begin our story” پر ٹیپ کرو۔\n\n“Remember this device” صرف اپنے فون پر منتخب کرنا۔ اگلی بار “Unlock with device” نظر آئے تو یہ سہولت بھی استعمال کر سکتی ہو۔"
+    "Raazdaari · Admin kya dekh sakta hai?\n\nAdmin ko login ka waqt, ghalat PIN aur level code ki koshishein, online status aur aakhri baar website par aane ka waqt nazar aata hai. Har candy count aur level ki peshraft ka waqt bhi darj hota hai.\n\nTumhara likha hua jawab admin panel mein nazar nahi aata. WhatsApp par paighaam tabhi jata hai jab tum Send dabati ho.",
+    "رازداری · منتظم کو کیا نظر آتا ہے؟\n\nمنتظم کو داخلے کا وقت، غلط پن اور کوڈ کی کوششیں، آن لائن ہونے کی کیفیت اور آخری سرگرمی کا وقت نظر آتا ہے۔ ہر کینڈی کے اندراج اور ہر مرحلے کی پیش رفت کا وقت بھی محفوظ ہوتا ہے۔\n\nتمہارا لکھا ہوا جواب منتظم کو ویب سائٹ پر نظر نہیں آتا۔ واٹس ایپ پر پیغام تبھی جاتا ہے جب تم خود اسے بھیجتی ہو۔"
+  ],
+  [
+    "1 · Hamari kahani ka aaghaz ♥\n\nAlisha, meri ladli madam, is safar mein koi jaldi nahi. Jab dil kare, aaram se aage barhna.\n\nQR code scan karo ya link kholo. Chaar hindson ka PIN darj karo aur “Open my letter” par tap karo. Phir “Begin our story” par tap karo.\n\n“Remember this device” sirf apne phone par select karna. Agli baar “Unlock with device” nazar aaye to ye sahulat bhi istemal kar sakti ho.\n\nAgar device se tala na khule to apna PIN istemal karo.",
+    "۱ · ہماری کہانی کا آغاز ♥\n\nعلیشہ، میری لاڈلی میڈم، اس سفر میں کوئی جلدی نہیں۔ جب دل کرے، آرام سے آگے بڑھنا۔\n\nکیو آر کوڈ اسکین کرو یا لنک کھولو۔ چار ہندسوں کا پن درج کرو اور “Open my letter” پر ٹیپ کرو۔ پھر “Begin our story” پر ٹیپ کرو۔\n\n“Remember this device” صرف اپنے فون پر منتخب کرنا۔ اگلی بار “Unlock with device” نظر آئے تو یہ سہولت بھی استعمال کر سکتی ہو۔\n\nاگر فون سے تالا نہ کھلے تو اپنا پن درج کرو۔"
   ],
   [
     "2 · Har level ka code\n\nGift box mein har level ka alag card hai. Apne level ke number wala card dekho.\n\n“Enter code” par card ka 5-character code darj karo. Pehle “Unlock chapter” aur phir “Unwrap candy” par tap karo.\n\nHar level ke liye candies ki kul tadaad\n\nLevel 1 → 8     •     Level 2 → 16\nLevel 3 → 24   •     Level 4 → 32\nLevel 5 → 41   •     Level 6 → 50\n\nPehle se count ki hui candies bhi shamil hain.",
@@ -289,8 +293,12 @@ function guide(lang=guideLang){
     "۵ · جہاں رکی تھی، وہیں سے آگے\n\nواپس آؤ تو اُسی فون اور براؤزر میں لنک کھولو۔ اگر پن مانگا جائے تو درج کر دو۔ جو لیول تم مکمل کر چکی ہو، اُنہیں دوبارہ نہیں کرنا پڑے گا۔ کینڈیوں کی تعداد بھی محفوظ رہے گی۔\n\n“Continue” سے آگے بڑھو۔ خط دوبارہ پڑھنے کے لیے “Read again” پر ٹیپ کرو۔ “Music” سے آواز آن یا آف کر سکتی ہو۔\n\n“Offline” نظر آئے تو انٹرنیٹ بحال ہونے کے بعد تعداد چیک کر لینا۔"
   ],
   [
-    "6 · Tumhare dil ki baat ♥\n\nMeri ladli madam, jo dil mein hai apne alfaaz mein likhna. Chaaho to ek se zyada emojis bhi laga sakti ho.\n\n“Draft saved” ka matlab hai ke tumhara jawab isi browser mein mehfooz hai. “Preview reply” se poora paighaam parh lo. Tabdeeli ke liye “Edit” par tap karo.\n\n“Open WhatsApp” par tap karo. Number aur paighaam check karke WhatsApp mein “Send” par tap karna. Chat na khule to “Copy message” se paighaam copy kar lena.",
-    "۶ · تمہارے دل کی بات ♥\n\nمیری لاڈلی میڈم، جو دل میں ہے اپنے الفاظ میں لکھنا۔ چاہو تو ایک سے زیادہ ایموجی بھی لگا سکتی ہو۔\n\n“Draft saved” کا مطلب ہے کہ تمہارا جواب اسی براؤزر میں محفوظ ہے۔ “Preview reply” سے پورا پیغام پڑھ لو۔ تبدیلی کے لیے “Edit” پر ٹیپ کرو۔\n\n“Open WhatsApp” پر ٹیپ کرو۔ نمبر اور پیغام چیک کر کے واٹس ایپ میں “Send” پر ٹیپ کرنا۔ چیٹ نہ کھلے تو “Copy message” سے پیغام کاپی کر لینا۔"
+    "6 · Tumhare dil ki baat ♥\n\nMeri ladli madam, jo dil mein hai apne alfaaz mein likhna. Chaaho to ek se zyada emojis bhi laga sakti ho.\n\n“Draft saved” ka matlab hai ke tumhara jawab isi browser mein mehfooz hai. “Preview reply” se poora paighaam parh lo. Tabdeeli ke liye “Edit” par tap karo.\n\n“Open WhatsApp” par tap karo. Number aur paighaam check karke WhatsApp mein “Send” par tap karna. Chat na khule to “Copy message” se paighaam copy kar lena.\n\nCopy karne ke baad paighaam hamari chat mein paste karna. “Finish journey” se pehle dekh lena ke paighaam chala gaya hai.",
+    "۶ · تمہارے دل کی بات ♥\n\nمیری لاڈلی میڈم، جو دل میں ہے اپنے الفاظ میں لکھنا۔ چاہو تو ایک سے زیادہ ایموجی بھی لگا سکتی ہو۔\n\n“Draft saved” کا مطلب ہے کہ تمہارا جواب اسی براؤزر میں محفوظ ہے۔ “Preview reply” سے پورا پیغام پڑھ لو۔ تبدیلی کے لیے “Edit” پر ٹیپ کرو۔\n\n“Open WhatsApp” پر ٹیپ کرو۔ نمبر اور پیغام چیک کر کے واٹس ایپ میں “Send” پر ٹیپ کرنا۔ چیٹ نہ کھلے تو “Copy message” سے پیغام کاپی کر لینا۔\n\nنقل کیا ہوا پیغام ہماری گفتگو میں چسپاں کر دینا۔ اختتام سے پہلے دیکھ لینا کہ پیغام بھیجا جا چکا ہے۔"
+  ],
+  [
+    "Home Screen par website\n\nAndroid par Chrome ka ⋮ menu kholo. iPhone par Safari mein Share dabao. Phir “Add to Home Screen” chuno.\n\nAgar shortcut ka intikhab mile to usi browser ka shortcut banao. Agar website alag app mein khule to PIN darj karne se pehle use install kar lo.",
+    "ہوم اسکرین پر ویب سائٹ\n\nاینڈرائیڈ پر کروم کا ⋮ مینو کھولو۔ آئی فون پر سفاری میں شیئر کا بٹن دباؤ۔ پھر “Add to Home Screen” منتخب کرو۔\n\nاگر ممکن ہو تو اسی براؤزر کا شارٹ کٹ بناؤ۔ اگر ویب سائٹ الگ ایپ میں کھلتی ہے تو پن درج کرنے سے پہلے اسے انسٹال کر لو۔"
   ]
 ];
  book(ur?'رہنمائی':'Rehnumai',pair.map(p=>p[ur?1:0]),'help',keep)
@@ -365,13 +373,13 @@ function chapterActions(n){
 }
 </script>
 <div id="entry"><p id="notice">Connecting…</p></div>
-<button hidden id="account" onclick="logout()">Sign out</button><main hidden tabindex="-1" style="outline:none"><section><small>✦ &nbsp; A private love letter &nbsp; ✦</small><h1>Six Chapters<br><em>of My Heart</em></h1><div class="art"><span>♥</span></div><p class="fine">Admin ko login, ghalat koshishon ki tadaad, online status, last seen aur progress ka waqt nazar aayega. WhatsApp ka jawab private rahega.</p><form><small>Enter your secret PIN</small><label><input aria-label="Four digit PIN" type=password maxlength=4 inputmode=numeric autocomplete=off required><div id=pins aria-hidden=true></div></label><div id=err role=status></div><button class=primary>Open my letter &nbsp; →</button></form><label id="trustRow"><input type="checkbox" id="remember">Remember this device</label><button id="homeStart" onclick="addHome()">Add to Home Screen</button></section></main>
+<button hidden id="account" onclick="logout()">Sign out</button><main hidden tabindex="-1" style="outline:none"><section><small>✦ &nbsp; A private love letter &nbsp; ✦</small><h1>Six Chapters<br><em>of My Heart</em></h1><div class="art"><span>♥</span></div><form><small>Secret PIN</small><label><input aria-label="Four digit PIN" type=password maxlength=4 inputmode=numeric autocomplete=off required><div id=pins aria-hidden=true></div></label><div id=err role=status></div><button class=primary>Open my letter &nbsp; →</button></form><label id="trustRow"><input type="checkbox" id="remember">Remember this device</label><button id="homeStart" onclick="addHome()">Add to Home Screen</button></section></main>
 <script>
 const main=document.querySelector('main'),input=main.querySelector('input'),form=main.querySelector('form'),err=document.querySelector('#err');let data
 for(let j=0;j<58;j++){let el=document.createElement('i');el.textContent='✦';el.style.cssText='top:'+Math.random()*96+'%;left:'+Math.random()*97+'%;font-size:'+(4+Math.random()*10)+'px;animation-delay:-'+Math.random()*5+'s';document.body.append(el)}
 function dots(){input.value=input.value.replace(/\D/g,'');document.querySelector('#pins').innerHTML=[0,1,2,3].map(j=>'<b class="'+(input.value.length===j?'active':'')+'">'+(j<input.value.length?'•':'')+'</b>').join('');err.textContent=''}
 dots();input.oninput=dots
-form.onsubmit=async e=>{e.preventDefault();if(input.value.length!==4){input.focus();return err.textContent='Chaar hindson ka PIN darj karo.'}if(!crypto.subtle)return err.textContent='Please open this page over HTTPS.'
+form.onsubmit=async e=>{e.preventDefault();if(input.value.length!==4){input.focus();return err.textContent='PIN · 4 digits'}if(!crypto.subtle)return err.textContent='Please open this page over HTTPS.'
 const btn=form.querySelector('button');if(btn.disabled)return;
 prepare();btn.disabled=true;input.readOnly=true;err.textContent='Connecting…';
 try{
@@ -557,7 +565,7 @@ function loveDay(){return Math.floor((Date.now()+18000000)/86400000)}
 function loveLine(){return pkGreeting()+', Alisha ♥ '+loveNotes[loveDay()%loveNotes.length]}
 function dailyCandy(used){
  const dots=Array.from({length:5},(_,i)=>'<span aria-hidden="true" class="'+(i<used?'sweet':'emptySweet')+'">🍬</span>').join('');
- return '<div class="sweets">'+dots+' <b>'+used+'/5 today</b></div>'+(used>=5?'<div class="care">Bas meri ladli madam, aaj ke liye itna hi. Mujhe tumhari sehat ka khayal hai. ♥<br>Naya din shuru hone mein <time id="untilMorning" aria-live="off">'+remainingTime()+'</time> · PKT</div>':'')
+ return '<div class="sweets">'+dots+' <b>'+used+'/5 today</b></div>'+(used>=5?'<div class="care"><time id="untilMorning" aria-live="off">'+remainingTime()+'</time> · PKT</div>':'')
 }
 function remainingTime(){
  const s=86400-Math.floor((Date.now()+18000000)%86400000/1000);
@@ -602,7 +610,7 @@ let returnChoice=null;
 function returned(){
  if(returnChoice===null||document.hidden||!$('#response'))return;
  const yes=returnChoice;returnChoice=null;
- page('<small>For Alisha · ♥</small>'+mail()+'<h1>Shukriya, <em>meri ladli madam</em></h1><p>Tumhare alfaaz mere liye bohat qeemti hain. ♥</p><p class="fine">WhatsApp par dekh lena ke paighaam send ho gaya hai.</p><button class="primary" onclick="ending(false,'+yes+')">Finish journey →</button><button onclick="writeBack('+yes+')">Edit reply</button>')
+ page('<small>For Alisha · ♥</small>'+mail()+'<h1>Shukriya, <em>meri ladli madam</em></h1><p>Tumhare alfaaz mere liye bohat qeemti hain. ♥</p><button class="primary" onclick="ending(false,'+yes+')">Finish journey →</button><button onclick="writeBack('+yes+')">Edit reply</button>')
 }
 document.addEventListener('visibilitychange',returned);window.addEventListener('focus',returned);window.addEventListener('pageshow',returned);
 
@@ -725,7 +733,7 @@ function dashboard(){
 function finish(n){
  if(!meets(n))return;
  if(j.step!==3*n+2)return dashboard();
- page(`<small>Level 0${n+1} · One last check</small><h1>Saari candies <em>kha li hain?</em></h1><p dir="rtl">میرے لیے ایک بھی نہیں بچائی؟ 🥺❤️</p><p>Level mukammal hone ke baad bhi mera khat dobara parh sakti ho. ♥</p><button class="primary" onclick="completeLevel(${n})">Haan, level mukammal karo ♥</button><br><button onclick="show(${n})">Abhi baqi hain</button><br><button onclick="lockGift()">Lock ↗</button>`,themes[n])
+ page(`<small>Level 0${n+1} · One last check</small><h1>Saari candies <em>kha li hain?</em></h1><p dir="rtl">میرے لیے ایک بھی نہیں بچائی؟ 🥺❤️</p><button class="primary" onclick="completeLevel(${n})">Haan, level mukammal karo ♥</button><br><button onclick="show(${n})">Abhi baqi hain</button><br><button onclick="lockGift()">Lock ↗</button>`,themes[n])
 }
 async function completeLevel(n){
  if(!meets(n))return show(n);
@@ -733,7 +741,7 @@ async function completeLevel(n){
  buzz();rain();celebrate(n)
 }
 function gate(n){if(j.step!==3*n)return dashboard();
- page(`<small>For Alisha · Chapter 0${n+1} of 06</small><h1>Unlock <em>Chapter ${n+1}</em></h1>`+form.outerHTML.replace('Enter your secret PIN','Enter your 5-character code').replace('Open my letter','Unlock chapter')+nav('dashboard()'),themes[n]);
+ page(`<small>For Alisha · Chapter 0${n+1} of 06</small><h1>Unlock <em>Chapter ${n+1}</em></h1>`+form.outerHTML.replace('Secret PIN','Level code').replace('Open my letter','Unlock chapter')+nav('dashboard()'),themes[n]);
  const f=$('main form'), field=f.querySelector('input'), msg=$('#err'), btn=f.querySelector('button');
  field.maxLength=5;field.inputMode='text';field.autocapitalize='characters';field.setAttribute('aria-label','Five-character chapter code');
  field.oninput=()=>{
@@ -745,7 +753,7 @@ function gate(n){if(j.step!==3*n)return dashboard();
  f.onsubmit=async e=>{
  e.preventDefault();
  if(btn.disabled)return;
- if(field.value.length!==5){field.focus();msg.textContent='Card par likha 5-character code darj karo.';return}
+ if(field.value.length!==5){field.focus();msg.textContent='Level code · 5 characters';return}
  btn.disabled=field.readOnly=true;
  try{
  const proof=await derive(field.value.toUpperCase(),"spark5-"+chapterKeys[n],200000);
@@ -798,29 +806,29 @@ function writeBack(yes){
  if(yes){buzz();rain()}
  page(`<small>✦ &nbsp; Alisha’s letter &nbsp; ✦</small><h1>${yes?'Yes, <em>forever</em>':'From <em>my heart</em>'}</h1>
  <div id="paper"><label for="response">My reply to you</label>
- <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Dil ki baat apne alfaaz mein likho…"></textarea>
+ <textarea id="response" dir="auto" maxlength="1000" rows="5" placeholder="Dil ki baat…"></textarea>
  <div id="faces">${['❤️','🥹','😘','🫶','🌹'].map(x=>'<button aria-pressed="'+(reaction.includes(x))+'">'+x+'</button>').join('')}</div></div>
- <p id="hint" role="status">WhatsApp par number aur paighaam dekh kar Send par tap karna. ♥</p>
+ <p id="hint" role="status"></p>
  <button class="primary" id="sendReply">Preview reply →</button><br>
  <button id="copyReply">Copy message</button><br><button onclick="ending(false,${yes})">Finish journey</button>${nav('question()')}`);
  const field=$('#response'),hint=$('#hint');
  field.value=draft;
  function keep(){
-  hint.textContent=saveDraft(yes)?(draft||reaction?'✓ Draft saved on this device · Jawab mein tabdeeli kar sakti ho':'Apna jawab likho ♥'):'Jawab sirf is tab mein hai. Copy kar lena.'
+  hint.textContent=saveDraft(yes)?(draft||reaction?'✓ Draft saved on this device':''):'Draft · This tab only'
  }
  if(draft||reaction)keep();
  field.oninput=()=>{draft=field.value;keep()};
  for(let b of $('#faces').children)b.onclick=()=>{reaction=reaction.includes(b.textContent)?reaction.replace(b.textContent,''):reaction+b.textContent;keep();for(let x of $('#faces').children)x.setAttribute('aria-pressed',reaction.includes(x.textContent));buzz()};
  function message(){
- if(!yes&&!draft.trim()&&!reaction){hint.textContent='Pehle apna jawab likho ya koi emoji laga lo. ♥';field.focus();return ''}
+ if(!yes&&!draft.trim()&&!reaction){hint.textContent='Jawab ya emoji zaroori hai.';field.focus();return ''}
  const reply=[yes?'Yes, forever ❤️':'',draft.trim(),reaction].filter(Boolean).join('\n');
  return 'Maine tamam 6 levels mukammal kar liye hain! ♥\n\n'+reply+'\n\nFrom Alisha'
  }
  $('#sendReply').onclick=()=>{let msg=message();if(!msg)return;field.blur();
  book('WhatsApp preview',[msg],'preview',0,openChat)
  };
- function openChat(){const msg=message();if(!msg)return;buzz();returnChoice=yes;window.open('https://wa.me/'+window.replyNumber+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');hint.textContent="WhatsApp par Send par tap karo. Chat na khule to Copy message se paighaam copy kar lo."};
- $('#copyReply').onclick=async()=>{let msg=message();if(!msg)return;try{await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'}catch{hint.textContent='Select your text and copy it manually.';field.select()}}
+ function openChat(){const msg=message();if(!msg)return;buzz();returnChoice=yes;window.open('https://wa.me/'+window.replyNumber+'?text='+encodeURIComponent(msg),'_blank','noopener,noreferrer');hint.textContent=""};
+ $('#copyReply').onclick=async()=>{let msg=message();if(!msg)return;try{await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥'}catch{hint.textContent='Copy unavailable';field.select()}}
 }
 function ending(sent,yes=false){
  returnChoice=null;
@@ -828,7 +836,7 @@ function ending(sent,yes=false){
  page(`<small>✦ &nbsp; Always yours &nbsp; ✦</small>${mail(sent)}
  <h1>You have officially<br><em>stolen my heart.</em></h1>
  <details ${start?'':'open'}><summary>Our first day together</summary><input type="date" aria-label="Our first day together" id="date"></details><output id="clock"></output>
- ${sent?'<p class="fine">Tap Send in WhatsApp to finish.</p>':''}
+ 
  <button class="primary" onclick="dashboard()">Our journey ♥</button><br>
  <button onclick="writeBack(${yes})">Back to reply</button><button onclick="lockGift()">Lock ↗</button>`);
  rain();let d=$('#date'),now=new Date();d.max=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);

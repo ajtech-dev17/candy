@@ -148,7 +148,6 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
     dock.append(count)
    }
    btn(cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':used>=5?'Daily limit · Midnight PKT':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||used>=5||n>=cap());
-   box.insertAdjacentHTML('beforeend','<div style="font-size:13px">Har tap ka waqt admin ko nazar aayega.</div>')
   }
   const note=document.createElement('div');if(!owner&&message.startsWith('✓ Saved')){note.dir='auto';note.style.cssText='font:16px/1.45 "Noto Naskh Arabic",serif;color:#fff3c4;margin-top:4px'}note.textContent=online?message:'Offline · Check connection or access';(sticky?dock:box).append(note)
  }
