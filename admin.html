@@ -236,23 +236,114 @@ button:focus-visible,input:focus-visible{outline-color:#0ba59b}
 #viewer.quick nav b span{color:#9ff3e6}
 #viewer.quick nav button{min-width:34px}
 #viewer.quick nav{gap:6px}
+:root{--plum:#351344;--lime:#d1f445;--grape:#672d86;--ink:#291636;--muted:#604e69}
+body{background:var(--plum);color:var(--ink)}
+main,body:has(#panel:not([hidden])),main:has(#panel:not([hidden])){background:#f6f3f8}
+@media(min-width:1024px){main:has(#panel:not([hidden])){background:linear-gradient(to right,#271036 clamp(205px,19vw,260px),#f6f3f8 0)}}
+header,#studio,#viewer nav,#toast{background:linear-gradient(155deg,#491859,#271036 76%);color:white}
+.brand{color:#fff;margin-bottom:1.5vh}.brand svg{color:var(--lime)}
+#studio button,#studio #simulation{color:#f8edf9;background:transparent;font-weight:550}
+#studio button:hover,#studio #simulation:hover{background:#ffffff20;color:white}
+#studio button.active,#studio button.active:hover{background:var(--lime);color:#2a1039;font-weight:750}
+.group{font:700 11px system-ui;text-transform:uppercase;letter-spacing:1.6px;margin:1.6vh 12px 0;color:#d2b6e2}
+#studio button svg{flex-shrink:0}
+#menuKey,#login button,#candyBox button:nth-of-type(-n+2){background:var(--grape);color:white}
+.workspace h1,.workspace h2,.metrics strong,#steps button:is(*,.done,.current){color:var(--ink)}
+.metrics,.paper,#bottom{box-shadow:0 3px 14px #40165308,inset 0 0 0 1px #e9e0ed;border-radius:16px}
+.metrics>div,#pk,#overview label,main #live,.titles{color:var(--muted);font-weight:550}
+.metrics>div{--tone:#752da0;position:relative;padding-bottom:11px}
+.metrics>div:nth-child(2){--tone:#d74c30}.metrics>div:nth-child(3){--tone:#719612}
+.metrics>div:after{content:"";position:absolute;bottom:0;left:13%;width:74%;height:5px;border-radius:6px;background:linear-gradient(90deg,var(--tone) var(--pct),#eee9f1 var(--pct))}
+.metrics svg,#steps i{background:#f2e7fc;color:#67228e}
+.metrics>div:nth-child(2) svg{background:#ffe8dd;color:#ad310e}
+.metrics>div:nth-child(3) svg,#presence.on,#steps .done span,#steps .done i{background:#e7f7bc;color:#365305}
+#presence,#steps button span,#findLevel{background:#f1edf4;color:#55445e}
+#presence{min-height:0;border:0;font-weight:700;margin:0;padding:5px 9px}
+#presence:before{content:"";display:inline-block;vertical-align:middle;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:5px}
+#pk,.metrics strong,#steps,#lastSeen{font-variant-numeric:tabular-nums}
+#summary,#ago{color:var(--grape);font-weight:600}
+#steps i{display:inline-grid;place-items:center;border-radius:9px;width:29px;height:29px;margin-right:9px;font:700 15px Georgia;background:#f4eff6;color:#6c547a}
+#steps button.current{background:#f8f1ff;border-radius:10px;box-shadow:inset 3px 0 #782c99}
+#steps button.current span,#steps button.current i{color:white;background:#672d86}
+#steps button:hover:not(:disabled),[role=button]:hover{background:#f3eafa}
+#steps.empty:before{content:"No matches. Clear the search to see all levels.";padding:12px;color:var(--muted)}
+#steps button[hidden]{display:none}
+#candyBox button,#alertLine{background:#efe3fa;color:#522068}
+#candyBox button:nth-of-type(4),#reset,#revoke{color:#9d2037;background:#ffe8ec}
+#overview b{color:var(--ink)}#ago{display:block;font-size:inherit}
+#overview>div[role]{border-radius:8px}
+.sheet,#activity.sheet,#login{background:#fff;color:var(--ink)}
+.sheet h2{color:var(--plum)}
+.sheet button,#viewer button,#viewer.phoneSim #nextSim{background:#f2e9fa;color:#4c1767;border-color:#e6d8ef}
+.sheet .stats div,.sheet article,#logs div{background:#faf6fc;color:#452853;border-color:#ece0f2}
+.sheet .stats strong,.sheet article b,#logTabs button[aria-pressed=true]{color:#652688}
+.sheet::backdrop{background:#230e34b8}
+#viewer.quick nav b span{color:var(--lime)}
+button,[role=button]{cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ae47de;outline-offset:-3px}
+#studio button:focus-visible{outline-color:#ffe791}
+@media(min-width:1050px) and (min-height:700px){
+#steps button,.titles,.metrics>div,#pk,#summary{font-size:14px}#overview.tile,main #live{font-size:13px}
+}
+@media(min-width:781px){#ago{display:inline-block;margin-top:1px}#candyBox button{padding-inline:16px}}
+@media(max-width:780px){
+#steps i{height:23px;width:23px;margin-right:5px;font-size:13px;border-radius:7px}
+#steps button,.titles{grid-template-columns:1.1fr .78fr 94px}
+#steps button span{font-size:12px}
+#presence{padding:5px 6px}
+#overview>div[role]{padding-left:4px}
+.metrics>div{padding-bottom:8px}
+.metrics>div:after{height:4px}
+}
+@media(max-height:690px){.group{display:none}.metrics,.paper{padding-block:6px}#steps i{width:21px;height:21px}#studio button{min-height:35px}}
+@media(max-width:355px){#steps i{display:none}.workspace{padding:6px;gap:5px}.workspace h1{font-size:14px}#presence:before{display:none}}
+@media(max-height:480px) and (orientation:landscape){#panel.showMenu #studio{display:grid;grid-template-columns:repeat(2,1fr);width:100%;align-content:center}#panel.showMenu .brand{grid-column:1/-1}}
+#ago{letter-spacing:0}
+#controlsHelp{padding:0;background:#f1e9f7;color:#592074;min-height:28px;width:28px;font-size:15px;border-radius:100%;border:0;margin:0 5px}
+#controlsInfo p{font-size:15px;line-height:1.5}
+@media(max-height:510px) and (orientation:landscape) and (max-width:1023px){
+.workspace{grid-template-columns:minmax(245px,40%) 1fr;grid-template-rows:auto auto auto 1fr;gap:5px;padding:6px}
+.workspace>.flex{grid-column:1/-1}.workspace h1,.workspace h2{font-size:16px}
+.paper{grid-column:2;grid-row:2/5;padding:6px}
+#bottom,#overview,.metrics{grid-column:1}#bottom>b,.metrics svg,.titles b:nth-child(3),.titles b:nth-child(4),#steps b:nth-child(3),#steps b:nth-child(4){display:none}
+.metrics{padding:5px}.metrics strong{font-size:17px}.metrics>div{font-size:12px;text-align:center}
+#bottom{padding:3px;justify-content:center}
+#candyBox button{min-width:30px;padding:6px;font-size:12px}
+#overview.tile{grid-template-columns:1fr;gap:2px;font-size:11px}#overview b{margin:0}#overview #alertLine{padding:3px}
+.titles,#steps button{grid-template-columns:1fr .65fr 95px;font-size:12px;min-height:27px}
+#steps{min-height:162px;gap:0}#steps button span{font-size:11px;padding:3px}
+#summary{margin:2px 0;font-size:11px}#findLevel{width:104px;padding:5px}
+}
+@media(min-width:781px) and (min-height:511px){#controlsHelp{margin-right:auto;margin-left:8px}}
+@media(max-height:470px){
+#activity.sheet{padding:8px 12px}
+#activity .stats{margin:6px 0;gap:4px}
+#activity .stats div{padding:4px 8px}
+#activity .stats strong{margin-top:0}
+#activity #monitorNote{margin:3px 0;font-size:12px}
+#activity button{min-height:30px;padding:5px}
+}
 </style><main>
 <header><h1>Candy dashboard</h1></header><form id="login" hidden><b>Admin sign in</b><input aria-label="Email" type="email" name="email" placeholder="Admin email" required><input aria-label="Password" name="password" type="password" placeholder="Password" required><button>Sign in</button><p id="status" role="status"></p></form>
 <div id="panel" hidden>
-<aside id="studio" onclick="document.getElementById('panel').classList.remove('showMenu');fit(document.querySelector('main'))"><div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 2L22 8V16L12 22L2 16V8Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg> Dashboard</div><button class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></svg>Dashboard</button>
-<button id="simulation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M6 2H18V22H6Z M11 19H13"/></svg>Alisha Simulation</button><button id="previewButton"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>Admin preview</button>
-<button onclick="logs('taps')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8M12 7V12L16 14"/></svg>Candy history</button><button onclick="openSheet('activity')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M2 12H7L10 4L14 20L17 12H22"/></svg>Login activity</button>
-<button onclick="openSheet('access')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 10H21V22H3ZM2 6H22V10H2ZM12 22V6C0 6 8 -3 12 6C16 -3 24 6 12 6"/></svg>Gift access</button><button onclick="openSheet('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 7H9M13 7H21M3 17H13M17 17H21M9 4H13V10H9ZM13 14H17V20H13Z"/></svg>Settings</button><button id="seedGo" hidden onclick="openSheet('setup')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 5V19M5 12H19"/></svg>Setup</button><button onclick="logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M10 3H3V21H10M9 12H22L17 7M22 12L17 17"/></svg>Sign out</button></aside>
+<aside id="studio" onclick="document.getElementById('panel').classList.remove('showMenu');fit(document.querySelector('main'))"><div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 2L22 8V16L12 22L2 16V8Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg> Chilli Milli</div><button class="active"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 3H10V10H3Z M14 3H21V10H14Z M3 14H10V21H3Z M14 14H21V21H14Z"/></svg>Overview</button>
+<small class="group">Preview &amp; test</small><button id="simulation"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M6 2H18V22H6Z M11 19H13"/></svg>Test as Alisha</button><button id="previewButton"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M1 12Q12 -4 23 12Q12 28 1 12Z M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12"/></svg>Preview screens</button>
+<small class="group">History</small><button onclick="logs('taps')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 12A9 9 0 1 0 6 5L3 8M3 3V8H8M12 7V12L16 14"/></svg>Candy history</button><button onclick="openSheet('activity')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M2 12H7L10 4L14 20L17 12H22"/></svg>Login activity</button>
+<small class="group">Manage</small><button onclick="openSheet('access')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 10H21V22H3ZM2 6H22V10H2ZM12 22V6C0 6 8 -3 12 6C16 -3 24 6 12 6"/></svg>Gift access</button><button onclick="openSheet('settings')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 7H9M13 7H21M3 17H13M17 17H21M9 4H13V10H9ZM13 14H17V20H13Z"/></svg>Settings</button><button id="seedGo" hidden onclick="openSheet('setup')"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M12 5V19M5 12H19"/></svg>Setup</button><button onclick="logout()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M10 3H3V21H10M9 12H22L17 7M22 12L17 17"/></svg>Sign out</button></aside>
 <div class="workspace">
-<div class="flex"><button id="menuKey" aria-label="Toggle menu" onclick="document.getElementById('panel').classList.toggle('showMenu');fit(document.querySelector('main'))">☰</button><h1>Alisha’s journey</h1><span id="presence" hidden>Checking…</span><span id="pk"></span></div>
+<div class="flex"><button id="menuKey" aria-label="Toggle menu" onclick="document.getElementById('panel').classList.toggle('showMenu');fit(document.querySelector('main'))">☰</button><h1>Alisha’s journey</h1><button id="presence" hidden onclick="openSheet('activity')" title="Login activity">Checking…</button><span id="pk"></span></div>
 <div class="metrics"><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M6 12L2 10V18L6 16M18 8L22 6V14L18 12M18 12A6 6 0 1 1 6 12A6 6 0 1 1 18 12"/></svg><div>Candies<strong id="totalK">—</strong></div></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 5H21V21H3ZM3 10H21M8 2V7M16 2V7M9 15L11 17L15 13"/></svg><div>Today<strong id="todayK">—</strong></div></div><div><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7"><path d="M3 21V15H8V21ZM10 21V9H15V21ZM17 21V3H22V21Z"/></svg><div>Levels<strong id="levelK">—</strong></div></div></div>
 <div class="paper">
-<div class="flex"><h2>Level progress</h2><input type="search" id="findLevel" placeholder="Search levels" aria-label="Search levels by name or status" oninput="filterLevels()"></div>
+<div class="flex"><h2>Level progress</h2><input type="search" id="findLevel" placeholder="Find level…" aria-label="Search levels by name or status" oninput="filterLevels()"></div>
 <div id="summary">Connecting…</div><progress hidden max="6" value="0"></progress>
 <div class="titles"><b>Level</b><b>Target</b><b>Started · PKT</b><b>Completed · PKT</b><b>Status</b></div><div id="steps"></div></div>
-<div id="bottom"><b>Candy controls</b><div id="candyBox"></div></div>
-<section class="tile" id="overview"><div><label>Last seen · PKT</label><b id="lastSeen">—</b></div><div><label>Gift access</label><b id="mode">Checking…</b></div><div id="alertLine" role="status">Waiting for new activity</div></section></div></div><p id="live" role="status"></p><div id="toast" role="status" hidden></div>
-<dialog id="viewer" aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog>
+<div id="bottom"><b>Candy controls</b><button id="controlsHelp" type="button" aria-label="How candy controls work" onclick="openSheet('controlsInfo')">?</button><div id="candyBox"></div></div>
+<section class="tile" id="overview"><div><label>Last seen · PKT</label><b id="lastSeen">—</b><small id="ago"></small></div><div><label>Gift access</label><b id="mode">Checking…</b></div><div id="alertLine" role="status">Waiting for new activity</div></section></div></div><p id="live" role="status"></p><div id="toast" role="status" hidden></div>
+<dialog class="sheet" id="controlsInfo"><div class="flex"><h2>Candy controls</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
+<p><b>+1</b> adds to the total without using Alisha’s daily allowance.</p><p><b>−1</b> removes the most recent entry after confirmation.</p><p><b>Pause / Resume</b> stops or allows new candy taps.</p><p><b>Reset count</b> clears the count and all candy history after confirmation.</p>
+<p>To try the game without changing live counts, choose <b>Test as Alisha</b> from the menu.</p></dialog>
+<dialog id="viewer"  aria-label="Admin preview"><nav><b>Preview · Only you</b><button id="exitPreview">Close ×</button></nav></dialog>
 <dialog class="sheet" id="activity"><div class="flex"><h2>Login activity</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <div class="stats">
   <div>First recorded login<strong id="firstLogin">—</strong></div>
@@ -262,7 +353,7 @@ button:focus-visible,input:focus-visible{outline-color:#0ba59b}
  </div>
  
 <button onclick="this.closest('dialog').close();logs('login')">Login history &amp; attempts</button>
-<p id="monitorNote">Online is estimated from recent activity. History starts with the activity update.</p><div hidden id="historyRows"></div></dialog>
+<p id="monitorNote">Online means the gift page was visible within the last 100 seconds. Closing a browser may take that long to show. All times are Pakistan time (PKT).</p><div hidden id="historyRows"></div></dialog>
 <dialog class="sheet" id="access"><div class="flex"><h2>Gift access</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
@@ -329,7 +420,7 @@ function drawLog(){
  if(el('logSheet').open)fit(el('logSheet'))
 }
 let dailyRows=[],tapRows=[],requestPage=0;
-function candyRows(v){
+let latestCounters,dayKey;function candyRows(v){latestCounters=v;
  const days={};tapRows=[];
  for(let i=v?.n||0;i>0;i--){
   const t=v.times[i];tapRows.push('#'+i+' · '+(t?fmt(t):'Admin adjustment'));
@@ -351,10 +442,29 @@ function requestList(){
   b.onclick=()=>{requestPage+=n;requestList()};bar.append(b)
  }
 }
+function adminLinks(){
+ function link(e,label,fn){
+  e.tabIndex=0;e.setAttribute('role','button');e.title=label;e.setAttribute('aria-label',label);e.onclick=fn;
+  e.onkeydown=v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();fn()}}
+ }
+ const links=[['Candy history',()=>logs('taps')],['Daily totals',()=>logs('daily')],['Current level details',()=>{const n=parseInt(el('levelK').textContent);if(Number.isFinite(n))chooseLevel(Math.min(5,n))}]];
+ document.querySelectorAll('.metrics>div').forEach((e,i)=>{
+  link(e,...links[i]);const k=e.querySelector('strong');
+  function paint(){const [v,m]=k.textContent.split('/').map(Number);e.style.setProperty('--pct',(m?Math.min(100,v*100/m):0)+'%')}
+  new MutationObserver(paint).observe(k,{childList:true});paint()
+ });
+ link(el('lastSeen').parentElement,'Login activity',()=>openSheet('activity'));
+ link(el('mode').parentElement,'Manage gift access',()=>openSheet('access'));
+ el('menuKey').setAttribute('aria-controls','studio');
+ const syncMenu=()=>el('menuKey').setAttribute('aria-expanded',el('panel').classList.contains('showMenu'));
+ new MutationObserver(syncMenu).observe(el('panel'),{attributes:true,attributeFilter:['class']});syncMenu();
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&el('panel').classList.contains('showMenu')){el('menuKey').click();el('menuKey').focus()}});
+}
 function initLayout(){
+ adminLinks();
  const main=document.querySelector('main');
  document.querySelectorAll('dialog').forEach(d=>document.body.append(d));
- const tick=()=>el('pk').textContent=pkTime(Date.now(),true)+' PKT';
+ const tick=()=>{const now=Date.now(),key=Math.floor((now+18000000)/86400000);if(key!==dayKey&&latestCounters)candyRows(latestCounters);dayKey=key;el('pk').textContent=pkTime(now,true)+' PKT'};
  tick();setInterval(tick,1000);
  let frame;
  function resize(){
@@ -374,14 +484,15 @@ function initLayout(){
 if(typeof MutationObserver!=='undefined')initLayout();
 function filterLevels(){
  const term=(el('findLevel').value||'').trim().toLowerCase();
- for(const row of el('steps').children)row.hidden=!row.innerText.toLowerCase().includes(term)&&!row.textContent.toLowerCase().includes(term)
+ for(const row of el('steps').children)row.hidden=!row.innerText.toLowerCase().includes(term)&&!row.textContent.toLowerCase().includes(term);
+ el("steps").classList.toggle("empty",!el("steps").querySelector("button:not([hidden])"))
 }
 function render(d){
  const n=Math.floor(d.step/3);
  el('summary').textContent='Candy target '+[8,16,24,32,41,50,50][n]+' / 50 · '+n+' of 6 complete · '+(n===6?'Journey complete':(d.step%3?'Active level ':'Awaiting code for level ')+(n+1));
  document.querySelector('progress').value=n;
  el('levelK').textContent=n+' / 6';
- el('steps').innerHTML=Array.from({length:6},(_,i)=>'<button class="'+(i<n?'done':i===n?'current':'')+'" onclick="chooseLevel('+i+')"><b>Level '+(i+1)+'</b><b>'+[8,16,24,32,41,50][i]+' 🍬</b><b>'+fmt(d['t'+(3*i+1)])+'</b><b>'+fmt(d['t'+(3*i+3)])+'</b><span>'+(i<n?'Done':i===n?(d.step%3?'In progress':'Awaiting PIN'):'Locked')+'</span></button>').join('');
+ el('steps').innerHTML=Array.from({length:6},(_,i)=>'<button class="'+(i<n?'done':i===n?'current':'')+'" onclick="chooseLevel('+i+')"><b><i aria-hidden="true">'+('ALISHA'[i])+'</i>Level '+(i+1)+'</b><b>'+[8,16,24,32,41,50][i]+' 🍬</b><b>'+fmt(d['t'+(3*i+1)])+'</b><b>'+fmt(d['t'+(3*i+3)])+'</b><span>'+(i<n?'Done':i===n?(d.step%3?'In progress':'Awaiting PIN'):'Locked')+'</span></button>').join('');
  filterLevels();
  el('rows').innerHTML=Array.from({length:6},(_,i)=>{
  let a=d['t'+(3*i+1)],b=d['t'+(3*i+3)],m=a?Math.max(0,Math.floor(((b?b.toMillis():Date.now())-a.toMillis())/60000)):0;
@@ -410,14 +521,20 @@ else connect(true,({F,ref,db})=>{
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el('toast').hidden=true,6500);
   if(enabled)try{new Notification('Candy Journey',{body:line})}catch{alerts.textContent='In-panel alerts only'}
  }
+ let presenceReady=false;
  function status(){
   const t=Date.now(),since=ms(person.since),seen=ms(ping.at);
   const active=person.mode==='active'&&!person.locked&&since&&t-since<3600000;
-  const online=active&&ping.visible&&seen>=since&&t-seen<100000;
-  const stale=adminOffline||!navigator.onLine;
-  el('presence').textContent=stale?'Status unavailable':online?'● Online':active&&seen<since?'No signal yet':'○ Offline';
-  el('presence').className=!stale&&online?'on':'';
-  el('seenDetail').textContent=el('lastSeen').textContent=stamp(Math.max(seen,latest,person.mode==='active'?since:0))
+  const online=active&&ping.visible&&seen>=since&&t>=seen-5000&&t-seen<100000;
+  const stale=adminOffline||!navigator.onLine||!hasRole||!presenceReady;
+  const label=stale?'Unknown':online?'Online':!since&&person.mode==='ready'?'Waiting':active&&seen<since?'No signal':person.mode==='active'&&since&&t-since>=3600000?'Unknown':seen>t+5000?'Unknown':active&&seen>=since&&!ping.visible?'Away':!seen&&!latest?'No activity':'Offline';
+  const badge=el('presence');
+  badge.textContent=label;badge.className=!stale&&online?'on':'';
+  const last=Math.max(seen,latest,person.mode==='active'?since:0);
+  const age=Math.floor((t-last)/1000);
+  el('seenDetail').textContent=el('lastSeen').textContent=stamp(last);
+  el('ago').textContent=!last?'':stale?'Last saved':age< -5?'Check device clock':age<60?'Just now':age<3600?Math.floor(age/60)+' min ago':age<86400?Math.floor(age/3600)+' hr ago':Math.floor(age/86400)+'d ago';
+  el('ago').hidden=!last;
  }
  function history(){
   const log=events.filter(v=>v.kind===-1).map(v=>ms(v.at));
@@ -446,8 +563,8 @@ else connect(true,({F,ref,db})=>{
   events=snap.docs.map(x=>x.data());history()
  },unavailable);
  F.onSnapshot(F.doc(db,'sixPresence','current'),{includeMetadataChanges:true},snap=>{
-  if(!snap.metadata.fromCache){ping=snap.data()||{};status()}
- },unavailable);
+  presenceReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;if(presenceReady)ping=snap.data()||{};status()
+ },()=>{presenceReady=false;status();unavailable()});
  let gotCandy=false,gotSteps=false;
  function seeCandy(v){
   candyRows(v);
@@ -476,7 +593,7 @@ else connect(true,({F,ref,db})=>{
    knownLogin=t;hasRole=true;history()
   }else status()
  }
- setInterval(status,5000);
+ setInterval(status,5000);document.addEventListener('visibilitychange',status);
  window.addEventListener('offline',status);window.addEventListener('online',status);
  const role=F.doc(db,'roles','player');
  F.onSnapshot(role,{includeMetadataChanges:true},r=>{
@@ -485,7 +602,7 @@ else connect(true,({F,ref,db})=>{
  el('prepare').disabled=mode!=='test';
  el('recover').disabled=!['active','locked','legacy'].includes(mode);
  el('pending').hidden=mode!=='locked';el('requestsNav').hidden=mode!=='locked';
- },()=>el('mode').textContent='Check the new Firestore rules.');
+ },()=>{adminOffline=true;status();el('mode').textContent='Check Firestore rules.'});
  async function arm(clear){
  const expected=mode;
  if(clear?prompt('Erase test progress and candy history and allow one new browser? Type READY')!=='READY':!confirm('Disconnect the existing browser and let the next regular PIN entry resume saved levels?'))return;
