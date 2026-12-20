@@ -142,13 +142,13 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
    btn(cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':used>=5?'Daily limit · Midnight PKT':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||used>=5||n>=cap());
    box.insertAdjacentHTML('beforeend','<div style="font-size:13px">Har tap ka waqt admin ko nazar aayega.</div>')
   }
-  const note=document.createElement('div');note.textContent=online?message:'Offline · Check connection or access';(sticky?dock:box).append(note)
+  const note=document.createElement('div');if(!owner&&message.startsWith('✓ Saved')){note.dir='auto';note.style.cssText='font:16px/1.45 "Noto Naskh Arabic",serif;color:#fff3c4;margin-top:4px'}note.textContent=online?message:'Offline · Check connection or access';(sticky?dock:box).append(note)
  }
  async function change(action){
   if(locked||!online)return;
   if(['reset','minus'].includes(action)&&!confirm(action==='reset'?'Clear candy count and all candy history?':'Remove the latest candy entry?'))return;
   locked=true;message='Saving…';draw();
-  const expected=state;
+  const expected=state,previousCount=state.n;
   try{
    await F.runTransaction(db,async tx=>{
     const s=await tx.get(ref),v=s.data()||empty();
@@ -162,7 +162,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
     }
     tx.set(ref,v)
    });
-   message=owner?'Saved':'✓ Saved · Tumhari awaaz jitni meethi koi candy nahi ♥';
+   message=owner?'Saved':typeof sweetNotes==='undefined'?'✓ Saved · Tumhari awaaz jitni meethi koi candy nahi ♥':'✓ Saved · '+sweetNotes[previousCount];
    if(!owner&&document.getElementById('candyBox')){draw();rain()}
   }catch{message='Check the count and connection before retrying.'}
   finally{setTimeout(()=>{locked=false;draw()},owner?100:1200)}

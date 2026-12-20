@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=sweets2"></script><script src="device.js"></script>
+<script src="config.js"></script><script src="cloud.js?v=gift50"></script><script src="device.js"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -220,6 +220,18 @@ main .chapter .art.monogram strong{display:grid;place-items:center;padding:0;bac
  main section.chapter:has(.chain) #candyBox{grid-column:2;grid-row:1}
  main section.chapter:has(.chain)>:is(.actions,.nav,button){grid-column:2}
 }
+</style><style>.nameLights{display:flex;gap:6px;align-items:center;justify-content:center;margin:7px 0}
+.nameLights span{display:grid;place-items:center;width:clamp(30px,10vw,45px);aspect-ratio:1;border-radius:50%;border:1px solid #f5e8a0;color:#f8ffb0;background:linear-gradient(140deg,#823f8e,#2d0a46);font:italic bold 22px Georgia;box-shadow:0 0 16px #ffe27736}
+@media(prefers-reduced-motion:no-preference){.nameLights span{animation:bloom .85s calc(var(--n)*.22s) both}}
+@keyframes bloom{0%{opacity:0;transform:translateY(20px) scale(.4)}65%{transform:translateY(-4px) scale(1.13);box-shadow:0 0 26px #faff89aa}100%{opacity:1;transform:none}}
+.portrait{cursor:pointer}.portrait:focus-visible{outline:3px solid #dce95e}
+#reader:has(.khat){background:linear-gradient(105deg,#f9e4c7,#fffaf1 12%,#fff6e8 86%,#f6e5cf)}
+#reader #leaf.khat{line-height:1.85;background:repeating-linear-gradient(transparent 0 calc(1.85em - 1px),#b18c693b calc(1.85em - 1px) 1.85em)}
+#reader #extras{display:flex;gap:5px;justify-content:center;margin:4px auto}
+#reader #extras button{font:600 13px system-ui;padding:6px;min-height:34px}
+#reader #extras:empty{display:none}
+#reader #leaf.sweetNote{font:21px/1.7 "Noto Naskh Arabic",serif}
+@media(max-height:520px){#reader:has(.khat){padding:9px}#reader #leaf.khat{font-size:17px;margin:6px 0}#reader:has(.khat) button{min-height:32px;padding:4px 7px}}
 </style><div id="lostLink" hidden role="status">Offline · Internet check karo</div><button id="guideBtn" onclick="guide()">? &nbsp; Guide</button>
 <dialog id="reader" aria-labelledby="bookTitle">
 <header><h2 id="bookTitle"></h2><button id="closeBook" onclick="this.closest('dialog').close()">Close ×</button></header>
@@ -247,7 +259,7 @@ main .chapter .art.monogram strong{display:grid;place-items:center;padding:0;bac
 </style>
 <div id="languages" hidden role="group" aria-label="Guide language"><button id="romanTab" onclick="guide('roman')">Roman Urdu</button><button id="urduTab" lang="ur" onclick="guide('ur')">اردو</button></div>
 <article id="leaf"></article>
-<footer id="bookFoot"><button id="prevPage">← Previous</button><span id="pageNum" aria-live="polite"></span><button id="nextPage">Next →</button></footer>
+<div id="extras"></div><footer id="bookFoot"><button id="prevPage">← Previous</button><span id="pageNum" aria-live="polite"></span><button id="nextPage">Next →</button></footer>
 </dialog>
 <script>
 let guideLang='roman',guidePart=0;
@@ -284,7 +296,7 @@ function guide(lang=guideLang){
  book(ur?'رہنمائی':'Rehnumai',pair.map(p=>p[ur?1:0]),'help',keep)
 }
 let repage=()=>{};
-function book(title,parts,mode='',partStart=0,confirmReply=null){
+function book(title,parts,mode='',partStart=0,confirmReply=null,extra=null){
  const modal=document.getElementById('reader'),leaf=document.getElementById('leaf'),prev=document.getElementById('prevPage'),next=document.getElementById('nextPage');
  document.getElementById('bookTitle').textContent=title;
  leaf.className=mode;leaf.lang=mode==='word'?'ur':'en';leaf.dir=mode==='word'?'rtl':'auto';
@@ -296,6 +308,17 @@ function book(title,parts,mode='',partStart=0,confirmReply=null){
  document.getElementById('bookFoot').dir=rtl?'rtl':'ltr';
  prev.textContent=rtl?'→ پچھلا':'← Previous';
  if(help){leaf.lang=rtl?'ur':'ur-Latn';leaf.dir=rtl?'rtl':'ltr'}
+ const tools=document.getElementById('extras');
+ if(tools?.replaceChildren){
+  tools.replaceChildren();
+  const add=(label,fn,id)=>{const b=document.createElement('button');b.textContent=label;b.id=id;b.onclick=fn;tools.append(b)};
+  if(extra==='card')add('Save card ↓',()=>{if(window.top===window.self)saveCard();else document.getElementById('saveGift').textContent='Preview only'},'saveGift');
+  if(Number.isInteger(extra)){
+   const src=data.writing[extra]?.clip;
+   if(src)add('آواز سنیں ♫',()=>listen(src),'listenNote');
+   if(extra<6)add('میری خواہش ♥',()=>{stopVoice();wishFor(extra)},'wishBtn')
+  }
+ }
  if(!modal.open)modal.showModal();
  let pages=[],i=0;
  function draw(){
@@ -324,12 +347,12 @@ function book(title,parts,mode='',partStart=0,confirmReply=null){
  };
  prev.onclick=()=>{if(i>0){i--;draw()}};
  next.onclick=()=>{if(i===pages.length-1){modal.close();if(confirmReply)confirmReply()}else{i++;draw()}};
- modal.onclose=()=>{if(help&&modal.open)return;leaf.textContent='';prev.onclick=next.onclick=null;repage=()=>{}};
+ modal.onclose=()=>{if(modal.open)return;if(typeof stopVoice==="function")stopVoice();leaf.textContent='';prev.onclick=next.onclick=null;repage=()=>{}};
  repage()
 }
 window.addEventListener('resize',()=>repage());
 function readPart(n,type){
- if(type===0&&data.writing?.[n])return book(data.writing[n].title,[data.writing[n].body],'khat');
+ if(type===0&&data.writing?.[n])return book(data.writing[n].title,[data.writing[n].body],'khat',0,null,n);
  const a=data.notes[n].slice();
  if(n===1)a[1]=a[1].replace(/\btoh\b/g,'to');
  if(n===2)a[1]=a[1].replace('woh pal','woh lamha');
@@ -375,13 +398,18 @@ function tone(n,t,volume){
 function play(){
  clearInterval(loop);
  if(!sound||!audio||document.hidden)return;
+ if(narrator)return;
+ if(data?.song){
+  if(!track){track=new Audio(data.song);track.volume=.28;track.loop=true}
+  track.play().catch(()=>{if(!document.hidden&&sound&&!narrator){data.song=null;track=null;play()}});return
+ }
  const notes=[64,67,71,74,71,67,62,66,69,73,69,66,59,64,67,71,67,64,60,64,67,72,71,67];
  function tick(){const t=audio.currentTime;if(step%6===0)tone([48,50,45,41][step/6],t,.043);tone(notes[step],t,.036);step=(step+1)%24}
  tick();loop=setInterval(tick,590)
 }
 try{if(window.self===window.top&&localStorage.getItem('six.music')==='off'){sound=false;music.textContent='♫ Music off';music.setAttribute('aria-pressed','false')}}catch{}
-music.onclick=()=>{sound=!sound;try{if(window.self===window.top)localStorage.setItem('six.music',sound?'on':'off')}catch{}music.textContent='♫ Music '+(sound?'on':'off');music.setAttribute('aria-pressed',sound);if(sound){prepare();play()}else{clearInterval(loop);audio?.suspend()}};
-document.addEventListener('visibilitychange',()=>{if(!data||!sound)return;if(document.hidden){clearInterval(loop);audio?.suspend()}else{prepare();play()}});
+music.onclick=()=>{sound=!sound;try{if(window.self===window.top)localStorage.setItem('six.music',sound?'on':'off')}catch{}music.textContent='♫ Music '+(sound?'on':'off');music.setAttribute('aria-pressed',sound);if(sound){prepare();play()}else{track?.pause();clearInterval(loop);audio?.suspend()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){track?.pause();if(narrator)stopVoice()}if(!data||!sound)return;if(document.hidden){clearInterval(loop);audio?.suspend()}else{prepare();play()}});
 
 let restingHeight=innerHeight;
 function fitEntry(){
@@ -417,9 +445,9 @@ function fitScreen(){
  const space=innerHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-dock.offsetHeight-12;
  const h=section.offsetHeight;
  if(h>space&&h>0)section.style.zoom=Math.max(.45,Math.floor(100*space/h)/100);
- if(section.querySelector('.chain')){
+ for(let pass=0;pass<3;pass++){
   const excess=section.getBoundingClientRect().height-space;
-  if(excess>0) section.style.zoom=Math.max(.4,Math.floor(100*(+section.style.zoom||1)*(space-6)/(space+excess))/100)
+  if(excess<=0)break;section.style.zoom=Math.max(.32,Math.floor(100*(+section.style.zoom||1)*(space-6)/(space+excess))/100)
  }
 }
 let layoutFrame;
@@ -428,12 +456,73 @@ const layoutWatch=new MutationObserver(queueFit);
 for(const el of [main,$('#dock')])layoutWatch.observe(el,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
 window.addEventListener('resize',queueFit);queueFit();
 function buzz(){if(!reduced&&navigator.vibrate)navigator.vibrate(24)}
+const futureWishes=[
+'میری خواہش ہے کہ کسی شام تمہارے ساتھ بیٹھ کر غروبِ آفتاب دیکھوں۔',
+'کسی دن تمہارے لیے تمہاری پسند کا کھانا اپنے ہاتھ سے بناؤں۔',
+'دعا ہے کہ ہماری خوشیاں بھی مشترک ہوں اور ہم ایک دوسرے کا سہارا بھی بنیں۔',
+'کاش کسی صبح تمہاری مسکراہٹ دیکھ کر میرے دن کا آغاز ہو۔',
+'پہلی منزل تم طے کرنا، مجھے بس تمہارا ساتھ چاہیے۔',
+'میری دعا ہے کہ برسوں بعد بھی ہم ایک دوسرے کو اسی محبت سے خط لکھیں۔'
+];
+function pkGreeting(){
+ const h=new Date(Date.now()+18000000).getUTCHours();
+ return h<5||h>=21?'Shab bakhair':h<12?'Subah bakhair':h<17?'Dopahar bakhair':'Shaam bakhair'
+}
+function memoryNote(){
+ const n=Math.min(5,Math.floor(Math.max(0,j.step-1)/3));
+ book('ایک چھوٹا سا راز',['علیشہ، اس تصویر کے لیے ایک مسکراہٹ اور میری طرف سے ایک دعا۔\n\n'+futureWishes[n]],'khat')
+}
+function wishFor(n){book('میری خواہش',[futureWishes[n]],'khat')}
+function finaleName(){
+ return '<div class="nameLights" aria-label="Alisha">'+[...'ALISHA'].map((v,i)=>'<span style="--n:'+i+'">'+v+'</span>').join('')+'</div>'
+}
+function extraGift(){
+ if(j.step!==18)return;
+ book('ساتواں تحفہ',['علیشہ، یہ ساتواں خط کسی کینڈی کے لیے نہیں، صرف تمہارے لیے ہے۔\n\nمیری خواہش ہے کہ ایک دن ہم ساتھ بیٹھ کر یہ چھ خط دوبارہ پڑھیں۔ پھر ایک خالی صفحے پر اپنی اگلی خواہش تم لکھنا، اور اسے پورا کرنے کی کوشش ہم دونوں مل کر کریں گے۔ ♥'],'khat',0,null,'card')
+}
+async function saveCard(){
+ if(j.step!==18)return;
+ const c=document.createElement('canvas');c.width=1080;c.height=1440;
+ const g=c.getContext('2d'),bg=g.createLinearGradient(0,0,1080,1440);
+ bg.addColorStop(0,'#682f77');bg.addColorStop(1,'#200b32');g.fillStyle=bg;g.fillRect(0,0,1080,1440);
+ g.strokeStyle='#e2e994';g.lineWidth=3;g.strokeRect(45,45,990,1350);g.strokeRect(56,56,968,1328);
+ function line(s,y,font,col='#fff5df'){g.font=font;g.fillStyle=col;g.textAlign='center';g.fillText(s,540,y,904)}
+ line('S I X   C H A P T E R S   O F   M Y   H E A R T',172,'30px sans-serif');
+ line('A L I S H A',350,'italic 128px Georgia','#e6ee88');
+ line('♥',755,'270px Georgia','#f18b89');
+ if(data.photo){
+  try{const img=new Image();img.src=data.photo;await img.decode();g.save();g.beginPath();g.arc(540,645,219,0,Math.PI*2);g.stroke();g.clip();g.drawImage(img,321,425,438,526);g.restore()}catch{}
+ }
+ line('۶ خط  •  ۵۰ کینڈیاں',985,'55px serif','#e6ee88');
+ line('تمہارے نام یہ چھ خط اور ایک دعا',1110,'55px serif');
+ line('تمہاری مسکراہٹ ہمیشہ سلامت رہے۔',1210,'55px serif');
+ line('✦     ♥     ✦',1320,'44px Georgia','#f39c90');
+ const link=document.createElement('a');link.href=c.toDataURL('image/png');link.download='Alisha-Yaadgar.png';link.click()
+}
+let track=null,narrator=null;
+function stopVoice(){
+ if(!narrator)return;
+ narrator.pause();narrator=null;
+ const button=document.getElementById('listenNote');if(button)button.textContent='آواز سنیں ♫';
+ if(sound&&!document.hidden){prepare();play()}
+}
+function listen(src){
+ if(narrator){stopVoice();return}
+ clearInterval(loop);audio?.suspend();track?.pause();
+ const player=narrator=new Audio(src),b=document.getElementById('listenNote');
+ b.textContent='روکیں ◼';
+ player.onended=()=>{if(narrator===player)stopVoice()};
+ player.play().catch(()=>{if(narrator===player){stopVoice();b.textContent='دوبارہ کوشش کریں'}})
+}
+
+const sweetNotes=["تمہاری آواز جتنی میٹھی کوئی کینڈی نہیں۔ ♥", "تمہاری ہنسی سنوں تو میرا دن بن جائے۔", "تمہارا نام لکھتے ہی مسکرا دیا ہوں۔", "کاش یہ کینڈی میں خود تمہیں پیش کرتا۔", "میری جان، اپنی پیاری سی مسکراہٹ کا خیال رکھنا۔", "تم سے بات کرنے کا بہانہ ڈھونڈنا بھی اچھا لگتا ہے۔", "ایک چھوٹی سی دعا، تم ہمیشہ خوش رہو۔", "پہلی آٹھ کینڈیاں اور تمہارے نام ایک دل۔ ♥", "کاش آج کی شام تمہارے ساتھ گزرتی۔", "کبھی ساتھ بیٹھ کر تمہاری پسند کی مٹھائی کھائیں گے۔", "تمہاری آواز میں اپنا نام سننا کتنا اچھا لگتا ہے۔", "میری خواہش ہے کہ تمہیں خط اپنے ہاتھ سے دوں۔", "تمہیں ہنسانے کے لیے میں لطیفے بھی یاد کر لوں گا۔", "تم جہاں رہو، سکون تمہارے ساتھ رہے۔", "تمہاری ایک مسکراہٹ کے لیے یہ سب کیا ہے۔", "دو خط لکھے، دل میں ابھی کتنی باتیں ہیں۔", "تمہارے ساتھ بارش کی پہلی چائے کا انتظار ہے۔", "کبھی تم بولتی رہنا، میں بس سنتا رہوں گا۔", "تم سے ملنے کی خوشی کا تصور ہی کتنا پیارا ہے۔", "بیس کینڈیاں گن لیں، تمہاری خوبیاں کیسے گنوں؟", "میری جان، آج اپنے لیے بھی کچھ وقت نکالنا۔", "دل چاہتا ہے تمہارے لیے پھول خود منتخب کروں۔", "تمہیں میری کون سی بات سب سے زیادہ ہنساتی ہے؟", "آج کی سب سے پیاری دعا تمہارے نام۔", "آدھا سفر مکمل ہوا، کتنے خواب ابھی باقی ہیں۔ ♥", "کبھی تمہاری پسند کا نغمہ ساتھ سنیں گے۔", "تمہارے ساتھ ایک عام سی شام بھی خاص ہوگی۔", "تمہیں دیکھ کر جو خوشی ہو گی، وہ کیسے چھپاؤں گا؟", "کاش میری دعاؤں کی خوشبو تم تک پہنچے۔", "تیس کینڈیاں اور ایک ہی خیال، تم۔ ♥", "تمہاری خوشی کی خبر سب سے پہلے سننا چاہتا ہوں۔", "میری خواہش ہے تم بے فکر ہو کر مسکراؤ۔", "کسی دن تمہارے لیے ناشتہ خود بناؤں گا۔", "کبھی ایک ہی کتاب کے دو پسندیدہ صفحے چنیں گے۔", "تمہارے ساتھ چاند دیکھنے کی خواہش ہے۔", "تمہاری باتوں میں وقت کا پتا ہی نہ چلے۔", "پہلے سفر میں کھڑکی والی نشست تمہاری ہوگی۔", "تم راستہ طے کرنا، میں چائے کا انتظام کروں گا۔", "کبھی کسی پُرسکون جگہ ساتھ بیٹھیں گے۔", "چالیس بار کچھ میٹھا، مگر تمہاری آواز کا جواب نہیں۔", "میری دعا ہے کہ ہم ایک دوسرے کا سکون بنیں۔", "تمہاری خوشیوں میں شریک ہونا چاہتا ہوں۔", "ایک دن یہ خط تمہیں خود پڑھ کر سناؤں گا۔", "کاش تم میری یہ مسکراہٹ ابھی دیکھ سکتیں۔", "تمہارے لیے میرے دل میں ہمیشہ عزت رہے گی۔", "تمہاری ہنسی میرے لیے ایک خوبصورت تحفہ ہے۔", "چند کینڈیاں باقی ہیں، دل کی باتیں بہت سی ہیں۔", "کبھی برسوں بعد بھی یہ لمحہ یاد کر کے مسکرائیں گے۔", "آخری کینڈی آرام سے کھانا، میری جان۔", "کینڈیاں ختم ہو گئیں، میری محبت کی کوئی حد نہیں۔ ♥"];
 function frameHeading(){
  const section=main.querySelector('section');
  const label=section.querySelector('small'),heading=section.querySelector('h1');
  if(!label||!document.body.classList.contains('hasPhoto'))return;
  const hero=document.createElement('div'),copy=document.createElement('div'),photo=document.createElement('div');
- hero.className='heroCM';photo.className='portrait';photo.setAttribute('aria-hidden','true');
+ hero.className='heroCM';photo.className='portrait';photo.setAttribute('role','button');photo.tabIndex=0;photo.setAttribute('aria-label','Alisha ♥');photo.onclick=memoryNote;
+ photo.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();memoryNote()}};
  section.prepend(hero);hero.append(copy,photo);copy.append(label);if(heading)copy.append(heading);
 }
 function page(html,tone='#862c46'){
@@ -465,7 +554,7 @@ const loveNotes=[
 'Meri jaan, aaj ka yeh chhota sa dil tumhare naam.'
 ];
 function loveDay(){return Math.floor((Date.now()+18000000)/86400000)}
-function loveLine(){return 'Alisha, '+loveNotes[loveDay()%loveNotes.length].replace(/^./,x=>x.toLowerCase())+' ♥'}
+function loveLine(){return pkGreeting()+', Alisha ♥ '+loveNotes[loveDay()%loveNotes.length]}
 function dailyCandy(used){
  const dots=Array.from({length:5},(_,i)=>'<span aria-hidden="true" class="'+(i<used?'sweet':'emptySweet')+'">🍬</span>').join('');
  return '<div class="sweets">'+dots+' <b>'+used+'/5 today</b></div>'+(used>=5?'<div class="care">Bas meri jaan, aaj ke liye itna hi. Mujhe tumhari sehat ka khayal hai. ♥<br>Naya din shuru hone mein <time id="untilMorning" aria-live="off">'+remainingTime()+'</time> · PKT</div>':'')
@@ -476,6 +565,7 @@ function remainingTime(){
 }
 let lastDay=loveDay();
 function refreshDay(){
+ if($('#loveLine')&&$('#loveLine').textContent!==loveLine())$('#loveLine').textContent=loveLine();
  if(lastDay!==loveDay()){
   lastDay=loveDay();if($('#loveLine'))$('#loveLine').textContent=loveLine();
   if($('#candyBox'))drawCandy?.()
@@ -488,7 +578,7 @@ function connection(){document.getElementById('lostLink').hidden=navigator.onLin
 window.addEventListener('offline',connection);window.addEventListener('online',connection);connection();
 function celebrate(n){
  const last=n===5;
- page('<small>✓ Level 0'+(n+1)+' complete · Saved</small><div class="seal">♥</div><h1>Alisha, <em>'+ (last?'meri jaan':'tum kamaal ho!')+'</em></h1><p class="wish">'+(last?'Chhay khat, pachaas candies aur dil ki ek baat…':'Hamari ek aur khoobsurat yaad ban gayi. Tumhari muskurahat ka khayal aaya to main bhi muskura diya. ♥')+'</p><button class="primary" onclick="'+(last?'question()':'dashboard()')+'">'+(last?'Open your surprise ♥':'Our journey →')+'</button><button onclick="lockGift()">Lock ↗</button>',themes[n])
+ page('<small>✓ Level 0'+(n+1)+' complete · Saved</small>'+(last?finaleName():'<div class="seal">♥</div>')+'<h1>Alisha, <em>'+ (last?'meri jaan':'tum kamaal ho!')+'</em></h1><p class="wish">'+(last?'Chhay khat, pachaas candies aur dil ki ek baat…':'Hamari ek aur khoobsurat yaad ban gayi. Tumhari muskurahat ka khayal aaya to main bhi muskura diya. ♥')+'</p><button class="primary" onclick="'+(last?'question()':'dashboard()')+'">'+(last?'Open your surprise ♥':'Our journey →')+'</button><button onclick="lockGift()">Lock ↗</button>',themes[n])
 }
 function replyKey(){return 'six.reply.'+j.first}
 function getDraft(){
@@ -553,14 +643,14 @@ async function sync(){
  const {F,ref}=cloud;
  const next=convert((await F.getDocFromServer(ref)).data()||{step:0});
  const d={art:[],name:[],notes:[],writing:[]};
- const design=async id=>{try{return (await F.getDocFromServer(F.doc(cloud.db,'sixDesign',String(id)))).data()}catch{return null}};
+ const design=async id=>{const cache=cloud.privateDesignCache??=new Map();if(cache.has(id))return cache.get(id);try{const value=(await F.getDocFromServer(F.doc(cloud.db,'sixDesign',String(id)))).data();if(value)cache.set(id,value);return value}catch{return null}};
  const portrait=design('portrait');
  const read=async id=>(await F.getDocFromServer(F.doc(cloud.db,'sixLetters',String(id)))).data();
  await Promise.all(Array.from({length:Math.ceil(next.step/3)},async(_,i)=>{
    const [v,entry]=await Promise.all([read(i),design(i)]);if(entry?.body)d.writing[i]=entry;d.art[i]=v.art;d.name[i]=v.name;d.notes[i]=v.notes
  }));
  if(next.step===18){Object.assign(d,await read(6));d.writing[6]=await design(6)}
- d.photo=(await portrait)?.photo;
+ const profile=await portrait;d.photo=profile?.photo;d.song=profile?.clip;
  if(typeof document!=='undefined'&&document.body?.style?.setProperty&&d.photo?.startsWith('data:image/webp;base64,')){
  document.body.style.setProperty('--photo','url("'+d.photo+'")');document.body.classList.add('hasPhoto')
  }
@@ -681,19 +771,19 @@ function show(n){
 async function unwrap(n){if(await advance(3*n+1)){buzz();show(n);readPart(n,0)}}
 function finalBook(){
  const text=data.writing?.[6];
- if(text?.body)return book(text.title,[text.body],'khat');
+ if(text?.body)return book(text.title,[text.body],'khat',0,null,6);
  book('Final letter',[data.letter.replace('toh','to')])
 }
 function question(){if(j.step!==18)return dashboard();
- page(`<small>Day ${day()} · 6 / 6 complete ♥</small><div class="art"></div>
+ page(`<small>Day ${day()} · 6 / 6 complete ♥</small>${finaleName()}
  <div id="candyBox" data-final="yes" aria-live="polite"></div>
  <h1 lang="ur" dir="rtl">علیشہ، <em>میری جان</em></h1>
- <div class="actions"><button onclick="finalBook()">✉ Final letter</button><button onclick="book('Secret words',[data.notes.map(a=>a[3]).join(' ')],'word')">Secret words</button></div>
+ <div class="actions"><button onclick="finalBook()">✉ Final letter</button><button onclick="book('Secret words',[data.notes.map(a=>a[3]).join(' ')],'word')">Secret words</button><button onclick="extraGift()">🎁 Gift 7</button></div>
  <div class="note" lang="ur" dir="rtl"><p>علیشہ، جب میں اپنے مستقبل کی سب سے خوبصورت تصویر بناتا ہوں تو اس میں تم میرے ساتھ ہوتی ہو۔ </p><p><em>کیا تم میری زندگی کی ہمسفر بننا چاہو گی؟ ♥</em></p></div>
  <button class="primary" onclick="writeBack(true)">Yes, forever ❤️</button><br>
  <button onclick="writeBack(false)">I want to write something 💌</button>
  ${nav('dashboard()')}`);
- $('.art').style.backgroundImage='url("'+data.end+'")'
+
 }
 function rain(){
  if(reduced)return;

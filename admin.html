@@ -271,8 +271,15 @@ button:focus-visible,input:focus-visible{outline-color:#0ba59b}
 <button id="recover" disabled>Change phone · keep progress</button>
 <button id="revoke">Lock access</button>
 <div id="requestsNav"></div></dialog>
+<dialog class="sheet" id="audioSheet"><div class="flex"><h2>Private audio</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
+<select id="slot" aria-label="Audio destination" style="width:100%;padding:10px"><option value="portrait">Background music</option><option value="0">A · Level 1</option><option value="1">L · Level 2</option><option value="2">I · Level 3</option><option value="3">S · Level 4</option><option value="4">H · Level 5</option><option value="5">A · Level 6</option><option value="6">Final letter</option></select>
+<p>Use your own MP3, M4A or WAV clip up to 500 KB. Music repeats. Voice plays on request.</p>
+<input id="clip" type="file" accept=".mp3,.wav,.m4a,audio/*" style="width:100%">
+<audio id="sampleClip" controls hidden style="width:100%"></audio>
+<div class="flex"><button id="storeClip" disabled>Save audio</button><button id="dropClip">Remove saved audio</button></div>
+<p id="clipState" role="status"></p></dialog>
 <dialog class="sheet" id="settings"><div class="flex"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
-<button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button type="button" id="notifyMe">Enable browser alerts</button>
+<button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button id="openAudio">Private audio</button><button type="button" id="notifyMe">Enable browser alerts</button>
 <p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p>
 <button id="reset">Reset journey</button></dialog>
 <dialog class="sheet" id="setup"><div class="flex"><h2>Private setup</h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div></dialog>
@@ -281,7 +288,7 @@ button:focus-visible,input:focus-visible{outline-color:#0ba59b}
 <div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
 <div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
 </div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=activity1"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=gift50"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 function pkTime(ms,clock=false){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
@@ -528,6 +535,55 @@ else connect(true,({F,ref,db})=>{
  catch{el('feedback').textContent='Could not disconnect.'}
  };
  const styleDoc=k=>F.doc(db,'sixDesign',k);
+ const clip=el('clip'),sample=el('sampleClip'),save=el('storeClip'),drop=el('dropClip'),slot=el('slot'),info=el('clipState');
+ let candidate='',version=0;
+ function present(src){
+  sample.pause();sample.hidden=!src;
+  if(src)sample.src=src;else sample.removeAttribute('src')
+ }
+ async function loadSlot(){
+  const key=slot.value,id=++version;
+  clip.value='';candidate='';present('');save.disabled=drop.disabled=true;info.textContent='Loading…';
+  try{
+   const doc=(await F.getDocFromServer(styleDoc(key))).data();
+   if(id!==version)return;
+   if(!doc){info.textContent='Upload private design first.';return}
+   present(doc.clip);drop.disabled=!doc.clip;
+   info.textContent=doc.clip?'Saved audio':'No clip yet.'
+  }catch{if(id===version)info.textContent='Check connection and access.'}
+ }
+ el('openAudio').onclick=()=>{el('settings').close();openSheet('audioSheet');loadSlot()};
+ el('audioSheet').onclose=()=>{version++;present('');candidate='';clip.value=''};
+ slot.onchange=loadSlot;
+ clip.onchange=async()=>{
+  const file=clip.files[0],id=++version;
+  candidate='';save.disabled=true;present('');
+  if(!file||file.size>500000||!file.size){info.textContent='Select a clip up to 500 KB.';return}
+  const mime={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4'}[file.name.split('.').pop().toLowerCase()];
+  if(!mime){info.textContent='Use MP3, M4A or WAV.';return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   if(id!==version)return;
+   const url='data:'+mime+';base64,'+reader.result.split(',')[1];
+   const test=new Audio();
+   test.onloadedmetadata=()=>{if(version===id){candidate=url;present(url);save.disabled=false;info.textContent='Listen, then save to this slot.'}};
+   test.onerror=()=>{if(version===id)info.textContent='Audio could not be played.'};
+   test.src=url
+  };
+  reader.onerror=()=>info.textContent='File could not be read.';reader.readAsDataURL(file)
+ };
+ async function writeClip(remove){
+  if(remove?!confirm('Remove audio from this slot?'):!candidate)return;
+  const key=slot.value;version++;
+  clip.disabled=save.disabled=drop.disabled=slot.disabled=true;info.textContent='Saving…';
+  try{
+   await F.updateDoc(styleDoc(key),{clip:remove?F.deleteField():candidate});
+   drop.disabled=remove;candidate='';clip.value='';if(remove)present('');
+   info.textContent=remove?'Audio removed.':'Audio saved. Reopen the preview to listen.'
+  }catch{save.disabled=!candidate;drop.disabled=false;info.textContent='Check access or upload the private design first.'}
+  finally{clip.disabled=slot.disabled=false}
+ }
+ save.onclick=()=>writeClip(false);drop.onclick=()=>writeClip(true);
  el('designFile').onchange=async ev=>{
   const file=ev.target.files[0];if(!file)return;
   const msg=el('designMsg');msg.textContent='Checking…';
@@ -537,7 +593,7 @@ else connect(true,({F,ref,db})=>{
    if(hash!=='0b9b69cc3b7efc4789045ffd83d35c73f34f77f7718a95caadb529073884e7a3'){msg.textContent='Choose the original Private-Design.json';return}
    const bundle=JSON.parse(new TextDecoder().decode(bytes));
    const batch=F.writeBatch(db);
-   for(const [key,value] of Object.entries(bundle))batch.set(styleDoc(key),value);
+   for(const [key,value] of Object.entries(bundle))batch.set(styleDoc(key),value,{merge:true});
    await batch.commit();msg.textContent='Photo and Urdu letters saved ✓'
   }catch{msg.textContent='Upload failed. Check the updated Firestore rules and connection.'}
   finally{ev.target.value=''}
@@ -604,7 +660,7 @@ else connect(true,({F,ref,db})=>{
        if(jump&&jump!=='pin'){
         const level=Number(jump.slice(-1))-1;
         const chapter=jump.startsWith('level');
-        const last=['final','reply','surprise','thanks'].includes(jump);
+        const last=['final','gift','reply','surprise','thanks'].includes(jump);
         const step=last?18:chapter?level*3+2:jump==='done'?3:jump==='limit'?2:0;
         const total=last?50:chapter?targets[level]+2:jump==='done'?8:jump==='limit'?5:0;
         const now=Date.now(),times={};
@@ -624,7 +680,7 @@ else connect(true,({F,ref,db})=>{
          else if(jump==='done')celebrate(0);
          else if(jump==='surprise')celebrate(5);
          else if(jump==='final')question();
-         else if(jump==='reply')writeBack(false);
+         else if(jump==='gift'){question();extraGift()}else if(jump==='reply')writeBack(false);
          else if(jump==='thanks'){writeBack(false);returnChoice=false;returned()}
          else{dashboard();if(jump==='guide')guide()}
         }).catch(()=>note('Preview could not load. Reopen it to retry.'));
@@ -662,12 +718,12 @@ else connect(true,({F,ref,db})=>{
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
    const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
-    .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">`)
+    .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'">`)
      .replace(/window\.open\([^\n]+/, "hint.textContent='Preview only · WhatsApp stays closed.'};")
     .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥ Paste it into our chat.'","hint.textContent='Preview only · Clipboard unchanged.'");
    if(/<script src=/.test(html)||html.includes('https://wa.me/'))throw Error();
    viewer.classList.add('phoneSim');simulationActive=true;
-   const screens=[['welcome','Welcome'],['pin','PIN'],['journey','Journey'],['guide','Guide'],...Array.from('ALISHA',(letter,i)=>['level'+(i+1),'Level '+(i+1)+' · '+letter]),['limit','Daily limit'],['done','Celebration'],['surprise','Surprise'],['final','Final letter'],['reply','Reply'],['thanks','Thank you']];
+   const screens=[['welcome','Welcome'],['pin','PIN'],['journey','Journey'],['guide','Guide'],...Array.from('ALISHA',(letter,i)=>['level'+(i+1),'Level '+(i+1)+' · '+letter]),['limit','Daily limit'],['done','Celebration'],['surprise','Surprise'],['final','Final letter'],['gift','Gift 7'],['reply','Reply'],['thanks','Thank you']];
    viewer.classList.toggle('quick',quick);
    if(quick)nav.innerHTML='<span>Preview</span><button id="backScene" aria-label="Previous screen">‹</button><select id="scenePick" aria-label="Preview screen">'+screens.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select><button id="nextScene" aria-label="Next screen">›</button>';
    else nav.innerHTML='<span id="simDay">Day 1</span><button id="nextSim">Next day →</button><button id="resetSim">Reset</button>';
