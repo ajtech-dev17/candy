@@ -267,7 +267,7 @@ button:focus-visible,input:focus-visible{outline-color:#0ba59b}
 <button id="revoke">Lock access</button>
 <div id="requestsNav"></div></dialog>
 <dialog class="sheet" id="settings"><div class="flex"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
-<button type="button" id="notifyMe">Enable browser alerts</button>
+<button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button type="button" id="notifyMe">Enable browser alerts</button>
 <p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p>
 <button id="reset">Reset journey</button></dialog>
 <dialog class="sheet" id="setup"><div class="flex"><h2>Private setup</h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div></dialog>
@@ -522,6 +522,21 @@ else connect(true,({F,ref,db})=>{
  try{await F.deleteDoc(role);el('feedback').textContent='Locked. Progress preserved.'}
  catch{el('feedback').textContent='Could not disconnect.'}
  };
+ const styleDoc=k=>F.doc(db,'sixDesign',k);
+ el('designFile').onchange=async ev=>{
+  const file=ev.target.files[0];if(!file)return;
+  const msg=el('designMsg');msg.textContent='Checking…';
+  try{
+   const bytes=await file.arrayBuffer();
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+   if(hash!=='0b9b69cc3b7efc4789045ffd83d35c73f34f77f7718a95caadb529073884e7a3'){msg.textContent='Choose the original Private-Design.json';return}
+   const bundle=JSON.parse(new TextDecoder().decode(bytes));
+   const batch=F.writeBatch(db);
+   for(const [key,value] of Object.entries(bundle))batch.set(styleDoc(key),value);
+   await batch.commit();msg.textContent='Photo and Urdu letters saved ✓'
+  }catch{msg.textContent='Upload failed. Check the updated Firestore rules and connection.'}
+  finally{ev.target.value=''}
+ };
  setupVault(F,db);const viewer=el('viewer');
  function demoPlayer(){
   const realNow=Date.now.bind(Date);
@@ -576,6 +591,7 @@ else connect(true,({F,ref,db})=>{
         const obj=k==='candy/box'?d.times:d;
         for(const [name,t] of Object.entries(obj))if(t?.stamp)obj[name]={toMillis:()=>t.stamp};
        }
+       for(const [k,value] of Object.entries(v.design||{}))store["sixDesign/"+k]=value;
        v.letters.forEach((x,i)=>store['sixLetters/'+i]=x);
        ready({F,db:{},ref:'journey',verify,authorize:p=>verify(0,p)})
       }
@@ -601,6 +617,7 @@ else connect(true,({F,ref,db})=>{
    if(!source.includes('id="guideBtn"'))throw Error();
    const [keyDoc,...docs]=await Promise.all([F.getDocFromServer(F.doc(db,'sixVault','keys')),
     ...Array.from({length:7},(_,n)=>F.getDocFromServer(F.doc(db,'sixLetters',String(n))))]);
+   const design=Object.fromEntries(await Promise.all(['portrait','0','1','2','3','4','5','6'].map(async key=>[key,await F.getDocFromServer(styleDoc(key)).then(s=>s.data()).catch(()=>null)])));
    const codes=keyDoc.data().codes,letters=docs.map(d=>d.data());
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
@@ -625,7 +642,7 @@ else connect(true,({F,ref,db})=>{
     };
     frame.onload=()=>{if(frame.isConnected&&channel.port1===simPort){
      frame.contentWindow.postMessage('start','*',[channel.port2]);
-     simPort.postMessage({init:true,codes,letters,offset,saved})
+     simPort.postMessage({init:true,codes,letters,design,offset,saved})
     }};
     frame.srcdoc=html;viewer.append(frame)
    }
