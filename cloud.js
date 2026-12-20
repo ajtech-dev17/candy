@@ -162,7 +162,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
     }
     tx.set(ref,v)
    });
-   message=owner?'Saved':'✓ Saved · Tum se meethi koi candy nahi ♥';
+   message=owner?'Saved':'✓ Saved · Tumhari awaaz jitni meethi koi candy nahi ♥';
    if(!owner&&document.getElementById('candyBox')){draw();rain()}
   }catch{message='Check the count and connection before retrying.'}
   finally{setTimeout(()=>{locked=false;draw()},owner?100:1200)}
