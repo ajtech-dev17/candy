@@ -392,7 +392,11 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div class="flex"><button id="storeClip" disabled>Save audio</button><button id="dropClip">Remove saved audio</button></div>
 <p id="clipState" role="status"></p></dialog>
 <dialog class="sheet" id="settings"><div class="flex"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
-<button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button id="openAudio">Private audio</button><button type="button" id="notifyMe">Enable browser alerts</button>
+<fieldset style="border:1px solid #bb8796;border-radius:16px;margin:12px 0"><legend>First welcome ♥</legend>
+<label><input type="checkbox" id="giftOn" style="width:auto"> Show before level 1</label>
+<textarea id="giftMsg" rows="5" maxlength="500" style="width:100%" aria-label="Welcome message"></textarea>
+<label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label>
+<button id="giftSave" disabled>Save welcome</button><p id="giftStatus" role="status">Loading…</p></fieldset><button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button id="openAudio">Private audio</button><button type="button" id="notifyMe">Enable browser alerts</button>
 <p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p>
 <button id="reset">Reset journey</button></dialog>
 <dialog class="sheet" id="setup"><div class="flex"><h2>Private setup</h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div></dialog>
@@ -708,6 +712,19 @@ else connect(true,({F,ref,db})=>{
  try{await F.deleteDoc(role);el('feedback').textContent='Locked. Progress preserved.'}
  catch{el('feedback').textContent='Could not disconnect.'}
  };
+ {
+ const cfg=F.doc(db,'giftWelcome','settings'),saveBtn=el('giftSave'),statusLine=el('giftStatus');
+ F.getDocFromServer(cfg).then(s=>{
+ const v=s.data()||{};
+ el('giftOn').checked=v.enabled!==false;el('giftMsg').value=v.message||'Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️';el('giftDate').value=v.sent||'';
+ saveBtn.disabled=false;statusLine.textContent='Shown once. Saving does not replay it.'
+ }).catch(()=>statusLine.textContent='Check connection and welcome rules.');
+ saveBtn.onclick=async()=>{
+ saveBtn.disabled=true;
+ try{await F.setDoc(cfg,{enabled:el('giftOn').checked,message:el('giftMsg').value.trim(),sent:el('giftDate').value});statusLine.textContent='Welcome saved ♥'}
+ catch{statusLine.textContent='Save failed. Please retry.'}finally{saveBtn.disabled=false}
+ }
+ }
  const styleDoc=k=>F.doc(db,'sixDesign',k);
  const clip=el('clip'),sample=el('sampleClip'),save=el('storeClip'),drop=el('dropClip'),slot=el('slot'),info=el('clipState');
  let candidate='',version=0;
