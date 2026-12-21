@@ -699,7 +699,7 @@ async function firstHello(){
  page(`<div id="helloGift">
  <style>
  #helloGift{text-align:center;padding:8px 0;overflow-wrap:anywhere}
- #helloGift .bear{position:relative;margin:auto;width:134px;animation:sway 3s ease-in-out infinite}
+ #helloGift .bear{position:relative;margin:auto;width: min(210px,100%);animation:sway 3s ease-in-out infinite}
  #helloGift .spark{position:absolute;color:#e97694;font-size:24px;animation:rise 3s infinite;left:0;top:35px}
  #helloGift .spark:last-child{left:auto;right:0;animation-delay:-1.5s}
  #helloGift .yay{display:none}#helloGift.happy .yay{display:block}#helloGift.happy .sad{display:none}
@@ -714,24 +714,19 @@ async function firstHello(){
  </style>
  <small id="waitDays">Sirf aap ke liye ♥</small>
  <div class="bear"><span class="spark">♥</span>
- <svg viewBox="0 0 140 110" width="134" aria-hidden="true">
- <g fill="#ce875b" stroke="#804431" stroke-width="3"><circle cx="32" cy="28" r="18"/><circle cx="108" cy="28" r="18"/><rect x="18" y="17" width="104" height="88" rx="43"/></g>
- <ellipse cx="70" cy="77" rx="24" ry="19" fill="#ffe1ba"/><ellipse cx="70" cy="68" rx="7" ry="5" fill="#532720"/>
- <g fill="#ff9e99"><ellipse cx="37" cy="71" rx="9" ry="5"/><ellipse cx="103" cy="71" rx="9" ry="5"/></g>
- <g stroke="#50251f" stroke-width="3" stroke-linecap="round" fill="none">
- <g class="sad"><path d="M38 44l12 5m40 0 12-5M62 85q8-10 16 0"/><path stroke-width="8" d="M45 59v1m50-1v1"/></g>
- <path class="yay" d="M39 59q6-12 12 0m38 0q6-12 12 0M60 78q10 15 20 0"/></g></svg><span class="spark">♥</span></div>
+ <span aria-hidden="true" id="stageIcon" style="display:block;font:64px/1.5 system-ui;white-space:nowrap;text-align:center">🐥</span><span class="spark">♥</span></div>
  <h1>Alisha sahiba, <em>ek shikwa hai…</em></h1>
  <p id="helloText"></p><button class="primary" id="hug">Achha ji, maan jaiye na 🥺</button>
  <button id="excuse">Masroof thi, bhooli toh nahi 🤭</button></div>`);
  const box=$('#helloGift'),line=$('#helloText'),hug=$('#hug'),exc=$('#excuse');
-const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. ♥", "sorry": "Der ho gayi, maaf kar dijiye", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi ♥", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…"};
+const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. ♥", "sorry": "Der ho gayi, maaf kar dijiye", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi ♥", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…"};
+ const defaultCopy={"tag": "Sirf aap ke liye", "days": "{days} din ka intezar 🥹", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. 🌷", "sorry": "Der ho gayi, maaf kar dijiye 🥹", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…", "welcomeIcon": "🐥", "replyIcon": "🐣", "endingIcon": "🤍✨"};
  const previousCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha sahiba, ek shikwa hai…", "message": "Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️", "sorry": "Achha ji, maan jaiye na 🥺", "busyLabel": "Masroof thi, bhooli toh nahi 🤭", "reply": "Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭", "hugLabel": "Ek jhappi meri taraf se 🤗", "finalTitle": "Lo ji, hum maan gaye! ❤️", "finalText": "Aap se bhala kitni der rooth sakte hain? ❤️", "waitLabel": "Bas ek lamha…"};
  function welcomeCopy(v){
  const copy={...defaultCopy};
  for(const k of Object.keys(copy)){
  const value=typeof v[k]==='string'?v[k].trim():'';
- if(value && value!==previousCopy[k] && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
+ if(value && (v.copyVersion===3 || (value!==previousCopy[k] && value!==earlierText[k])) && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
  }
  return copy
  }
@@ -743,16 +738,17 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
  const copy=welcomeCopy(opts),title=box.querySelector('h1');
  $('#waitDays').textContent=topNote(opts,copy);
  title.textContent=copy.title;
+ const icon=$('#stageIcon');icon.textContent=copy.welcomeIcon;
  hug.textContent=copy.sorry;exc.textContent=copy.busyLabel;
  const words=Array.from(copy.message);
  let i=0;
  if(reduced)line.textContent=words.join('');
  else typing=setInterval(()=>{line.textContent+=words[i++];if(i>=words.length)clearInterval(typing)},24);
- exc.onclick=()=>{clearInterval(typing);line.textContent=copy.reply;hug.textContent=copy.hugLabel;exc.remove()};
+ exc.onclick=()=>{clearInterval(typing);icon.textContent=copy.replyIcon;line.textContent=copy.reply;hug.textContent=copy.hugLabel;exc.remove()};
  hug.onclick=async()=>{
  clearInterval(typing);hug.disabled=true;exc.remove();
  box.classList.add('happy');box.querySelector('h1').textContent=copy.finalTitle;
- line.textContent=copy.finalText;
+ icon.textContent=copy.endingIcon;line.textContent=copy.finalText;
  hug.textContent=copy.waitLabel;
  try{if(!demoVisit)await F.setDoc(ref('seen'),{at:F.serverTimestamp()})}
  catch{hug.disabled=false;hug.textContent='Retry';line.textContent='Save nahi hua. Internet check karein.';return}

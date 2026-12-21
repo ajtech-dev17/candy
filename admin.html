@@ -425,7 +425,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 #settings #giftSample{max-width:365px;margin:auto;text-align:center;padding:28px 20px;color:#fff6ee;background:radial-gradient(circle at 85% 8%,#804d91,transparent 54%),#341442;border-radius:26px;box-shadow:0 14px 24px #41205122;white-space:pre-line;overflow-wrap:anywhere}
 #giftSample small{color:#ffdcaf;letter-spacing:.5px}
 #giftSample strong{display:block;font:600 27px Georgia}
-#giftSample strong:before{content:"🧸";display:block;font-size:52px;margin:13px}
+#giftSample strong:before{content:attr(data-icon);display:block;font-size:52px;margin:13px}
 #settings #giftSample p{margin:16px 0;line-height:1.55}
 #giftSample span{display:block;padding:11px;border-radius:24px;color:#46122f;background:#ffe0dd;font-weight:600;margin-top:10px}
 #giftSample span:last-child{background:transparent;color:white;border:1px solid #ffffff55}
@@ -453,9 +453,9 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div class="stageNav" id="stageNav"><button aria-pressed="true">1 · Welcome</button><button aria-pressed="false">2 · Reply</button><button aria-pressed="false">3 · Ending</button></div>
 <div class="studioGrid" id="studioGrid"><fieldset id="giftEdit" disabled>
 <select hidden id="giftStage"><option>Welcome</option><option>Reply</option><option>Ending</option></select>
-<div id="part0"><label class="switch"><input type="checkbox" id="giftOn" style="width:auto"> Show before level 1</label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="500"></textarea></label><label>First reply button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label><details><summary>Top line &amp; date counter</summary><label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label></details></div>
-<div id="part1" hidden><p class="help">This reply appears when Alisha taps the second button.</p><label>Reply to the second button<textarea rows="4" id="wcreply" maxlength="500"></textarea></label><label>Follow-up button<input type="text" id="wchugLabel" maxlength="55"></label></div>
-<div id="part2" hidden><p class="help">Both choices lead to this ending.</p><label>Final heading<input type="text" id="wcfinalTitle" maxlength="90"></label><label>Final message<textarea rows="4" id="wcfinalText" maxlength="400"></textarea></label><label>Button while saving<input type="text" id="wcwaitLabel" maxlength="55"></label></div>
+<datalist id="moodList"><option value="🐥"></option><option value="🐣"></option><option value="🐤"></option><option value="🥹"></option><option value="🌷"></option><option value="🤍✨"></option><option value="🦋"></option><option value="💌"></option><option value="🩷"></option><option value="🌸"></option></datalist><div id="part0"><label class="switch"><input type="checkbox" id="giftOn" style="width:auto"> Show before level 1</label><label>Screen emoji<input type="text" id="wcwelcomeIcon" maxlength="12" list="moodList"></label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="500"></textarea></label><label>First reply button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label><details><summary>Top line &amp; date counter</summary><label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label></details></div>
+<div id="part1" hidden><p class="help">This reply appears when Alisha taps the second button.</p><label>Screen emoji<input type="text" id="wcreplyIcon" maxlength="12" list="moodList"></label><label>Reply to the second button<textarea rows="4" id="wcreply" maxlength="500"></textarea></label><label>Follow-up button<input type="text" id="wchugLabel" maxlength="55"></label></div>
+<div id="part2" hidden><p class="help">Both choices lead to this ending.</p><label>Screen emoji<input type="text" id="wcendingIcon" maxlength="12" list="moodList"></label><label>Final heading<input type="text" id="wcfinalTitle" maxlength="90"></label><label>Final message<textarea rows="4" id="wcfinalText" maxlength="400"></textarea></label><label>Button while saving<input type="text" id="wcwaitLabel" maxlength="55"></label></div>
 <p class="help">Leave a field blank to use its Roman Urdu default.</p></fieldset>
 <div class="proof" id="proofPane"><b>Live text preview</b><div id="giftSample"><small></small><strong></strong><p></p><span></span><span></span></div></div></div>
 <div class="saveBar" id="saveBar"><p id="giftStatus" role="status">Loading…</p><button id="giftSave" disabled>Save welcome</button></div>
@@ -777,13 +777,14 @@ else connect(true,({F,ref,db})=>{
  };
  {
  const cfg=F.doc(db,'giftWelcome','settings'),saveBtn=el('giftSave'),statusLine=el('giftStatus');
-const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. ♥", "sorry": "Der ho gayi, maaf kar dijiye", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi ♥", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…"};
+const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. ♥", "sorry": "Der ho gayi, maaf kar dijiye", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi ♥", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…"};
+ const defaultCopy={"tag": "Sirf aap ke liye", "days": "{days} din ka intezar 🥹", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. 🌷", "sorry": "Der ho gayi, maaf kar dijiye 🥹", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…", "welcomeIcon": "🐥", "replyIcon": "🐣", "endingIcon": "🤍✨"};
  const previousCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha sahiba, ek shikwa hai…", "message": "Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️", "sorry": "Achha ji, maan jaiye na 🥺", "busyLabel": "Masroof thi, bhooli toh nahi 🤭", "reply": "Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭", "hugLabel": "Ek jhappi meri taraf se 🤗", "finalTitle": "Lo ji, hum maan gaye! ❤️", "finalText": "Aap se bhala kitni der rooth sakte hain? ❤️", "waitLabel": "Bas ek lamha…"};
  function welcomeCopy(v){
  const copy={...defaultCopy};
  for(const k of Object.keys(copy)){
  const value=typeof v[k]==='string'?v[k].trim():'';
- if(value && value!==previousCopy[k] && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
+ if(value && (v.copyVersion===3 || (value!==previousCopy[k] && value!==earlierText[k])) && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
  }
  return copy
  }
@@ -794,12 +795,13 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
 
  const editor=el('giftEdit'),keys=Object.keys(defaultCopy);
  function draftWelcome(){
- const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:2};
+ const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:3};
  for(const k of keys)v[k]=el('wc'+k).value.trim();
  return v
  }
  function paintWelcome(){
  const v=draftWelcome(),c=welcomeCopy(v),n=el('giftStage').selectedIndex;
+ el('giftSample').children[1].setAttribute('data-icon',[c.welcomeIcon,c.replyIcon,c.endingIcon][n]);
  const texts=[topNote(v,c),n===2?c.finalTitle:c.title,[c.message,c.reply,c.finalText][n],[c.sorry,c.hugLabel,c.waitLabel][n],n===0?c.busyLabel:''];
  Array.from(el('giftSample').children).forEach((node,i)=>node.textContent=texts[i])
  }
