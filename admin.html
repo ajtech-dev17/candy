@@ -392,11 +392,24 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div class="flex"><button id="storeClip" disabled>Save audio</button><button id="dropClip">Remove saved audio</button></div>
 <p id="clipState" role="status"></p></dialog>
 <dialog class="sheet" id="settings"><div class="flex"><h2>Settings</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
-<fieldset style="border:1px solid #bb8796;border-radius:16px;margin:12px 0"><legend>First welcome ♥</legend>
+<style>
+#giftEdit{min-width:0;border:1px solid #dfc4cf;border-radius:16px;padding:14px;margin:12px 0}
+#giftEdit legend{font-weight:bold;color:#80224a}
+#giftEdit label{display:block;font-size:13px;margin-top:8px}
+#giftEdit :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;box-sizing:border-box;color:#442337;background:#fff;border:1px solid #d9bdca;border-radius:9px;padding:10px;font:inherit;margin:5px 0 10px;resize:vertical}
+#giftEdit summary{font-weight:650;cursor:pointer;padding:12px 0;border-top:1px solid #eadde2}
+#giftSample{padding:16px;background:#381844;color:#fff2e3;text-align:center;border-radius:16px;overflow-wrap:anywhere;white-space:pre-line}
+#giftSample strong{display:block;font:24px Georgia;margin:12px 0}
+#giftSample span{display:block;padding:8px;border-radius:18px;background:#ffe5ef;color:#65153d;margin-top:8px}
+#giftSample span:empty{display:none}
+#giftEdit #giftSave{background:#792449;color:white;padding:12px;width:100%;margin-top:12px}
+</style>
+<fieldset id="giftEdit" disabled><legend>First welcome ♥</legend>
 <label><input type="checkbox" id="giftOn" style="width:auto"> Show before level 1</label>
-<textarea id="giftMsg" rows="5" maxlength="500" style="width:100%" aria-label="Welcome message"></textarea>
-<label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label>
-<button id="giftSave" disabled>Save welcome</button><p id="giftStatus" role="status">Loading…</p></fieldset><button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button id="openAudio">Private audio</button><button type="button" id="notifyMe">Enable browser alerts</button>
+<label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><details open><summary>1 · Welcome & sorry buttons</summary><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="500"></textarea></label><label>Sorry button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label></details><details ><summary>2 · Second reply & hug</summary><label>Reply to the second button<textarea rows="4" id="wcreply" maxlength="500"></textarea></label><label>Hug button<input type="text" id="wchugLabel" maxlength="55"></label></details><details ><summary>3 · Happy ending</summary><label>Final heading<input type="text" id="wcfinalTitle" maxlength="90"></label><label>Final message<textarea rows="4" id="wcfinalText" maxlength="400"></textarea></label><label>Button while saving<input type="text" id="wcwaitLabel" maxlength="55"></label></details><label>Text preview · unsaved changes<select id="giftStage"><option>1 · Welcome</option><option>2 · Second reply</option><option>3 · Happy ending</option></select></label>
+<div id="giftSample"><small></small><strong></strong><p></p><span></span><span></span></div>
+<button type="button" id="giftSave">Save welcome</button>
+<p id="giftStatus" role="status">Loading…</p><small>Blank fields use Roman Urdu defaults. Saving does not replay a completed welcome.</small></fieldset><button onclick="document.getElementById('designFile').click()">Upload private design</button><input hidden id="designFile" type="file" accept=".json"><div role="status" id="designMsg"></div><button id="openAudio">Private audio</button><button type="button" id="notifyMe">Enable browser alerts</button>
 <p>All times in Pakistan · WhatsApp replies are private. Completion does not confirm delivery.</p>
 <button id="reset">Reset journey</button></dialog>
 <dialog class="sheet" id="setup"><div class="flex"><h2>Private setup</h2><button onclick="this.closest('dialog').close()">Close ×</button></div><div id="seed" hidden><h3>One-time private setup</h3><input type="file" id="seedFile" accept=".json"><input id="seedPin" type="password" maxlength="4" inputmode="numeric" placeholder="Current PIN"><input type="password" id="seedCodes" placeholder="6 original codes, space separated" autocomplete="off"><button id="seedBtn">Import private letters</button><p id="seedMsg"></p></div></dialog>
@@ -714,15 +727,44 @@ else connect(true,({F,ref,db})=>{
  };
  {
  const cfg=F.doc(db,'giftWelcome','settings'),saveBtn=el('giftSave'),statusLine=el('giftStatus');
+const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha sahiba, ek shikwa hai…", "message": "Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️", "sorry": "Achha ji, maan jaiye na 🥺", "busyLabel": "Masroof thi, bhooli toh nahi 🤭", "reply": "Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭", "hugLabel": "Ek jhappi meri taraf se 🤗", "finalTitle": "Lo ji, hum maan gaye! ❤️", "finalText": "Aap se bhala kitni der rooth sakte hain? ❤️", "waitLabel": "Bas ek lamha…"};
+ function welcomeCopy(v){
+ const copy={...defaultCopy};
+ for(const k of Object.keys(copy)){
+ const value=typeof v[k]==='string'?v[k].trim():'';
+ if(value && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
+ }
+ return copy
+ }
+ function topNote(v,c){
+ const days=Math.floor((Date.now()+18000000-Date.parse(v.sent+'T00:00:00Z'))/86400000);
+ return days>0?c.days.replaceAll('{days}',String(days)):c.tag
+ }
+
+ const editor=el('giftEdit'),keys=Object.keys(defaultCopy);
+ function draftWelcome(){
+ const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:2};
+ for(const k of keys)v[k]=el('wc'+k).value.trim();
+ return v
+ }
+ function paintWelcome(){
+ const v=draftWelcome(),c=welcomeCopy(v),n=el('giftStage').selectedIndex;
+ const texts=[topNote(v,c),n===2?c.finalTitle:c.title,[c.message,c.reply,c.finalText][n],[c.sorry,c.hugLabel,c.waitLabel][n],n===0?c.busyLabel:''];
+ Array.from(el('giftSample').children).forEach((node,i)=>node.textContent=texts[i])
+ }
+ editor.oninput=e=>{paintWelcome();if(e.target!==el('giftStage'))statusLine.textContent='Unsaved changes'};
+ el('giftStage').onchange=paintWelcome;
  F.getDocFromServer(cfg).then(s=>{
- const v=s.data()||{};
- el('giftOn').checked=v.enabled!==false;el('giftMsg').value=v.message||'Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️';el('giftDate').value=v.sent||'';
- saveBtn.disabled=false;statusLine.textContent='Shown once. Saving does not replay it.'
- }).catch(()=>statusLine.textContent='Check connection and welcome rules.');
+ const v=s.data()||{},c=welcomeCopy(v);
+ el('giftOn').checked=v.enabled!==false;el('giftDate').value=v.sent||'';
+ for(const k of keys)el('wc'+k).value=c[k];
+ paintWelcome();editor.disabled=false;statusLine.textContent='Ready to edit'
+ }).catch(()=>statusLine.textContent='Cannot load welcome settings. Check connection and reload.');
  saveBtn.onclick=async()=>{
- saveBtn.disabled=true;
- try{await F.setDoc(cfg,{enabled:el('giftOn').checked,message:el('giftMsg').value.trim(),sent:el('giftDate').value});statusLine.textContent='Welcome saved ♥'}
- catch{statusLine.textContent='Save failed. Please retry.'}finally{saveBtn.disabled=false}
+ const value=draftWelcome();
+ editor.disabled=true;statusLine.textContent='Saving…';
+ try{await F.setDoc(cfg,value,{merge:true});statusLine.textContent='Welcome saved ♥'}
+ catch{statusLine.textContent='Save failed. Please retry.'}finally{editor.disabled=false}
  }
  }
  const styleDoc=k=>F.doc(db,'sixDesign',k);

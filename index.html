@@ -706,7 +706,7 @@ async function firstHello(){
  #helloGift.happy .bear{animation:hop .45s ease-in-out 2}
  #helloGift h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:10px auto}
  #helloGift p{white-space:pre-line;font-size:16px;line-height:1.5;margin:14px auto}
- #helloGift button{display:block;margin:6px auto;min-height:44px}
+ #helloGift button{max-width:100%;white-space:normal;height:auto;overflow-wrap:anywhere;display:block;margin:6px auto;min-height:44px}
  @keyframes sway{50%{transform:rotate(-5deg)}}
  @keyframes rise{to{transform:translateY(-40px);opacity:0}}
  @keyframes hop{50%{transform:translateY(-9px)}}
@@ -725,22 +725,37 @@ async function firstHello(){
  <p id="helloText"></p><button class="primary" id="hug">Achha ji, maan jaiye na 🥺</button>
  <button id="excuse">Masroof thi, bhooli toh nahi 🤭</button></div>`);
  const box=$('#helloGift'),line=$('#helloText'),hug=$('#hug'),exc=$('#excuse');
- const days=Math.floor((Date.now()+18000000-Date.parse(opts.sent+'T00:00:00Z'))/86400000);
- if(days>0)$('#waitDays').textContent=days+' din ka intezar ♥';
- const savedGreeting=String(opts.message||'').trim();
- const words=Array.from(savedGreeting && savedGreeting!=='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️' ? savedGreeting : 'Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️');
+const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha sahiba, ek shikwa hai…", "message": "Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️", "sorry": "Achha ji, maan jaiye na 🥺", "busyLabel": "Masroof thi, bhooli toh nahi 🤭", "reply": "Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭", "hugLabel": "Ek jhappi meri taraf se 🤗", "finalTitle": "Lo ji, hum maan gaye! ❤️", "finalText": "Aap se bhala kitni der rooth sakte hain? ❤️", "waitLabel": "Bas ek lamha…"};
+ function welcomeCopy(v){
+ const copy={...defaultCopy};
+ for(const k of Object.keys(copy)){
+ const value=typeof v[k]==='string'?v[k].trim():'';
+ if(value && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
+ }
+ return copy
+ }
+ function topNote(v,c){
+ const days=Math.floor((Date.now()+18000000-Date.parse(v.sent+'T00:00:00Z'))/86400000);
+ return days>0?c.days.replaceAll('{days}',String(days)):c.tag
+ }
+
+ const copy=welcomeCopy(opts),title=box.querySelector('h1');
+ $('#waitDays').textContent=topNote(opts,copy);
+ title.textContent=copy.title;
+ hug.textContent=copy.sorry;exc.textContent=copy.busyLabel;
+ const words=Array.from(copy.message);
  let i=0;
  if(reduced)line.textContent=words.join('');
  else typing=setInterval(()=>{line.textContent+=words[i++];if(i>=words.length)clearInterval(typing)},24);
- exc.onclick=()=>{clearInterval(typing);line.textContent='Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭';hug.textContent='Ek jhappi meri taraf se 🤗';exc.remove()};
+ exc.onclick=()=>{clearInterval(typing);line.textContent=copy.reply;hug.textContent=copy.hugLabel;exc.remove()};
  hug.onclick=async()=>{
  clearInterval(typing);hug.disabled=true;exc.remove();
- box.classList.add('happy');box.querySelector('h1').textContent='Lo ji, hum maan gaye! ❤️';
- line.textContent='Aap se bhala kitni der rooth sakte hain? ❤️';
- hug.textContent='Bas ek lamha…';
+ box.classList.add('happy');box.querySelector('h1').textContent=copy.finalTitle;
+ line.textContent=copy.finalText;
+ hug.textContent=copy.waitLabel;
  try{if(!demoVisit)await F.setDoc(ref('seen'),{at:F.serverTimestamp()})}
  catch{hug.disabled=false;hug.textContent='Retry';line.textContent='Save nahi hua. Internet check karein.';return}
- setTimeout(()=>{if(box.isConnected)intro()},reduced?2500:3200)
+ setTimeout(()=>{if(box.isConnected)intro()},Math.max(3200,copy.finalText.length*65))
  }
 }
 
