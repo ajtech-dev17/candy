@@ -794,13 +794,14 @@ else connect(true,({F,ref,db})=>{
   const realNow=Date.now.bind(Date);
   let offset=0,port,store={},subs={},codes=[],bad=0,until=0,permitted=-1;
   Date.now=()=>realNow()+offset;
-  const snap=k=>({metadata:{fromCache:false,hasPendingWrites:false},data:()=>{
+  const snap=k=>({exists:()=>store[k]!=null,metadata:{fromCache:false,hasPendingWrites:false},data:()=>{
    const v=store[k];return v?.times?{...v,times:{...v.times}}:v
   }});
   const notify=k=>(subs[k]||[]).forEach(f=>f(snap(k)));
   const F={
    doc:(_,a,b)=>a+'/'+b,
    getDocFromServer:async k=>snap(k),
+   setDoc:async(k,v)=>{if(k!=='giftWelcome/seen')throw Error();store[k]=v;notify(k)},
    serverTimestamp:()=>{const t=Date.now();return {toMillis:()=>t}},
    onSnapshot:(k,o,fn)=>{(subs[k]??=[]).push(fn);fn(snap(k));return ()=>{}},
    runTransaction:async(_,task)=>{
@@ -839,6 +840,7 @@ else connect(true,({F,ref,db})=>{
       }
       if(v.init){
        codes=v.codes;offset=v.offset;store=v.saved||{};
+       store['giftWelcome/settings']=v.welcome||{};
        for(const [k,d] of Object.entries(store)){
         const obj=k==='candy/box'?d.times:d;
         for(const [name,t] of Object.entries(obj))if(t?.stamp)obj[name]={toMillis:()=>t.stamp};
@@ -867,7 +869,7 @@ else connect(true,({F,ref,db})=>{
          music.hidden=false;
          if(chapter)show(level);
          else if(jump==='limit')show(0);
-         else if(jump==='welcome')intro();
+         else if(jump==='welcome')firstHello();
          else if(jump==='done')celebrate(0);
          else if(jump==='surprise')celebrate(5);
          else if(jump==='final')question();
@@ -879,7 +881,7 @@ else connect(true,({F,ref,db})=>{
       }
      };
      window.lockGift=()=>{
-      const state=JSON.stringify({journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
+      const state=JSON.stringify({'giftWelcome/seen':store['giftWelcome/seen'],journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
       port.postMessage({lock:true,saved:JSON.parse(state),offset})
      }
     })
@@ -905,6 +907,7 @@ else connect(true,({F,ref,db})=>{
    if(quick&&(!design.portrait?.photo||docs.some((_,i)=>!design[i]?.body))){
     alert('Private design unavailable. Check your connection, Firestore rules and Settings → Upload private design.');return
    }
+   const welcome=await F.getDocFromServer(F.doc(db,'giftWelcome','settings')).then(s=>s.data()||{}).catch(()=>{alert('Welcome settings unavailable. Preview uses default text.');return {}});
    const codes=quick?[]:keyDoc.data().codes,letters=docs.map(d=>d.data());
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
@@ -932,7 +935,7 @@ else connect(true,({F,ref,db})=>{
     };
     frame.onload=()=>{if(frame.isConnected&&channel.port1===simPort){
      frame.contentWindow.postMessage('start','*',[channel.port2]);
-     simPort.postMessage({init:true,codes,letters,design,offset,saved,jump:quick?el("scenePick").value:null})
+     simPort.postMessage({init:true,codes,letters,design,welcome,offset,saved,jump:quick?el("scenePick").value:null})
     }};
     frame.srcdoc=html;viewer.append(frame)
    }
