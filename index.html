@@ -712,7 +712,7 @@ async function firstHello(){
  @keyframes hop{50%{transform:translateY(-9px)}}
  @media(prefers-reduced-motion:reduce){#helloGift *{animation:none!important}}
  </style>
- <small id="waitDays">Just for Alisha ♥</small>
+ <small id="waitDays">Sirf aap ke liye ♥</small>
  <div class="bear"><span class="spark">♥</span>
  <svg viewBox="0 0 140 110" width="134" aria-hidden="true">
  <g fill="#ce875b" stroke="#804431" stroke-width="3"><circle cx="32" cy="28" r="18"/><circle cx="108" cy="28" r="18"/><rect x="18" y="17" width="104" height="88" rx="43"/></g>
@@ -721,25 +721,26 @@ async function firstHello(){
  <g stroke="#50251f" stroke-width="3" stroke-linecap="round" fill="none">
  <g class="sad"><path d="M38 44l12 5m40 0 12-5M62 85q8-10 16 0"/><path stroke-width="8" d="M45 59v1m50-1v1"/></g>
  <path class="yay" d="M39 59q6-12 12 0m38 0q6-12 12 0M60 78q10 15 20 0"/></g></svg><span class="spark">♥</span></div>
- <h1>Aakhir waqt mil hi gaya <em>aapko!</em></h1>
- <p id="helloText"></p><button class="primary" id="hug">Sorry Babaaa 🥺❤️</button>
- <button id="excuse">Main Busy Thi 😒</button></div>`);
+ <h1>Alisha sahiba, <em>ek shikwa hai…</em></h1>
+ <p id="helloText"></p><button class="primary" id="hug">Achha ji, maan jaiye na 🥺</button>
+ <button id="excuse">Masroof thi, bhooli toh nahi 🤭</button></div>`);
  const box=$('#helloGift'),line=$('#helloText'),hug=$('#hug'),exc=$('#excuse');
  const days=Math.floor((Date.now()+18000000-Date.parse(opts.sent+'T00:00:00Z'))/86400000);
  if(days>0)$('#waitDays').textContent=days+' din ka intezar ♥';
- const words=Array.from(opts.message||'Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️');
+ const savedGreeting=String(opts.message||'').trim();
+ const words=Array.from(savedGreeting && savedGreeting!=='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️' ? savedGreeting : 'Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️');
  let i=0;
  if(reduced)line.textContent=words.join('');
  else typing=setInterval(()=>{line.textContent+=words[i++];if(i>=words.length)clearInterval(typing)},24);
- exc.onclick=()=>{clearInterval(typing);line.textContent='Achaa ji! Busy madam ke paas ab ek chhoti si jhappi ka time hai? 🤭';hug.textContent='Jhappi le lo 🤗';exc.remove()};
+ exc.onclick=()=>{clearInterval(typing);line.textContent='Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭';hug.textContent='Ek jhappi meri taraf se 🤗';exc.remove()};
  hug.onclick=async()=>{
  clearInterval(typing);hug.disabled=true;exc.remove();
- box.classList.add('happy');box.querySelector('h1').textContent='Bas, maan gaye! ❤️';
- line.textContent='Aap aa gayi hain, ab kahani shuru karein?';
- hug.textContent='Ek pal…';
+ box.classList.add('happy');box.querySelector('h1').textContent='Lo ji, hum maan gaye! ❤️';
+ line.textContent='Aap se bhala kitni der rooth sakte hain? ❤️';
+ hug.textContent='Bas ek lamha…';
  try{if(!demoVisit)await F.setDoc(ref('seen'),{at:F.serverTimestamp()})}
  catch{hug.disabled=false;hug.textContent='Retry';line.textContent='Save nahi hua. Internet check karein.';return}
- setTimeout(()=>{if(box.isConnected)intro()},reduced?300:1600)
+ setTimeout(()=>{if(box.isConnected)intro()},reduced?2500:3200)
  }
 }
 
