@@ -452,7 +452,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div class="stageNav" id="stageNav"><button aria-pressed="true">1 · Welcome</button><button aria-pressed="false">2 · Reply</button><button aria-pressed="false">3 · Ending</button></div>
 <div class="studioGrid" id="studioGrid"><fieldset id="giftEdit" disabled>
 <select hidden id="giftStage"><option>Welcome</option><option>Reply</option><option>Ending</option></select>
-<datalist id="moodList"><option value="🐥"></option><option value="🐣"></option><option value="🐤"></option><option value="🥹"></option><option value="🌷"></option><option value="🤍✨"></option><option value="🦋"></option><option value="💌"></option><option value="🩷"></option><option value="🌸"></option></datalist><div id="part0"><label class="switch"><input type="checkbox" id="giftOn" style="width:auto"> Show before level 1</label><label>Screen emoji<input type="text" id="wcwelcomeIcon" maxlength="12" list="moodList"></label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="500"></textarea></label><label>First reply button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label><details><summary>Top line &amp; date counter</summary><label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label></details></div>
+<datalist id="moodList"><option value="🐥"></option><option value="🐣"></option><option value="🐤"></option><option value="🥹"></option><option value="🌷"></option><option value="🤍✨"></option><option value="🦋"></option><option value="💌"></option><option value="🩷"></option><option value="🌸"></option></datalist><div id="part0"><label class="switch"><input type="checkbox" id="giftOn" style="width:auto"> Show apology once, including returning visitors</label><label>Screen emoji<input type="text" id="wcwelcomeIcon" maxlength="12" list="moodList"></label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="1200"></textarea></label><label>First reply button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label><details><summary>Top line &amp; date counter</summary><label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label></details></div>
 <div id="part1" hidden><p class="help">This reply appears when Alisha taps the second button.</p><label>Screen emoji<input type="text" id="wcreplyIcon" maxlength="12" list="moodList"></label><label>Reply to the second button<textarea rows="4" id="wcreply" maxlength="500"></textarea></label><label>Follow-up button<input type="text" id="wchugLabel" maxlength="55"></label></div>
 <div id="part2" hidden><p class="help">Both choices lead to this ending.</p><label>Screen emoji<input type="text" id="wcendingIcon" maxlength="12" list="moodList"></label><label>Final heading<input type="text" id="wcfinalTitle" maxlength="90"></label><label>Final message<textarea rows="4" id="wcfinalText" maxlength="400"></textarea></label><label>Button while saving<input type="text" id="wcwaitLabel" maxlength="55"></label></div>
 <p class="help">Leave a field blank to use its Roman Urdu default.</p></fieldset>
@@ -740,7 +740,6 @@ else connect(true,({F,ref,db})=>{
  const r=await tx.get(role);
  if((r.data()?.mode||(r.exists()?'legacy':'locked'))!==expected)throw Error();
  tx.set(role,{mode:'ready',at:F.serverTimestamp()});
- tx.set(F.doc(db,'sixAccessStatus','gate'),{closed:false,at:F.serverTimestamp()});
  tx.set(F.doc(db,'sixAccessStatus','gate'),{closed:false,at:F.serverTimestamp()})
  });el('feedback').textContent='Ready. Open the regular link in any browser. Progress preserved.'}
  catch{el('feedback').textContent='Could not prepare. Check connection and refresh.'}
@@ -783,16 +782,13 @@ else connect(true,({F,ref,db})=>{
  };
  {
  const cfg=F.doc(db,'giftWelcome','settings'),saveBtn=el('giftSave'),statusLine=el('giftStatus');
-const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. ♥", "sorry": "Der ho gayi, maaf kar dijiye", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi ♥", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…"};
- const defaultCopy={"tag": "Sirf aap ke liye", "days": "{days} din ka intezar 🥹", "title": "Alisha, ek chhota sa shikwa hai…", "message": "Itni masroofiyat mein hamare liye do pal nikaalna bhi mushkil ho gaya tha?\n\nHum toh roz yahi sochte thay ke jab aap apna tohfa kholengi, aap ke chehre par kaisi muskurahat hogi.\n\nBas, usi muskurahat ka intezar tha. 🌷", "sorry": "Der ho gayi, maaf kar dijiye 🥹", "busyLabel": "Masroof thi, magar aap yaad thay", "reply": "Bas, itna sunna hi kaafi tha. Ab shikwa bhi kaisa, jab hum aap ko yaad thay?", "hugLabel": "Toh phir, shikwa door hua?", "finalTitle": "Ab koi shikwa nahi", "finalText": "Aap ne waqt nikaala, hamare liye yahi bohat hai. Chaliye, ab aap ka tohfa kholte hain.", "waitLabel": "Bas ek lamha…", "welcomeIcon": "🐥", "replyIcon": "🐣", "endingIcon": "🤍✨"};
- const previousCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar ♥", "title": "Alisha sahiba, ek shikwa hai…", "message": "Aap itni masroof ho gayi theen ke hamare liye do pal bhi na mile? 🥺\n\nHum toh roz sochte thay ke aaj aap apna tohfa kholengi. Phir socha, jab aayengi toh thora sa rooth jayenge.\n\nAb aap aa gayi hain toh zara humein mana bhi lijiye. ❤️", "sorry": "Achha ji, maan jaiye na 🥺", "busyLabel": "Masroof thi, bhooli toh nahi 🤭", "reply": "Achha, toh hum yaad thay aap ko? Phir toh aadhi narazgi abhi door ho gayi. Baqi aadhi ka kya karein? 🤭", "hugLabel": "Ek jhappi meri taraf se 🤗", "finalTitle": "Lo ji, hum maan gaye! ❤️", "finalText": "Aap se bhala kitni der rooth sakte hain? ❤️", "waitLabel": "Bas ek lamha…"};
+const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki wohi pyaari si muskurahat ♥", "title": "Meri laadli madam se chhoti si maazrat", "message": "Mohtarma Alisha Sahiba! 🌸\n\nWebsite mein chand takneeki kharabiyaan aa gayi theen. Aap ko jo pareshani hui, us ke liye hum dil se maazrat khwaah hain. 🥹\n\nHumein andaaza hai ke aap ne apna qeemti waqt bhi lagaya hoga aur apne nanhay munnay dimaagh par khaasa zor bhi dala hoga. 🤭\n\nKahin itna ghaur karte karte aap ke dimaagh ki dahi toh nahi ban gayi? Agar ban gayi hai toh us ki zimmedari bhi hum qabool karte hain. 😂\n\nAb apne masoom se dimaagh ko zara aaraam dijiye aur apni woh pyaari si muskurahat humein dikha dijiye.\n\nAap ki pareshani ka humein afsos hai, magar aap ki muskurahat ki humein aaj bhi talab hai. 🫶🏻", "sorry": "Chalo, maaf kiya! 🤭", "busyLabel": "Abhi naraaz hoon! 😒", "reply": "Haye, meri naraaz madam! 🥺\n\nAb maan bhi jaayein na. Aap ko manane ke liye hi toh itni mehnat ki hai. Aap ki ek pyaari si muskurahat ke badle hum apni saari ghaltiyaan tasleem karne ko tayyar hain. ❤️", "hugLabel": "Achha baba, maaf kiya! 😂❤️", "finalTitle": "Shukriya, meri laadli madam!", "finalText": "Aap muskura dein toh hamara din ban jaata hai. Chaliye, ab apna safar aage barhaate hain. ❤️", "waitLabel": "Bas ek lamha…", "welcomeIcon": "💌", "replyIcon": "🥺", "endingIcon": "🤍✨"};
  function welcomeCopy(v){
- const copy={...defaultCopy};
- for(const k of Object.keys(copy)){
- const value=typeof v[k]==='string'?v[k].trim():'';
- if(value && (v.copyVersion===3 || (value!==previousCopy[k] && value!==earlierText[k])) && !(k==='message'&&!v.copyVersion&&value==='Aap toh bohat busy hain, madam ji… 🥺 Itna bhi time nahi hai hamare liye? Hum kab se aapka intezar kar rahe thay. Ab aa hi gayi hain toh pehle humein manayein! ❤️'))copy[k]=value;
- }
- return copy
+  const copy={...defaultCopy};
+  if(v.copyVersion===4)for(const k of Object.keys(copy)){
+   if(typeof v[k]==='string'&&v[k].trim())copy[k]=v[k].trim()
+  }
+  return copy
  }
  function topNote(v,c){
  const days=Math.floor((Date.now()+18000000-Date.parse(v.sent+'T00:00:00Z'))/86400000);
@@ -801,7 +797,7 @@ const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
 
  const editor=el('giftEdit'),keys=Object.keys(defaultCopy);
  function draftWelcome(){
- const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:3};
+ const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:4};
  for(const k of keys)v[k]=el('wc'+k).value.trim();
  return v
  }
@@ -827,7 +823,7 @@ const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
 
  F.getDocFromServer(cfg).then(s=>{
  const v=s.data()||{},c=welcomeCopy(v);
- el('giftOn').checked=v.enabled!==false;el('giftDate').value=v.sent||'';
+ el('giftOn').checked=(v.copyVersion!==4||v.enabled!==false);el('giftDate').value=v.copyVersion===4?v.sent||'':'';
  for(const k of keys)el('wc'+k).value=c[k];
  paintWelcome();editor.disabled=false;saveBtn.disabled=false;statusLine.textContent='Ready to edit'
  }).catch(()=>statusLine.textContent='Cannot load welcome settings. Check connection and reload.');
@@ -914,7 +910,7 @@ const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
   const F={
    doc:(_,a,b)=>a+'/'+b,
    getDocFromServer:async k=>snap(k),
-   setDoc:async(k,v)=>{if(k!=='giftWelcome/seen')throw Error();store[k]=v;notify(k)},
+   setDoc:async(k,v)=>{if(k!=='giftWelcome/maazrat4')throw Error();store[k]=v;notify(k)},
    serverTimestamp:()=>{const t=Date.now();return {toMillis:()=>t}},
    onSnapshot:(k,o,fn)=>{(subs[k]??=[]).push(fn);fn(snap(k));return ()=>{}},
    runTransaction:async(_,task)=>{
@@ -994,7 +990,7 @@ const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
       }
      };
      window.lockGift=()=>{
-      const state=JSON.stringify({'giftWelcome/seen':store['giftWelcome/seen'],journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
+      const state=JSON.stringify({'giftWelcome/maazrat4':store['giftWelcome/maazrat4'],journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
       port.postMessage({lock:true,saved:JSON.parse(state),offset})
      }
     })

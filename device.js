@@ -74,9 +74,6 @@ function watchAccess(c){
  if(!demoVisit)c.F.onSnapshot(c.F.doc(c.db,'sixAccessStatus','gate'),{includeMetadataChanges:true},s=>{
   if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&s.data()?.closed===true&&!leaving)lockGift()
  },()=>{if(!leaving){hide();location.reload()}});
- if(!demoVisit)c.F.onSnapshot(c.F.doc(c.db,'sixAccessStatus','gate'),{includeMetadataChanges:true},s=>{
-  if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&s.data()?.closed===true&&!leaving)lockGift()
- },()=>{if(!leaving){hide();location.reload()}});
  c.F.onSnapshot(c.ref,s=>{
   if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&!document.hidden&&
      (s.data()?.step??0)!==j.step)refreshJourney()
