@@ -118,6 +118,8 @@ window.connect=async function(admin,ready){
 
 window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
  const ref=F.doc(db,'candy','box'),empty=()=>({n:0,enabled:true,times:{}});
+ const control=F.doc(db,'candy','counting');
+ let paused=false,controlOnline=false,boxOnline=false;
  let state,online=false,locked=false,message='';
  const day=t=>new Date(t).toLocaleDateString('en-GB',{timeZone:'Asia/Karachi'});
  const today=times=>Object.values(times).filter(t=>t&&day(t.toMillis())===day(Date.now())).length;
@@ -130,7 +132,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
   const sticky=dock&&document.getElementById('finishCandy');
   box.style.cssText='margin:16px auto;padding:16px;border-radius:20px;background:'+(owner?'white':'#32091d66')+';text-align:center;line-height:1.6';
   if(!state){box.textContent=message||'🍬 Connecting…';return}
-  const {n,enabled,times}=state;
+  const {n,times}=state,enabled=!paused;
   const open=box.querySelector('details')?.open;
   box.innerHTML='<b>🍬 My Candy Journey</b><div>'+n+' / 50 eaten · '+(50-n)+' left</div><div style="margin:10px auto;height:7px;background:#c8879044;border-radius:8px;overflow:hidden"><div style="height:100%;background:#ef8294;width:'+2*n+'%"></div></div>';
   function btn(label,action,disabled=false){
@@ -146,7 +148,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
     list.push('#'+i+' · '+(time?fmt(time):'Admin adjustment'))
    }
    box.insertAdjacentHTML('beforeend','<div>Today · '+(days[day(Date.now())]||0)+' taps (Pakistan)</div>');
-   btn('−1','minus',!n);btn('+1','plus',n===50);btn(enabled?'Pause':'Resume','toggle');btn('Reset count','reset',!n);
+   btn('−1','minus',!n);btn('+1','plus',n===50);btn(!controlOnline?'Checking…':enabled?'Pause':'Resume',enabled?'pause':'resume');btn('Reset count','reset',!n);
    box.insertAdjacentHTML('beforeend','<details '+(open?'open':'')+'><summary>Daily totals & history</summary>'+Object.entries(days).map(([d,v])=>d+' · '+v).join('<br>')+'<hr>'+list.join('<br>')+'</details>')
   }else{
    box.insertAdjacentHTML('beforeend',status);
@@ -158,24 +160,34 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
     count.textContent=n+' / '+cap()+' · '+Math.max(0,cap()-n)+' baqi';
     dock.append(count)
    }
-   btn(cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':used>=5?'Daily limit · Midnight PKT':enabled?'🍬 Maine ek candy kha li':'Counting paused','eat',!enabled||used>=5||n>=cap());
+   btn(!online?'Connecting…':!enabled?'Paused by admin':cap()===0&&n<50?'Unlock level first':n>=cap()&&n<50?'Target complete ♥':n===50?'All 50 complete ♥':used>=5?'Daily limit · Midnight PKT':'🍬 Maine ek candy kha li','eat',!enabled||used>=5||n>=cap());
   }
   const note=document.createElement('div');if(!owner&&message.startsWith('✓ Saved')){note.dir='auto';note.style.cssText='font:16px/1.45 "Noto Naskh Arabic",serif;color:#fff3c4;margin-top:4px'}note.textContent=online?message:'Offline · Check connection or access';(sticky?dock:box).append(note)
  }
  async function change(action){
   if(locked||!online)return;
+  const switching=action==='pause'||action==='resume';
+  if(switching&&(!owner||!confirm(action==='pause'?'Pause candy counting on all devices until you choose Resume? Saved candies will stay intact.':'Resume candy counting on all devices?')))return;
   if(['reset','minus'].includes(action)&&!confirm(action==='reset'?'Clear candy count and all candy history?':'Remove the latest candy entry?'))return;
   locked=true;message='Saving…';draw();
   const expected=state,previousCount=state.n;
   try{
    await F.runTransaction(db,async tx=>{
+    if(switching){
+     tx.set(control,{paused:action==='pause',at:F.serverTimestamp()});
+     return
+    }
     const s=await tx.get(ref),v=s.data()||empty();
     if(v.n!==expected.n||v.enabled!==expected.enabled)throw Error('changed');
-    if(action==='toggle')v.enabled=!v.enabled;
-    else if(action==='reset'){v.n=0;v.times={}}
+    if(owner&&['reset','minus'].includes(action)){
+     const journey=await tx.get(F.doc(db,'journeys','alisha'));
+     tx.set(F.doc(F.collection(db,'progressBackups')),{journey:journey.data()||null,box:s.data()||null,at:F.serverTimestamp(),reason:'Before '+action})
+    }
+    v.enabled=true;
+    if(action==='reset'){v.n=0;v.times={}}
     else if(action==='minus'){delete v.times[v.n--]}
     else{
-     if(v.n>=50||(!owner&&(!v.enabled||v.n>=cap()||today(v.times)>=5)))throw Error();
+     if(v.n>=50||(!owner&&(paused||v.n>=cap()||today(v.times)>=5)))throw Error();
      v.times[++v.n]=owner?null:F.serverTimestamp()
     }
     tx.set(ref,v)
@@ -185,10 +197,15 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
   }catch(e){message=e.message==='changed'?'Count updated on another browser. Check the latest total.':'Check the count and connection before retrying.'}
   finally{setTimeout(()=>{locked=false;draw()},owner?100:1200)}
  }
+ F.onSnapshot(control,{includeMetadataChanges:true},s=>{
+  if(s.metadata.hasPendingWrites)return;
+  controlOnline=!s.metadata.fromCache;paused=s.data()?.paused===true;
+  online=boxOnline&&controlOnline;draw()
+ },()=>{controlOnline=online=false;message='Check counting rules and reload.';draw()});
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{
   if(s.metadata.hasPendingWrites)return;
-  online=!s.metadata.fromCache;state=s.data()||empty();draw();if(owner&&online&&onCount)onCount(state)
- },()=>{online=false;state=null;message='Candy tracker unavailable. Check access and Firestore rules, then reload.';draw()});
+  boxOnline=!s.metadata.fromCache;online=boxOnline&&controlOnline;state=s.data()||empty();draw();if(owner&&boxOnline&&onCount)onCount(state)
+ },()=>{boxOnline=online=false;state=null;message='Candy tracker unavailable. Check access and Firestore rules, then reload.';draw()});
  if(owner)setInterval(draw,60000);
  else{let last=day(Date.now());setInterval(()=>{let d=day(Date.now());if(d!==last){last=d;message='';draw()}},1000)}
  return draw

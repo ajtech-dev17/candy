@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=chips6"></script><script src="device.js?v=chips6"></script>
+<script src="config.js"></script><script src="cloud.js?v=count7"></script><script src="device.js?v=chips6"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -701,9 +701,9 @@ async function firstHello(preview=false){
  let opts,receipt,accepted=false;
  try{
  opts=(await F.getDocFromServer(ref('settings'))).data()||{};
- if(opts.copyVersion!==5)opts={enabled:opts.enabled,frequency:opts.frequency,replyOn:opts.replyOn,holdSec:opts.holdSec};
+ if(opts.copyVersion!==6)opts={enabled:opts.enabled,frequency:opts.frequency,replyOn:opts.replyOn,holdSec:opts.holdSec};
  if(!preview&&opts.enabled===false)return continueJourney();
- receipt=ref(opts.cycle||'chips5');
+ receipt=ref(opts.cycle||'chips6');
  if(!preview&&!demoVisit){
   accepted=(await F.getDocFromServer(receipt)).exists();
   if(accepted&&opts.frequency!=='always')return continueJourney()
@@ -732,10 +732,10 @@ async function firstHello(preview=false){
  <p id="helloText"></p><button class="primary" id="hug">Chalo, maaf kiya! 🤭</button>
  <button id="excuse">Abhi naraaz hoon! 😒</button></div>`);
  const box=$('#helloGift'),line=$('#helloText'),hug=$('#hug'),exc=$('#excuse');
-const defaultCopy={"tag": "Mr. Chips ki taraf se 💌", "days": "Mr. Chips ki taraf se 💌 · {days} din", "title": "Laadli Madam, maazrat!", "message": "Website mein thori si takneeki kharabi thi. Aap ko baar baar koshish karni pari, is ke liye dil se maazrat. 🥹\n\nKahin PIN daalte daalte aap ke dimaagh ki dahi toh nahi ban gayi? Agar ban gayi hai toh ghalti Mr. Chips ki hai! 🤭", "sorry": "Chalo, maaf kiya! ❤️", "busyLabel": "Abhi naraaz hoon! 😒", "reply": "Laadli Madam, ab maan bhi jaayein na. 🥺\n\nMr. Chips ki taraf se ek aur maazrat aur aap ke liye dher saara pyaar! ❤️", "hugLabel": "Achha baba, maaf kiya! 🤭", "finalTitle": "Shukriya, Laadli Madam! ❤️", "finalText": "Aap muskura dein toh Mr. Chips ka din ban jaata hai.", "waitLabel": "Bas ek lamha…", "welcomeIcon": "🥹", "replyIcon": "🥺", "endingIcon": "🤍✨"};
+const defaultCopy={"tag": "Mr. Chips ki taraf se", "days": "Mr. Chips ki taraf se 💌 · {days} din", "title": "Laadli Madam, maazrat! 🥹", "message": "Website ne aap ko tang kiya, dil se maazrat.\n\nAb zara muskura dein, Mr. Chips ka bhi dil halka ho jaaye! 🤭", "sorry": "Maaf kiya! 💗", "busyLabel": "Abhi naraaz hoon 😒", "reply": "Achha ji, kaan pakar liye! Ab maan bhi jaayein na. 🥺", "hugLabel": "Achha, maan gayi! 🤭", "finalTitle": "Shukriya, Laadli Madam! 💗", "finalText": "Ab Mr. Chips ki jaan mein jaan aayi! 😮‍💨", "waitLabel": "Bas ek lamha…", "welcomeIcon": "💌", "replyIcon": "🥺", "endingIcon": "🤍✨"};
  function welcomeCopy(v){
   const copy={...defaultCopy};
-  if(v.copyVersion===5)for(const k of Object.keys(copy)){
+  if(v.copyVersion===6)for(const k of Object.keys(copy)){
    if(typeof v[k]==='string'&&v[k].trim())copy[k]=v[k].trim()
   }
   return copy
@@ -764,7 +764,7 @@ const defaultCopy={"tag": "Mr. Chips ki taraf se 💌", "days": "Mr. Chips ki ta
    try{if(!(await F.getDocFromServer(receipt)).exists())throw Error()}
    catch{hug.textContent='Safar jaari rakhein';hug.disabled=false;hug.onclick=next;return}
   }
-  setTimeout(next,Math.max(2,Math.min(30,Number(opts.holdSec)||5))*1000)
+  setTimeout(next,Math.max(2,Math.min(30,Number(opts.holdSec)||3))*1000)
  }
 }
 async function resume(){
