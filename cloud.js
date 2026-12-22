@@ -42,7 +42,7 @@ window.connect=async function(admin,ready){
    catch(e){if(e.code==='permission-denied')return false;throw e}
   };
   const fail=safe=>{throw Object.assign(new Error(safe),{safe})};
-  const recovery='Ask the owner to open Gift access → Enable all browsers · keep progress. Then reopen the regular link.';
+  const recovery='Abhi safar band hai. Meherbani karke kuch dair baad dobara koshish karein.';
   const cooldown='5 incorrect attempts. Wait 15 minutes from the last wrong code. Your progress is saved.';
   const checkAccess=async()=>{
    if(!await status('multi4'))fail('Ask the owner to publish the updated Firebase rules and reload.');
@@ -80,9 +80,9 @@ window.connect=async function(admin,ready){
   ready({F,ref,db,verify,uid:()=>auth.currentUser?.uid,authorize:async(proof,waiting)=>{
    const user=await verify(0,proof);
    const activate=async()=>{
-    const r=demoVisit?F.doc(db,'roles','player'):F.doc(db,'sixSessions',user.uid);
-    const v={uid:user.uid,mode:demoVisit?'test':'active',since:F.serverTimestamp(),locked:false};
-    if(demoVisit)return F.setDoc(r,v);
+    const r=F.doc(db,'sixSessions',user.uid);
+    const v={uid:user.uid,mode:'active',since:F.serverTimestamp(),locked:false};
+
     const batch=F.writeBatch(db);
     batch.set(r,v);batch.set(logRef(),{kind:-1,at:F.serverTimestamp()});
     try{await batch.commit()}catch(e){
@@ -94,17 +94,6 @@ window.connect=async function(admin,ready){
 
    try{await activate();return}catch(e){if(e.code!=='permission-denied')throw e;
     if(!demoVisit){await checkAccess();fail('Could not start this session. Reload and check Gift access.')}}
-   const req=F.doc(db,'requests',user.uid);
-   const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
-   await F.setDoc(req,{code,at:F.serverTimestamp()});
-   waiting(code);
-   await new Promise((resolve,reject)=>{
-    const stop=F.onSnapshot(req,{includeMetadataChanges:true},s=>{
-     if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
-     if(!s.exists()||s.data().code!==code){stop();resolve()}
-    },reject);
-   });
-   await verify(0,proof);await activate()
   }});return
  }
  const login=document.querySelector('#login'),msg=document.querySelector('#status');
@@ -181,7 +170,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
   try{
    await F.runTransaction(db,async tx=>{
     const s=await tx.get(ref),v=s.data()||empty();
-    if(v.n!==expected.n||v.enabled!==expected.enabled)throw Error();
+    if(v.n!==expected.n||v.enabled!==expected.enabled)throw Error('changed');
     if(action==='toggle')v.enabled=!v.enabled;
     else if(action==='reset'){v.n=0;v.times={}}
     else if(action==='minus'){delete v.times[v.n--]}
@@ -193,7 +182,7 @@ window.candyTracker=function({F,db},owner=false,statusFor,cap,onCount){
    });
    message=owner?'Saved':typeof sweetNotes==='undefined'?'✓ Saved · Tumhari awaaz jitni meethi koi candy nahi ♥':'✓ Saved · '+sweetNotes[previousCount];
    if(!owner&&document.getElementById('candyBox')){draw();rain()}
-  }catch{message='Check the count and connection before retrying.'}
+  }catch(e){message=e.message==='changed'?'Count updated on another browser. Check the latest total.':'Check the count and connection before retrying.'}
   finally{setTimeout(()=>{locked=false;draw()},owner?100:1200)}
  }
  F.onSnapshot(ref,{includeMetadataChanges:true},s=>{

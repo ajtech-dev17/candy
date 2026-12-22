@@ -377,12 +377,28 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <button onclick="this.closest('dialog').close();logs('login')">Login history &amp; attempts</button>
 <p id="monitorNote">Online means a recent signal. A hidden page shows Away. A close signal or 18 seconds of silence shows Offline. Last seen is the last confirmed activity. All times are Pakistan time (PKT).</p><div hidden id="historyRows"></div></dialog>
 <dialog class="sheet" id="access"><div class="flex"><h2>Gift access</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
-<p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
-<div id="pending"></div><p id="feedback" role="status"></p>
-<button id="recover" disabled>Enable all browsers · keep progress</button>
-<p>Anyone with the regular link and correct PIN can sign in on multiple browsers. Lock access signs out all browsers. Levels and candy history stay saved. A PIN cooldown still applies.</p>
-<button id="revoke">Lock access</button>
-<div id="requestsNav"></div></dialog>
+<style>
+#access{max-height:90dvh;overflow:auto;width:min(94vw,490px);box-sizing:border-box;text-align:left}
+#access p{font-size:14px;line-height:1.45}#access button{white-space:normal;height:auto;padding:12px}
+#access section{padding:14px 0;border-top:1px solid #dfd4e9}
+#access input,#access select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfc3df;border-radius:10px;margin:4px 0}
+#access #feedback{position:sticky;top:0;background:#f4efff;color:#432271;padding:10px;z-index:2;border-radius:10px}
+</style>
+<p id="feedback" role="status">Checking access…</p>
+<section><b>Private test</b><p>Try the PIN, chapters and candy counter in a separate simulation. Nothing here changes the live journey.</p>
+<button id="tryPrivate">Start private test</button></section>
+<section><b id="accessState">Live access</b>
+<p>Enable once. Anyone with the regular link and correct PIN can continue the same journey on any browser. No approval requests.</p>
+<button id="recover" disabled>Enable Live Access</button>
+<button id="revoke" disabled>Emergency lock · all browsers</button></section>
+<section><b>Progress backups</b><p>Levels, timestamps, candy history and pause status. Restore while locked. A safety copy is saved before restoring.</p>
+<button id="backupNow">Back up now</button>
+<select aria-label="Select a backup" id="copies"></select>
+<button id="restoreNow" disabled>Restore selected backup</button></section>
+<section><b>Change main PIN</b><p>Lock access first. Chapter codes stay the same. Sign in again on remembered devices with the new PIN.</p>
+<input aria-label="New PIN" id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="New 4-digit PIN">
+<input aria-label="Repeat PIN" id="repeatPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="Repeat PIN">
+<button id="rotate" disabled>Save new PIN</button></section></dialog>
 <dialog class="sheet" id="audioSheet"><div class="flex"><h2>Private audio</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <select id="slot" aria-label="Audio destination" style="width:100%;padding:10px"><option value="portrait">Background music</option><option value="0">A · Level 1</option><option value="1">L · Level 2</option><option value="2">I · Level 3</option><option value="3">S · Level 4</option><option value="4">H · Level 5</option><option value="5">A · Level 6</option><option value="6">Final letter</option></select>
 <p>Use your own MP3, M4A or WAV clip up to 500 KB. Music repeats. Voice plays on request.</p>
@@ -452,7 +468,13 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div class="stageNav" id="stageNav"><button aria-pressed="true">1 · Welcome</button><button aria-pressed="false">2 · Reply</button><button aria-pressed="false">3 · Ending</button></div>
 <div class="studioGrid" id="studioGrid"><fieldset id="giftEdit" disabled>
 <select hidden id="giftStage"><option>Welcome</option><option>Reply</option><option>Ending</option></select>
-<datalist id="moodList"><option value="🐥"></option><option value="🐣"></option><option value="🐤"></option><option value="🥹"></option><option value="🌷"></option><option value="🤍✨"></option><option value="🦋"></option><option value="💌"></option><option value="🩷"></option><option value="🌸"></option></datalist><div id="part0"><label class="switch"><input type="checkbox" id="giftOn" style="width:auto"> Show apology once, including returning visitors</label><label>Screen emoji<input type="text" id="wcwelcomeIcon" maxlength="12" list="moodList"></label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="1200"></textarea></label><label>First reply button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label><details><summary>Top line &amp; date counter</summary><label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label></details></div>
+<datalist id="moodList"><option value="🐥"></option><option value="🐣"></option><option value="🐤"></option><option value="🥹"></option><option value="🌷"></option><option value="🤍✨"></option><option value="🦋"></option><option value="💌"></option><option value="🩷"></option><option value="🌸"></option></datalist><div id="part0"><label class="switch"><input type="checkbox" id="giftOn" style="width:auto"> Enable welcome</label><div style="background:#f7f1ff;border-radius:16px;padding:12px;margin:8px 0 15px">
+<label>When to show<select id="frequency" style="display:block;width:100%;padding:10px"><option value="once">Once across all browsers</option><option value="always">Every login</option></select></label>
+<label class="switch"><input type="checkbox" style="width:auto" id="replyOn"> Show second reply option</label>
+<label>Ending duration in seconds (2–30)<input type="number" id="holdSec" min="2" max="30" value="5"></label>
+<p class="help" id="seenStatus" aria-live="polite"></p>
+<button type="button" id="sendAgain">Save &amp; show again on next login</button>
+<p class="help">Save welcome keeps the current viewing status. Show again enables the message and starts a new viewing cycle. Saved levels and candies stay unchanged.</p></div><label>Screen emoji<input type="text" id="wcwelcomeIcon" maxlength="12" list="moodList"></label><label>Heading<input type="text" id="wctitle" maxlength="90"></label><label>Main message<textarea rows="4" id="wcmessage" maxlength="1200"></textarea></label><label>First reply button<input type="text" id="wcsorry" maxlength="55"></label><label>Second button<input type="text" id="wcbusyLabel" maxlength="55"></label><details><summary>Top line &amp; date counter</summary><label>Link sent on (optional, Pakistan)<input type="date" id="giftDate"></label><label>Top line<input type="text" id="wctag" maxlength="80"></label><label>Counter · {days} = days since link was sent<input type="text" id="wcdays" maxlength="90"></label></details></div>
 <div id="part1" hidden><p class="help">This reply appears when Alisha taps the second button.</p><label>Screen emoji<input type="text" id="wcreplyIcon" maxlength="12" list="moodList"></label><label>Reply to the second button<textarea rows="4" id="wcreply" maxlength="500"></textarea></label><label>Follow-up button<input type="text" id="wchugLabel" maxlength="55"></label></div>
 <div id="part2" hidden><p class="help">Both choices lead to this ending.</p><label>Screen emoji<input type="text" id="wcendingIcon" maxlength="12" list="moodList"></label><label>Final heading<input type="text" id="wcfinalTitle" maxlength="90"></label><label>Final message<textarea rows="4" id="wcfinalText" maxlength="400"></textarea></label><label>Button while saving<input type="text" id="wcwaitLabel" maxlength="55"></label></div>
 <p class="help">Leave a field blank to use its Roman Urdu default.</p></fieldset>
@@ -467,7 +489,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
 <div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
 </div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=multi4"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=live5"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 function pkTime(ms,clock=false){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
@@ -476,7 +498,7 @@ function pkTime(ms,clock=false){
 function fmt(t){return t?pkTime(t.toMillis()):'—'}
 let logKind='taps',logIndex=0,selectedLevel=0;
 function openSheet(id){const m=el(id);if(!m.open)m.showModal();fit(m)}
-function fit(node){if(node.id==='settings'){node.style.zoom='';return}
+function fit(node){if(['settings','access'].includes(node.id)){node.style.zoom='';return}
  node.style.zoom='';if(node.tagName==='MAIN'){node.style.width='';node.style.height=''}
  const full=node.tagName==='MAIN'&&!el('panel').hidden;
  const max=innerHeight-(full?0:12);
@@ -518,17 +540,6 @@ let latestCounters,dayKey;function candyRows(v){latestCounters=v;
  el('todayK').textContent=(days[pkTime(Date.now()).split(' · ')[0]]||0)+' / 5';
  dailyRows=Object.entries(days).map(([date,n])=>date+' · '+n+' candies');
  if(el('logSheet').open)drawLog()
-}
-function requestList(){
- const box=el('pending'),items=Array.from(box.children),bar=el('requestsNav');
- requestPage=Math.min(requestPage,Math.max(items.length-1,0));
- items.forEach((x,i)=>x.hidden=i!==requestPage);
- bar.replaceChildren();if(items.length<2||box.hidden)return;
- for(const n of [-1,1]){
-  const b=document.createElement('button');b.textContent=n<0?'Previous request':'Next request';
-  b.disabled=requestPage+n<0||requestPage+n>=items.length;
-  b.onclick=()=>{requestPage+=n;requestList()};bar.append(b)
- }
 }
 function giftPresence(t,since,seen,person,ping,latest,stale){
   const active=person.mode==='active'&&!person.locked&&since&&t-since<3600000;
@@ -602,7 +613,6 @@ function initLayout(){
   })
  }
  const observer=new MutationObserver(resize);for(const node of [main,...document.querySelectorAll("dialog.sheet")])observer.observe(node,{childList:true,subtree:true,characterData:true});
- new MutationObserver(requestList).observe(el('pending'),{childList:true,attributes:true,attributeFilter:['hidden']});
  new MutationObserver(()=>{if(el('logSheet').open&&logKind==='login')drawLog()}).observe(el('historyRows'),{childList:true});
  window.addEventListener('resize',()=>{if(el('logSheet').open)drawLog();resize()});resize()
 }
@@ -726,59 +736,84 @@ else connect(true,({F,ref,db})=>{
  setInterval(status,1000);document.addEventListener('visibilitychange',status);
  window.addEventListener('offline',status);window.addEventListener('online',status);
  const role=F.doc(db,'roles','player');
+ const boxRef=F.doc(db,'candy','box'), backups=F.collection(db,'progressBackups'),vault=F.doc(db,'sixVault','keys');
+ const say=t=>el('feedback').textContent=t;
+ let working=false;
+ function controls(){
+  const locked=mode==='locked',on=['active','ready'].includes(mode);
+  el('recover').disabled=working||on||mode==='loading';
+  el('revoke').disabled=working||locked||mode==='loading';
+  el('rotate').disabled=working||!locked;
+  el('backupNow').disabled=working;
+  el('restoreNow').disabled=working||!locked||!el('copies').value
+ }
+ el('tryPrivate').onclick=()=>{el('access').close();openGiftView(false)};
  F.onSnapshot(role,{includeMetadataChanges:true},r=>{
- seeRole(r);mode=r.metadata.fromCache?'loading':r.data()?.mode||(r.exists()?'legacy':'locked');
- el('mode').textContent=({loading:'Connecting…',locked:'Locked · test available',test:'Test browser approved',ready:'All browsers · PIN required',active:'All browsers · PIN required',legacy:'Old approval · lock access before testing'})[mode];
-
- el('recover').disabled=!['locked','legacy','test'].includes(mode);
- el('pending').hidden=mode!=='locked';el('requestsNav').hidden=mode!=='locked';
- },()=>{adminOffline=true;status();el('mode').textContent='Check Firestore rules.'});
- el('recover').onclick=async()=>{
- const expected=mode;
- if(!confirm('Enable PIN access on all browsers and keep progress?'))return;
- try{await F.runTransaction(db,async tx=>{
- const r=await tx.get(role);
- if((r.data()?.mode||(r.exists()?'legacy':'locked'))!==expected)throw Error();
- tx.set(role,{mode:'ready',at:F.serverTimestamp()});
- tx.set(F.doc(db,'sixAccessStatus','gate'),{closed:false,at:F.serverTimestamp()})
- });el('feedback').textContent='Ready. Open the regular link in any browser. Progress preserved.'}
- catch{el('feedback').textContent='Could not prepare. Check connection and refresh.'}
- };
- F.onSnapshot(F.collection(db,'requests'),{includeMetadataChanges:true},snap=>{
- const box=el('pending');box.replaceChildren();
- if(snap.metadata.fromCache){box.textContent='Checking requests…';return}
- if(snap.empty)box.textContent='No pending requests';
- snap.forEach(item=>{
- const v=item.data(),row=document.createElement('p');
- row.textContent=v.code+' · '+fmt(v.at)+' ';
- for(const action of ['Approve','Dismiss']){
- const b=document.createElement('button');b.textContent=action;
- b.onclick=async()=>{
- const approve=action==='Approve';
- if(approve&&!confirm('Approve your own test code '+v.code+'?'))return;
- try{await F.runTransaction(db,async tx=>{
- const fresh=await tx.get(item.ref);
- if(fresh.data()?.code!==v.code)throw Error();
- if(approve){
- if((await tx.get(role)).exists()||(await tx.get(ref)).exists())throw Error();
- tx.set(role,{uid:item.id,mode:'test'})
+  seeRole(r);mode=r.metadata.fromCache?'loading':r.data()?.mode||(r.exists()?'legacy':'locked');
+  const label=['active','ready'].includes(mode)?'Live · PIN only':mode==='loading'?'Connecting…':mode==='locked'?'Locked · private test available':'Private · enable live access';
+  el('mode').textContent=el('accessState').textContent=label;
+  if(!working&&['Checking access…','Connecting…'].includes(el('feedback').textContent))say(label);controls()
+ },()=>{adminOffline=true;status();say('Check Firestore rules.');el('mode').textContent='Disconnected'});
+ F.onSnapshot(F.query(backups,F.orderBy('at','desc')),snap=>{
+  const list=el('copies'),old=list.value;list.replaceChildren();
+  for(const doc of snap.docs){
+   const v=doc.data();list.add(new Option(fmt(v.at)+' · '+(v.journey?.step||0)+'/18 · '+(v.box?.n||0)+' candies · '+v.reason,doc.id))
+  }
+  if(!list.length)list.add(new Option('No backups yet',''));
+  if(old&&snap.docs.some(x=>x.id===old))list.value=old;
+  controls()
+ },()=>say('Backups unavailable. Publish the matching rules.'));
+ async function saveCopy(tx,reason){
+  const j=await tx.get(ref),b=await tx.get(boxRef);
+  tx.set(F.doc(backups),{journey:j.data()||null,box:b.data()||null,reason,at:F.serverTimestamp()})
  }
- tx.delete(item.ref)
- });el('feedback').textContent=approve?'Browser approved.':'Request dismissed.'}
- catch{el('feedback').textContent='Test needs locked access and empty progress. Refresh if the code changed.'}
- };row.append(b,' ')
+ async function runAction(fn,msg){
+  if(working)return;working=true;controls();say('Saving…');
+  try{await F.runTransaction(db,fn);say(msg)}
+  catch(e){say(e.userMessage||'Nothing changed. Check connection and rules, then retry.')}
+  finally{working=false;controls()}
  }
- box.append(row)
- })
- },()=>el('pending').textContent='Requests unavailable. Check Firestore rules.');
+ const stop=t=>{throw {userMessage:t}};
+ const requireLocked=async tx=>{if((await tx.get(role)).exists())stop('Lock live access first.')};
+ el('backupNow').onclick=()=>runAction(tx=>saveCopy(tx,'Manual'),'Progress backed up.');
+ el('recover').onclick=()=>runAction(async tx=>{
+  const current=await tx.get(role);
+  if(['ready','active'].includes(current.data()?.mode))stop('Already live.');
+  if(!(await tx.get(vault)).exists())stop('Complete private setup first.');
+  await saveCopy(tx,'Before live');
+  tx.set(role,{mode:'ready',at:F.serverTimestamp()});
+  tx.set(F.doc(db,'sixAccessStatus','gate'),{closed:false,at:F.serverTimestamp()})
+ },'Live · use the regular link and PIN.');
  el('revoke').onclick=async()=>{
- if(!confirm('Lock all browsers and keep progress?'))return;
- try{
- const batch=F.writeBatch(db);
- batch.delete(role);
- batch.set(F.doc(db,'sixAccessStatus','gate'),{closed:true,at:F.serverTimestamp()});
- await batch.commit();el('feedback').textContent='Locked. Progress preserved.'}
- catch{el('feedback').textContent='Could not disconnect.'}
+  if(!confirm('Lock all browsers and keep progress?'))return;
+  const batch=F.writeBatch(db);batch.delete(role);
+  batch.set(F.doc(db,'sixAccessStatus','gate'),{closed:true,at:F.serverTimestamp()});
+  try{await batch.commit();say('Locked. Progress preserved.')}catch{say('Lock failed. Check connection.')}
+ };
+ el('restoreNow').onclick=()=>{
+  const list=el('copies'),id=list.value;
+  if(!id||!confirm('Replace live progress with '+list.selectedOptions[0].text+'? A safety copy will be saved.'))return;
+  runAction(async tx=>{
+   await requireLocked(tx);
+   const v=(await tx.get(F.doc(backups,id))).data();
+   if(!v)stop('Backup unavailable.');
+   await saveCopy(tx,'Before restore');
+   if(v.journey)tx.set(ref,v.journey);else tx.delete(ref);
+   tx.set(boxRef,v.box||{n:0,times:{},enabled:true})
+  },'Restored. Enable Live Access when ready.')
+ };
+ el('rotate').onclick=async()=>{
+  const pin=el('newPin').value;
+  if(!/^[0-9]{4}$/.test(pin)||el('repeatPin').value!==pin)return say('Enter the same four digits twice.');
+  el('newPin').value=el('repeatPin').value='';
+  try{
+   const value=await derive(pin,'six-spark-main-v1',450000);
+   await runAction(async tx=>{
+    await requireLocked(tx);
+    const codes=(await tx.get(vault)).data().codes.slice();
+    codes[0]=value;tx.update(vault,{codes})
+   },'PIN saved. Enable Live Access when ready.')
+  }catch{say('Use HTTPS to change the PIN.')}
  };
  {
  const cfg=F.doc(db,'giftWelcome','settings'),saveBtn=el('giftSave'),statusLine=el('giftStatus');
@@ -795,16 +830,26 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  return days>0?c.days.replaceAll('{days}',String(days)):c.tag
  }
 
+ let cycle='maazrat4',stopStatus;
+ function observeWelcome(){
+  if(stopStatus)stopStatus();
+  const key=cycle;
+  stopStatus=F.onSnapshot(F.doc(db,'giftWelcome',key),{includeMetadataChanges:true},snap=>{
+   if(key!==cycle||snap.metadata.fromCache)return;
+   const stamp=snap.data()?.at;
+   el('seenStatus').textContent=stamp?'First accepted · '+fmt(stamp):'No acceptance recorded yet';
+  },()=>el('seenStatus').textContent='Viewing status unavailable')
+ }
  const editor=el('giftEdit'),keys=Object.keys(defaultCopy);
  function draftWelcome(){
- const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:4};
+ const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:4,cycle,frequency:el("frequency").value,replyOn:el("replyOn").checked,holdSec:Number(el("holdSec").value)};
  for(const k of keys)v[k]=el('wc'+k).value.trim();
  return v
  }
  function paintWelcome(){
  const v=draftWelcome(),c=welcomeCopy(v),n=el('giftStage').selectedIndex;
  el('giftSample').children[1].setAttribute('data-icon',[c.welcomeIcon,c.replyIcon,c.endingIcon][n]);
- const texts=[topNote(v,c),n===2?c.finalTitle:c.title,[c.message,c.reply,c.finalText][n],[c.sorry,c.hugLabel,c.waitLabel][n],n===0?c.busyLabel:''];
+ const texts=[topNote(v,c),n===2?c.finalTitle:c.title,[c.message,c.reply,c.finalText][n],[c.sorry,c.hugLabel,c.waitLabel][n],n===0&&v.replyOn?c.busyLabel:''];
  Array.from(el('giftSample').children).forEach((node,i)=>node.textContent=texts[i])
  }
  editor.oninput=e=>{paintWelcome();if(e.target!==el('giftStage'))statusLine.textContent='Unsaved changes'};
@@ -824,14 +869,34 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  F.getDocFromServer(cfg).then(s=>{
  const v=s.data()||{},c=welcomeCopy(v);
  el('giftOn').checked=(v.copyVersion!==4||v.enabled!==false);el('giftDate').value=v.copyVersion===4?v.sent||'':'';
+ cycle=v.cycle||'maazrat4';
+ el('frequency').value=v.frequency==='always'?'always':'once';
+ el('replyOn').checked=v.replyOn!==false;
+ el('holdSec').value=v.holdSec||5;
+ observeWelcome();
  for(const k of keys)el('wc'+k).value=c[k];
  paintWelcome();editor.disabled=false;saveBtn.disabled=false;statusLine.textContent='Ready to edit'
  }).catch(()=>statusLine.textContent='Cannot load welcome settings. Check connection and reload.');
- saveBtn.onclick=async()=>{
+ saveBtn.onclick=()=>publishWelcome(false);
+ el('sendAgain').onclick=()=>publishWelcome(true);
+ async function publishWelcome(again){
  const value=draftWelcome();
+ if(!Number.isInteger(value.holdSec)||value.holdSec<2||value.holdSec>30){statusLine.textContent='Enter 2–30 whole seconds.';return}
+ if(again){
+  if(!confirm('Save these changes and show the welcome again on the next login?'))return;
+  value.enabled=true;value.cycle='notice_'+F.doc(F.collection(db,'giftWelcome')).id
+ }
  editor.disabled=true;saveBtn.disabled=true;statusLine.textContent='Saving…';
- try{await F.setDoc(cfg,value,{merge:true});statusLine.textContent='Welcome saved ♥'}
- catch{statusLine.textContent='Save failed. Please retry.'}finally{editor.disabled=false;saveBtn.disabled=false}
+ try{
+  await F.runTransaction(db,async tx=>{
+   const prior=(await tx.get(cfg)).data()||{};
+   if((prior.cycle||'maazrat4')!==cycle)throw Error('changed');
+   tx.set(cfg,value,{merge:true})
+  });
+  cycle=value.cycle;el('giftOn').checked=value.enabled;observeWelcome();
+  statusLine.textContent=again?'Saved · scheduled for next login':value.enabled?'Welcome saved ♥':'Welcome off'
+ }catch(e){statusLine.textContent=e.message==='changed'?'Welcome changed. Reload before editing.':'Save failed. Please retry.'}
+ finally{editor.disabled=false;saveBtn.disabled=false}
  }
  }
  const styleDoc=k=>F.doc(db,'sixDesign',k);
@@ -910,7 +975,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
   const F={
    doc:(_,a,b)=>a+'/'+b,
    getDocFromServer:async k=>snap(k),
-   setDoc:async(k,v)=>{if(k!=='giftWelcome/maazrat4')throw Error();store[k]=v;notify(k)},
+   setDoc:async(k,v)=>{if(k!=='giftWelcome/maazrat4'&&!k.startsWith('giftWelcome/notice_'))throw Error();store[k]=v;notify(k)},
    serverTimestamp:()=>{const t=Date.now();return {toMillis:()=>t}},
    onSnapshot:(k,o,fn)=>{(subs[k]??=[]).push(fn);fn(snap(k));return ()=>{}},
    runTransaction:async(_,task)=>{
@@ -949,7 +1014,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
       }
       if(v.init){
        codes=v.codes;offset=v.offset;store=v.saved||{};
-       store['giftWelcome/settings']=v.welcome||{};
+       store['giftWelcome/settings']={...v.welcome,cycle:'maazrat4'};
        for(const [k,d] of Object.entries(store)){
         const obj=k==='candy/box'?d.times:d;
         for(const [name,t] of Object.entries(obj))if(t?.stamp)obj[name]={toMillis:()=>t.stamp};
@@ -978,7 +1043,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
          music.hidden=false;
          if(chapter)show(level);
          else if(jump==='limit')show(0);
-         else if(jump==='welcome')firstHello();
+         else if(jump==='welcome')firstHello(true);
          else if(jump==='done')celebrate(0);
          else if(jump==='surprise')celebrate(5);
          else if(jump==='final')question();
@@ -1020,7 +1085,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
    const codes=quick?[]:keyDoc.data().codes,letters=docs.map(d=>d.data());
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
-   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js\?v=multi4"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
+   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js\?v=live5"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
     .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'">`)
      .replace(/window\.open\([^\n]+/, "hint.textContent='Preview only · WhatsApp stays closed.'};")
     .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥'","hint.textContent='Preview only · Clipboard unchanged.'");
@@ -1075,7 +1140,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  el('reset').onclick=async()=>{
  if(!d||!d.step||prompt('Erase all progress for Alisha? Type RESET to confirm.')!=='RESET')return;
  const step=d.step;
- try{await F.runTransaction(db,async tx=>{const s=await tx.get(ref);if(s.data()?.step!==step)throw Error();tx.delete(ref)});document.title='Alisha · Journey dashboard'}catch{alert('Reset failed. Refresh and check progress.')}
+ try{await F.runTransaction(db,async tx=>{const s=await tx.get(ref);if(s.data()?.step!==step)throw Error();await saveCopy(tx,'Before reset');tx.delete(ref)});document.title='Alisha · Journey dashboard'}catch{alert('Reset failed. Refresh and check progress.')}
  }
 }).catch(()=>live.textContent='Cannot connect. Check config.js and network.')
 </script></html>

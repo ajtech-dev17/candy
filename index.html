@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=multi4"></script><script src="device.js?v=multi4"></script>
+<script src="config.js"></script><script src="cloud.js?v=live5"></script><script src="device.js?v=live5"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -385,7 +385,7 @@ prepare();btn.disabled=true;input.readOnly=true;err.textContent='Connecting…';
 try{
  const proof=await derive(input.value,'six-spark-main-v1',450000);
  input.value='';dots();err.textContent='Connecting…';
- await cloud.authorize(proof,code=>{err.textContent='Test code: '+code});
+ await cloud.authorize(proof);
  if(!demoVisit&&$('#remember').checked)await remember(proof);
  else clearTrust();
  btn.disabled=false;input.readOnly=false;err.textContent='';await resume()
@@ -646,7 +646,11 @@ async function startSite(c){
  $('#trustRow').hidden=demoVisit;$('#homeStart').hidden=demoVisit;
  $('#entry').hidden=true;main.hidden=false;offerUnlock(c)
 }
-connect(false,startSite).catch(()=>$('#notice').textContent='Connection failed. Reload.');
+connect(false,startSite).catch(()=>{
+ $('#notice').textContent='Connection unavailable. ';
+ const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('#notice').append(retry);
+ window.addEventListener('online',()=>location.reload(),{once:true})
+});
 function convert(d){return {step:d.step,first:d.t1?.toMillis()||0,last:d['t'+d.step]?.toMillis()||0}}
 async function sync(){
  const {F,ref}=cloud;
@@ -688,14 +692,19 @@ async function advance(expected){
  }
 
 
-async function firstHello(){
+async function firstHello(preview=false){
  const {F,db}=cloud;
  const ref=id=>F.doc(db,'giftWelcome',id);
- let opts;
+ let opts,receipt,accepted=false;
  try{
- const [cfg,done]=await Promise.all(['settings','maazrat4'].map(id=>F.getDocFromServer(ref(id))));
- opts=cfg.data()||{};if(opts.copyVersion!==4)opts={};
- if(opts.enabled===false||(!demoVisit&&done.exists()))return continueJourney()
+ opts=(await F.getDocFromServer(ref('settings'))).data()||{};
+ if(opts.copyVersion!==4)opts={};
+ if(!preview&&opts.enabled===false)return continueJourney();
+ receipt=ref(opts.cycle||'maazrat4');
+ if(!preview&&!demoVisit){
+  accepted=(await F.getDocFromServer(receipt)).exists();
+  if(accepted&&opts.frequency!=='always')return continueJourney()
+ }
  }catch{return continueJourney()}
  page(`<div id="helloGift">
  <style>
@@ -737,7 +746,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  $('#waitDays').textContent=topNote(opts,copy);
  title.textContent=copy.title;
  const icon=$('#stageIcon');icon.textContent=copy.welcomeIcon;
- hug.textContent=copy.sorry;exc.textContent=copy.busyLabel;
+ hug.textContent=copy.sorry;exc.textContent=copy.busyLabel;if(opts.replyOn===false)exc.remove();
  line.textContent=copy.message;
  function topOfCard(){box.scrollTop=0}
  exc.onclick=()=>{icon.textContent=copy.replyIcon;line.textContent=copy.reply;hug.textContent=copy.hugLabel;exc.remove();topOfCard()};
@@ -747,12 +756,12 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
   icon.textContent=copy.endingIcon;line.textContent=copy.finalText;
   hug.textContent=copy.waitLabel;topOfCard();
   const next=()=>{if(box.isConnected)continueJourney()};
-  try{if(!demoVisit)await F.setDoc(ref('maazrat4'),{at:F.serverTimestamp()})}
+  try{if(!preview&&!demoVisit&&!accepted)await F.setDoc(receipt,{at:F.serverTimestamp()})}
   catch{
-   try{if(!(await F.getDocFromServer(ref('maazrat4'))).exists())throw Error()}
+   try{if(!(await F.getDocFromServer(receipt)).exists())throw Error()}
    catch{hug.textContent='Safar jaari rakhein';hug.disabled=false;hug.onclick=next;return}
   }
-  setTimeout(next,Math.max(3200,copy.finalText.length*55))
+  setTimeout(next,Math.max(2,Math.min(30,Number(opts.holdSec)||5))*1000)
  }
 }
 async function resume(){

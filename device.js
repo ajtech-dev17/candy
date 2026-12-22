@@ -1,4 +1,4 @@
-const demoVisit=new URLSearchParams(location.search).get('test')==='1';
+const demoVisit=false;
 const handleKey='six.secure.4',lockKey='six.lock.v1';
 const rand=n=>crypto.getRandomValues(new Uint8Array(n));
 let leaving=false,watching=false,lastActivity=Date.now();
@@ -50,10 +50,11 @@ function watchAccess(c){
  if(watching)return;
  watching=true;lastActivity=Date.now();
  let pending=false;
- const hide=()=>{document.body.style.visibility='hidden'};
+ const hide=()=>{document.body.style.visibility='hidden';document.getElementById('lostLink').style.visibility='visible'};
  const check=async()=>{
   if(leaving||pending||document.hidden)return;
-  if(!navigator.onLine||Date.now()-lastActivity>=300000){hide();return location.reload()}
+  if(!navigator.onLine)return hide();
+  if(Date.now()-lastActivity>=300000){hide();return location.reload()}
   pending=true;
   try{
    const result=(await c.F.runTransaction(c.db,tx=>tx.get(c.ref))).data()||{step:0};
@@ -63,7 +64,7 @@ function watchAccess(c){
   finally{pending=false}
  };
  for(const name of ['pointerdown','keydown','scroll'])window.addEventListener(name,()=>{if(Date.now()-lastActivity>=300000){hide();location.reload()}else lastActivity=Date.now()},{passive:true});
- window.addEventListener('offline',()=>{hide();location.reload()});
+ window.addEventListener('offline',hide);window.addEventListener('online',check);
  window.addEventListener('pagehide',hide);
  document.addEventListener('visibilitychange',()=>document.hidden?hide():check());
  async function refreshJourney(){
