@@ -489,7 +489,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
 <div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
 </div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=live5"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=chips6"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 function pkTime(ms,clock=false){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
@@ -817,10 +817,10 @@ else connect(true,({F,ref,db})=>{
  };
  {
  const cfg=F.doc(db,'giftWelcome','settings'),saveBtn=el('giftSave'),statusLine=el('giftStatus');
-const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki wohi pyaari si muskurahat ♥", "title": "Meri laadli madam se chhoti si maazrat", "message": "Mohtarma Alisha Sahiba! 🌸\n\nWebsite mein chand takneeki kharabiyaan aa gayi theen. Aap ko jo pareshani hui, us ke liye hum dil se maazrat khwaah hain. 🥹\n\nHumein andaaza hai ke aap ne apna qeemti waqt bhi lagaya hoga aur apne nanhay munnay dimaagh par khaasa zor bhi dala hoga. 🤭\n\nKahin itna ghaur karte karte aap ke dimaagh ki dahi toh nahi ban gayi? Agar ban gayi hai toh us ki zimmedari bhi hum qabool karte hain. 😂\n\nAb apne masoom se dimaagh ko zara aaraam dijiye aur apni woh pyaari si muskurahat humein dikha dijiye.\n\nAap ki pareshani ka humein afsos hai, magar aap ki muskurahat ki humein aaj bhi talab hai. 🫶🏻", "sorry": "Chalo, maaf kiya! 🤭", "busyLabel": "Abhi naraaz hoon! 😒", "reply": "Haye, meri naraaz madam! 🥺\n\nAb maan bhi jaayein na. Aap ko manane ke liye hi toh itni mehnat ki hai. Aap ki ek pyaari si muskurahat ke badle hum apni saari ghaltiyaan tasleem karne ko tayyar hain. ❤️", "hugLabel": "Achha baba, maaf kiya! 😂❤️", "finalTitle": "Shukriya, meri laadli madam!", "finalText": "Aap muskura dein toh hamara din ban jaata hai. Chaliye, ab apna safar aage barhaate hain. ❤️", "waitLabel": "Bas ek lamha…", "welcomeIcon": "💌", "replyIcon": "🥺", "endingIcon": "🤍✨"};
+const defaultCopy={"tag": "Mr. Chips ki taraf se 💌", "days": "Mr. Chips ki taraf se 💌 · {days} din", "title": "Laadli Madam, maazrat!", "message": "Website mein thori si takneeki kharabi thi. Aap ko baar baar koshish karni pari, is ke liye dil se maazrat. 🥹\n\nKahin PIN daalte daalte aap ke dimaagh ki dahi toh nahi ban gayi? Agar ban gayi hai toh ghalti Mr. Chips ki hai! 🤭", "sorry": "Chalo, maaf kiya! ❤️", "busyLabel": "Abhi naraaz hoon! 😒", "reply": "Laadli Madam, ab maan bhi jaayein na. 🥺\n\nMr. Chips ki taraf se ek aur maazrat aur aap ke liye dher saara pyaar! ❤️", "hugLabel": "Achha baba, maaf kiya! 🤭", "finalTitle": "Shukriya, Laadli Madam! ❤️", "finalText": "Aap muskura dein toh Mr. Chips ka din ban jaata hai.", "waitLabel": "Bas ek lamha…", "welcomeIcon": "🥹", "replyIcon": "🥺", "endingIcon": "🤍✨"};
  function welcomeCopy(v){
   const copy={...defaultCopy};
-  if(v.copyVersion===4)for(const k of Object.keys(copy)){
+  if(v.copyVersion===5)for(const k of Object.keys(copy)){
    if(typeof v[k]==='string'&&v[k].trim())copy[k]=v[k].trim()
   }
   return copy
@@ -830,7 +830,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  return days>0?c.days.replaceAll('{days}',String(days)):c.tag
  }
 
- let cycle='maazrat4',stopStatus;
+ let cycle='chips5',stopStatus;
  function observeWelcome(){
   if(stopStatus)stopStatus();
   const key=cycle;
@@ -842,7 +842,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  }
  const editor=el('giftEdit'),keys=Object.keys(defaultCopy);
  function draftWelcome(){
- const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:4,cycle,frequency:el("frequency").value,replyOn:el("replyOn").checked,holdSec:Number(el("holdSec").value)};
+ const v={enabled:el('giftOn').checked,sent:el('giftDate').value,copyVersion:5,cycle,frequency:el("frequency").value,replyOn:el("replyOn").checked,holdSec:Number(el("holdSec").value)};
  for(const k of keys)v[k]=el('wc'+k).value.trim();
  return v
  }
@@ -868,8 +868,8 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
 
  F.getDocFromServer(cfg).then(s=>{
  const v=s.data()||{},c=welcomeCopy(v);
- el('giftOn').checked=(v.copyVersion!==4||v.enabled!==false);el('giftDate').value=v.copyVersion===4?v.sent||'':'';
- cycle=v.cycle||'maazrat4';
+ el('giftOn').checked=v.enabled!==false;el('giftDate').value=v.copyVersion===5?v.sent||'':'';
+ cycle=v.copyVersion===5?v.cycle||'chips5':'chips5';
  el('frequency').value=v.frequency==='always'?'always':'once';
  el('replyOn').checked=v.replyOn!==false;
  el('holdSec').value=v.holdSec||5;
@@ -890,7 +890,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  try{
   await F.runTransaction(db,async tx=>{
    const prior=(await tx.get(cfg)).data()||{};
-   if((prior.cycle||'maazrat4')!==cycle)throw Error('changed');
+   if((prior.copyVersion===5?prior.cycle||'chips5':'chips5')!==cycle)throw Error('changed');
    tx.set(cfg,value,{merge:true})
   });
   cycle=value.cycle;el('giftOn').checked=value.enabled;observeWelcome();
@@ -975,7 +975,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
   const F={
    doc:(_,a,b)=>a+'/'+b,
    getDocFromServer:async k=>snap(k),
-   setDoc:async(k,v)=>{if(k!=='giftWelcome/maazrat4'&&!k.startsWith('giftWelcome/notice_'))throw Error();store[k]=v;notify(k)},
+   setDoc:async(k,v)=>{if(k!=='giftWelcome/chips5'&&!k.startsWith('giftWelcome/notice_'))throw Error();store[k]=v;notify(k)},
    serverTimestamp:()=>{const t=Date.now();return {toMillis:()=>t}},
    onSnapshot:(k,o,fn)=>{(subs[k]??=[]).push(fn);fn(snap(k));return ()=>{}},
    runTransaction:async(_,task)=>{
@@ -1014,7 +1014,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
       }
       if(v.init){
        codes=v.codes;offset=v.offset;store=v.saved||{};
-       store['giftWelcome/settings']={...v.welcome,cycle:'maazrat4'};
+       store['giftWelcome/settings']={...v.welcome,cycle:'chips5'};
        for(const [k,d] of Object.entries(store)){
         const obj=k==='candy/box'?d.times:d;
         for(const [name,t] of Object.entries(obj))if(t?.stamp)obj[name]={toMillis:()=>t.stamp};
@@ -1055,7 +1055,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
       }
      };
      window.lockGift=()=>{
-      const state=JSON.stringify({'giftWelcome/maazrat4':store['giftWelcome/maazrat4'],journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
+      const state=JSON.stringify({'giftWelcome/chips5':store['giftWelcome/chips5'],journey:store.journey,'candy/box':store['candy/box']},(_,v)=>v?.toMillis?{stamp:v.toMillis()}:v);
       port.postMessage({lock:true,saved:JSON.parse(state),offset})
      }
     })
@@ -1085,7 +1085,7 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
    const codes=quick?[]:keyDoc.data().codes,letters=docs.map(d=>d.data());
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
-   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js\?v=live5"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
+   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js\?v=chips6"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
     .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'">`)
      .replace(/window\.open\([^\n]+/, "hint.textContent='Preview only · WhatsApp stays closed.'};")
     .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥'","hint.textContent='Preview only · Clipboard unchanged.'");

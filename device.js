@@ -28,13 +28,14 @@ function offerUnlock(c){
  const b=document.createElement('button');b.className='primary';b.textContent='Unlock with device';
  form.before(b);
  b.onclick=async()=>{
-  b.disabled=true;
+  if(loginBusy||!form.isConnected)return;
+  loginBusy=true;input.readOnly=true;b.disabled=true;
   try{
    const key=await protect(r.id,r.salt);
    const proof=(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(r.iv)},key,new Uint8Array(r.blob))));
    await c.authorize(proof,()=>{});await resume()
   }catch(e){err.textContent=e.safe||'Device unlock unavailable. Try the PIN.'}
-  finally{b.disabled=false}
+  finally{loginBusy=false;input.readOnly=false;b.disabled=false}
  }
 }
 async function lockGift(){

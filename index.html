@@ -43,7 +43,7 @@ body{overflow-wrap:anywhere}.mail:before{backface-visibility:visible}.mail b{z-i
 body{justify-content:center}
 </style>
 <button id="sound" hidden aria-pressed="true">♫ Music on</button><style>[hidden]{display:none!important}#login{width:min(100%,390px);margin:auto}#login input{display:block;position:static;width:100%;height:auto;opacity:1;color:#35142b;background:#fff6ee;padding:14px;font:16px system-ui;border-radius:10px;margin:12px auto;pointer-events:auto}#account{position:fixed;top:16px;left:8px;z-index:9}#notice{max-width:380px;margin:auto}</style>
-<script src="config.js"></script><script src="cloud.js?v=live5"></script><script src="device.js?v=live5"></script>
+<script src="config.js"></script><script src="cloud.js?v=chips6"></script><script src="device.js?v=chips6"></script>
 <style>
 #trustRow{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;font:14px system-ui;cursor:pointer}
 #trustRow input{position:static;opacity:1;width:18px;height:18px;pointer-events:auto;accent-color:#ad4761}
@@ -379,9 +379,12 @@ const main=document.querySelector('main'),input=main.querySelector('input'),form
 for(let j=0;j<58;j++){let el=document.createElement('i');el.textContent='✦';el.style.cssText='top:'+Math.random()*96+'%;left:'+Math.random()*97+'%;font-size:'+(4+Math.random()*10)+'px;animation-delay:-'+Math.random()*5+'s';document.body.append(el)}
 function dots(){input.value=input.value.replace(/\D/g,'');document.querySelector('#pins').innerHTML=[0,1,2,3].map(j=>'<b class="'+(input.value.length===j?'active':'')+'">'+(j<input.value.length?'•':'')+'</b>').join('');err.textContent=''}
 dots();input.oninput=dots
-form.onsubmit=async e=>{e.preventDefault();if(input.value.length!==4){input.focus();return err.textContent='PIN · 4 digits'}if(!crypto.subtle)return err.textContent='Please open this page over HTTPS.'
+let loginBusy=false;
+form.onsubmit=async e=>{e.preventDefault();if(loginBusy||!form.isConnected)return;
+if(!navigator.onLine)return err.textContent='Internet ka rabta bahaal hone par dobara koshish karein.';
+if(input.value.length!==4){input.focus();return err.textContent='PIN · 4 digits'}if(!crypto.subtle)return err.textContent='Please open this page over HTTPS.'
 const btn=form.querySelector('button');if(btn.disabled)return;
-prepare();btn.disabled=true;input.readOnly=true;err.textContent='Connecting…';
+loginBusy=true;prepare();btn.disabled=true;input.readOnly=true;err.textContent='Connecting…';
 try{
  const proof=await derive(input.value,'six-spark-main-v1',450000);
  input.value='';dots();err.textContent='Connecting…';
@@ -389,8 +392,8 @@ try{
  if(!demoVisit&&$('#remember').checked)await remember(proof);
  else clearTrust();
  btn.disabled=false;input.readOnly=false;err.textContent='';await resume()
-}catch(e){input.value='';dots();err.textContent=e.safe||'Access unavailable. Check your device, setup or connection.'}
-finally{btn.disabled=false;input.readOnly=false}
+}catch(e){input.value='';dots();err.textContent=e.safe||'Rabta nahi ho saka. Zara dair baad dobara koshish karein.'}
+finally{loginBusy=false;btn.disabled=false;input.readOnly=false}
 }
 const $=s=>document.querySelector(s), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let draft='',reaction='',count=0,sound=true,audio,loop,step=0,beat,start='',typing;
@@ -698,9 +701,9 @@ async function firstHello(preview=false){
  let opts,receipt,accepted=false;
  try{
  opts=(await F.getDocFromServer(ref('settings'))).data()||{};
- if(opts.copyVersion!==4)opts={};
+ if(opts.copyVersion!==5)opts={enabled:opts.enabled,frequency:opts.frequency,replyOn:opts.replyOn,holdSec:opts.holdSec};
  if(!preview&&opts.enabled===false)return continueJourney();
- receipt=ref(opts.cycle||'maazrat4');
+ receipt=ref(opts.cycle||'chips5');
  if(!preview&&!demoVisit){
   accepted=(await F.getDocFromServer(receipt)).exists();
   if(accepted&&opts.frequency!=='always')return continueJourney()
@@ -725,14 +728,14 @@ async function firstHello(preview=false){
  <small id="waitDays">Sirf aap ke liye ♥</small>
  <div class="bear"><span class="spark">♥</span>
  <span aria-hidden="true" id="stageIcon" style="display:block;font:64px/1.5 system-ui;white-space:nowrap;text-align:center">🐥</span><span class="spark">♥</span></div>
- <h1>Meri laadli madam se maazrat</h1>
+ <h1>Laadli Madam, maazrat!</h1>
  <p id="helloText"></p><button class="primary" id="hug">Chalo, maaf kiya! 🤭</button>
  <button id="excuse">Abhi naraaz hoon! 😒</button></div>`);
  const box=$('#helloGift'),line=$('#helloText'),hug=$('#hug'),exc=$('#excuse');
-const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki wohi pyaari si muskurahat ♥", "title": "Meri laadli madam se chhoti si maazrat", "message": "Mohtarma Alisha Sahiba! 🌸\n\nWebsite mein chand takneeki kharabiyaan aa gayi theen. Aap ko jo pareshani hui, us ke liye hum dil se maazrat khwaah hain. 🥹\n\nHumein andaaza hai ke aap ne apna qeemti waqt bhi lagaya hoga aur apne nanhay munnay dimaagh par khaasa zor bhi dala hoga. 🤭\n\nKahin itna ghaur karte karte aap ke dimaagh ki dahi toh nahi ban gayi? Agar ban gayi hai toh us ki zimmedari bhi hum qabool karte hain. 😂\n\nAb apne masoom se dimaagh ko zara aaraam dijiye aur apni woh pyaari si muskurahat humein dikha dijiye.\n\nAap ki pareshani ka humein afsos hai, magar aap ki muskurahat ki humein aaj bhi talab hai. 🫶🏻", "sorry": "Chalo, maaf kiya! 🤭", "busyLabel": "Abhi naraaz hoon! 😒", "reply": "Haye, meri naraaz madam! 🥺\n\nAb maan bhi jaayein na. Aap ko manane ke liye hi toh itni mehnat ki hai. Aap ki ek pyaari si muskurahat ke badle hum apni saari ghaltiyaan tasleem karne ko tayyar hain. ❤️", "hugLabel": "Achha baba, maaf kiya! 😂❤️", "finalTitle": "Shukriya, meri laadli madam!", "finalText": "Aap muskura dein toh hamara din ban jaata hai. Chaliye, ab apna safar aage barhaate hain. ❤️", "waitLabel": "Bas ek lamha…", "welcomeIcon": "💌", "replyIcon": "🥺", "endingIcon": "🤍✨"};
+const defaultCopy={"tag": "Mr. Chips ki taraf se 💌", "days": "Mr. Chips ki taraf se 💌 · {days} din", "title": "Laadli Madam, maazrat!", "message": "Website mein thori si takneeki kharabi thi. Aap ko baar baar koshish karni pari, is ke liye dil se maazrat. 🥹\n\nKahin PIN daalte daalte aap ke dimaagh ki dahi toh nahi ban gayi? Agar ban gayi hai toh ghalti Mr. Chips ki hai! 🤭", "sorry": "Chalo, maaf kiya! ❤️", "busyLabel": "Abhi naraaz hoon! 😒", "reply": "Laadli Madam, ab maan bhi jaayein na. 🥺\n\nMr. Chips ki taraf se ek aur maazrat aur aap ke liye dher saara pyaar! ❤️", "hugLabel": "Achha baba, maaf kiya! 🤭", "finalTitle": "Shukriya, Laadli Madam! ❤️", "finalText": "Aap muskura dein toh Mr. Chips ka din ban jaata hai.", "waitLabel": "Bas ek lamha…", "welcomeIcon": "🥹", "replyIcon": "🥺", "endingIcon": "🤍✨"};
  function welcomeCopy(v){
   const copy={...defaultCopy};
-  if(v.copyVersion===4)for(const k of Object.keys(copy)){
+  if(v.copyVersion===5)for(const k of Object.keys(copy)){
    if(typeof v[k]==='string'&&v[k].trim())copy[k]=v[k].trim()
   }
   return copy
@@ -765,7 +768,12 @@ const defaultCopy={"tag": "Sirf aap ke liye ♥", "days": "{days} din aur aap ki
  }
 }
 async function resume(){
- try{await sync()}catch{return page('<p>Connection lost. Please reload.</p><button onclick="lockGift()">Lock</button>')}
+ try{await sync()}catch{
+  page('<p>Safar khul nahi saka. Aap ki pehli progress mehfooz hai.</p><button class="primary" id="retryJourney">Dobara koshish karein</button><button onclick="location.reload()">PIN par wapas jaayein</button>');
+  const again=$('#retryJourney');
+  again.onclick=()=>{if(again.isConnected&&!again.disabled){again.disabled=true;resume()}};
+  window.addEventListener('online',()=>again.click(),{once:true});return
+ }
  watchAccess(cloud);
  return firstHello()
 }

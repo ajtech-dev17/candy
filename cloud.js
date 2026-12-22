@@ -43,7 +43,7 @@ window.connect=async function(admin,ready){
   };
   const fail=safe=>{throw Object.assign(new Error(safe),{safe})};
   const recovery='Abhi safar band hai. Meherbani karke kuch dair baad dobara koshish karein.';
-  const cooldown='5 incorrect attempts. Wait 15 minutes from the last wrong code. Your progress is saved.';
+  const cooldown='5 martaba ghalat code dala gaya. Aakhri koshish ke 15 minute baad dobara koshish karein. Aap ki progress mehfooz hai.';
   const checkAccess=async()=>{
    if(!await status('multi4'))fail('Ask the owner to publish the updated Firebase rules and reload.');
    if(!await status('regular'))fail(recovery);
@@ -72,7 +72,7 @@ window.connect=async function(admin,ready){
     }
     if(e.code==='permission-denied'){
      if(await status('cooling'))fail(cooldown);
-     fail(kind?'Incorrect level code.':'Incorrect PIN. Five wrong codes lock entry for 15 minutes.');
+     fail(kind?'Incorrect level code.':'Laadli Madam, PIN durust nahi tha. Dobara koshish karein.');
     }
     throw e}
    return user
