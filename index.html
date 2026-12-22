@@ -380,20 +380,27 @@ for(let j=0;j<58;j++){let el=document.createElement('i');el.textContent='✦';el
 function dots(){input.value=input.value.replace(/\D/g,'');document.querySelector('#pins').innerHTML=[0,1,2,3].map(j=>'<b class="'+(input.value.length===j?'active':'')+'">'+(j<input.value.length?'•':'')+'</b>').join('');err.textContent=''}
 dots();input.oninput=dots
 let loginBusy=false;
+function slowConnection(target){
+ return setTimeout(()=>{
+  if(!target?.isConnected||window.self!==window.top)return;
+  const b=document.createElement('button');b.type='button';b.textContent='Safha dobara kholein';
+  b.onclick=()=>location.reload();target.textContent='Rabta hone mein dair ho rahi hai. ';target.append(b)
+ },15000)
+}
 form.onsubmit=async e=>{e.preventDefault();if(loginBusy||!form.isConnected)return;
 if(!navigator.onLine)return err.textContent='Internet ka rabta bahaal hone par dobara koshish karein.';
 if(input.value.length!==4){input.focus();return err.textContent='PIN · 4 digits'}if(!crypto.subtle)return err.textContent='Please open this page over HTTPS.'
 const btn=form.querySelector('button');if(btn.disabled)return;
-loginBusy=true;prepare();btn.disabled=true;input.readOnly=true;err.textContent='Connecting…';
+const slow=slowConnection(err);loginBusy=true;prepare();btn.disabled=true;input.readOnly=true;err.textContent='Connecting…';
 try{
  const proof=await derive(input.value,'six-spark-main-v1',450000);
  input.value='';dots();err.textContent='Connecting…';
- await cloud.authorize(proof);
+ await cloud.authorize(proof);clearTimeout(slow);
  if(!demoVisit&&$('#remember').checked)await remember(proof);
  else clearTrust();
  btn.disabled=false;input.readOnly=false;err.textContent='';await resume()
 }catch(e){input.value='';dots();err.textContent=e.safe||'Rabta nahi ho saka. Zara dair baad dobara koshish karein.'}
-finally{loginBusy=false;btn.disabled=false;input.readOnly=false}
+finally{clearTimeout(slow);loginBusy=false;btn.disabled=false;input.readOnly=false}
 }
 const $=s=>document.querySelector(s), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let draft='',reaction='',count=0,sound=true,audio,loop,step=0,beat,start='',typing;
@@ -649,7 +656,8 @@ async function startSite(c){
  $('#trustRow').hidden=demoVisit;$('#homeStart').hidden=demoVisit;
  $('#entry').hidden=true;main.hidden=false;offerUnlock(c)
 }
-connect(false,startSite).catch(()=>{
+const connecting=slowConnection($('#notice'));
+connect(false,startSite).finally(()=>clearTimeout(connecting)).catch(()=>{
  $('#notice').textContent='Connection unavailable. ';
  const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=()=>location.reload();$('#notice').append(retry);
  window.addEventListener('online',()=>location.reload(),{once:true})
@@ -675,7 +683,7 @@ async function sync(){
 }
 let j={step:0,first:0,last:0};
 async function advance(expected){
- if(expected%3===2&&!meets(Math.floor(expected/3)))return false;
+
  if(busy||j.step!==expected||expected>=18)return false;
  busy=true;
  try{
@@ -690,7 +698,7 @@ async function advance(expected){
  tx.set(ref,{step:expected+1,['t'+(expected+1)]:F.serverTimestamp()},{merge:true})
  });
  await sync();if(j.step!==expected+1){dashboard();return false}return true
- }catch(e){if(e.message==='changed'){try{await sync();dashboard();return false}catch{}}alert('Progress ki tasdeeq nahi ho saki. Internet check karke page dobara kholo.');location.reload();return false}
+ }catch(e){if(e.message==='Candy target'){show(Math.floor(expected/3));return false}if(e.message==='changed'){try{await sync();dashboard();return false}catch{}}try{await sync();dashboard();return false}catch{page('<p>Rabta nahi ho saka.</p><button class="primary" onclick="resume()">Dobara koshish karein</button>');return false}}
  finally{busy=false}
  }
 
@@ -720,12 +728,26 @@ async function firstHello(preview=false){
  #helloGift h1{font-size:clamp(26px,7vw,38px);line-height:1.1;margin:10px auto}
  #helloGift p{white-space:pre-line;font-size:16px;line-height:1.5;margin:14px auto}
  #helloGift button{max-width:100%;white-space:normal;height:auto;overflow-wrap:anywhere;display:block;margin:6px auto;min-height:44px}
+ #helloGift{max-width:420px;margin:auto;padding:clamp(4px,1.6dvh,18px) 6px;max-height:calc(100dvh - 112px);scrollbar-width:thin}
+ #waitDays strong{display:block;color:#fff0ac;font:italic 600 clamp(39px,11.6vw,57px)/1.12 Georgia,serif;letter-spacing:-1px;text-shadow:0 3px 16px #ec9e652e}
+ #waitDays span{display:flex;align-items:center;justify-content:center;gap:12px;color:#f8d6e8;font:500 16px/1.5 Georgia,serif;margin-top:2px}
+ #waitDays span:empty{display:none}
+ #waitDays span:before,#waitDays span:after{content:'';height:1px;width:35px;background:#ffdcaa88}
+ #helloGift #stageIcon{font-size:clamp(38px,7.8dvh,58px)!important;line-height:1.32!important}
+ #helloGift .bear{width:132px;margin:clamp(5px,1.7dvh,16px) auto}
+ #helloGift .spark{top:32%;color:#ffc9db;font-size:17px}
+ #helloGift h1{font:600 clamp(21px,6.5vw,30px)/1.2 Georgia,serif;letter-spacing:0;color:#fff8f2;text-wrap:balance;margin:8px auto}
+ #helloGift #helloText{font:normal 17px/1.45 Georgia,serif;color:#ffedf5;margin:14px auto 20px;max-width:33ch;text-wrap:pretty}
+ #helloGift button{width:100%;max-width:330px;min-height:48px;border-radius:25px;font:600 16px/1.25 system-ui;text-transform:none;letter-spacing:0;padding:12px 10px;margin:9px auto}
+ body:has(#helloGift)>i{opacity:.21!important} #helloGift #hug{background:linear-gradient(110deg,#ffe5b4,#ffc4d9)!important;color:#491736;box-shadow:0 5px 16px #22061e44}
+ #helloGift #excuse{background:#fff1f609!important;border:1px solid #f4cadd82;color:white}
+ @media(max-height:690px){#helloGift #helloText{font-size:16px;line-height:1.32;margin:9px auto}#helloGift button{min-height:44px;margin:6px auto;padding:9px}#helloGift .bear{margin:3px auto}#waitDays strong{font-size:37px}}
  @keyframes sway{50%{transform:rotate(-5deg)}}
  @keyframes rise{to{transform:translateY(-40px);opacity:0}}
  @keyframes hop{50%{transform:translateY(-9px)}}
  @media(prefers-reduced-motion:reduce){#helloGift *{animation:none!important}}
  </style>
- <small id="waitDays">Sirf aap ke liye ♥</small>
+ <header id="waitDays"></header>
  <div class="bear"><span class="spark">♥</span>
  <span aria-hidden="true" id="stageIcon" style="display:block;font:64px/1.5 system-ui;white-space:nowrap;text-align:center">🐥</span><span class="spark">♥</span></div>
  <h1>Laadli Madam, maazrat!</h1>
@@ -746,7 +768,11 @@ const defaultCopy={"tag": "Mr. Chips ki taraf se", "days": "Mr. Chips ki taraf s
  }
 
  const copy=welcomeCopy(opts),title=box.querySelector('h1');
- $('#waitDays').textContent=topNote(opts,copy);
+ const sender=$('#waitDays'),note=topNote(opts,copy);
+ const name=document.createElement('strong'),sub=document.createElement('span');
+ name.textContent='Mr. Chips';
+ sub.textContent=note.replace(/Mr\.?\s*Chips/i,'').trim();
+ sender.append(name,sub);
  title.textContent=copy.title;
  const icon=$('#stageIcon');icon.textContent=copy.welcomeIcon;
  hug.textContent=copy.sorry;exc.textContent=copy.busyLabel;if(opts.replyOn===false)exc.remove();
@@ -759,9 +785,9 @@ const defaultCopy={"tag": "Mr. Chips ki taraf se", "days": "Mr. Chips ki taraf s
   icon.textContent=copy.endingIcon;line.textContent=copy.finalText;
   hug.textContent=copy.waitLabel;topOfCard();
   const next=()=>{if(box.isConnected)continueJourney()};
-  try{if(!preview&&!demoVisit&&!accepted)await F.setDoc(receipt,{at:F.serverTimestamp()})}
+  try{if(!preview&&!demoVisit&&!accepted)await Promise.race([F.setDoc(receipt,{at:F.serverTimestamp()}),new Promise((_,reject)=>setTimeout(()=>reject(Error('slow')),9000))])}
   catch{
-   try{if(!(await F.getDocFromServer(receipt)).exists())throw Error()}
+   try{if(!(await Promise.race([F.getDocFromServer(receipt),new Promise((_,reject)=>setTimeout(()=>reject(Error('slow')),2500))])).exists())throw Error()}
    catch{hug.textContent='Safar jaari rakhein';hug.disabled=false;hug.onclick=next;return}
   }
   setTimeout(next,Math.max(2,Math.min(30,Number(opts.holdSec)||3))*1000)
@@ -825,7 +851,6 @@ function finish(n){
  page(`<small>Level 0${n+1} · One last check</small><h1>Saari candies <em>kha li hain?</em></h1><p dir="rtl">میرے لیے ایک بھی نہیں بچائی؟ 🥺❤️</p><button class="primary" onclick="completeLevel(${n})">Haan, level mukammal karo ♥</button><br><button onclick="show(${n})">Abhi baqi hain</button><br><button onclick="lockGift()">Lock ↗</button>`,themes[n])
 }
 async function completeLevel(n){
- if(!meets(n))return show(n);
  if(!await advance(3*n+2))return;
  buzz();rain();celebrate(n)
 }

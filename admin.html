@@ -438,7 +438,8 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 #settings .proof{background:#f5f0fa}
 #settings .proof>b{display:block;text-align:center;color:#725982;font-size:14px;margin-bottom:12px}
 #settings #giftSample{max-width:365px;margin:auto;text-align:center;padding:28px 20px;color:#fff6ee;background:radial-gradient(circle at 85% 8%,#804d91,transparent 54%),#341442;border-radius:26px;box-shadow:0 14px 24px #41205122;white-space:pre-line;overflow-wrap:anywhere}
-#giftSample small{color:#ffdcaf;letter-spacing:.5px}
+#giftSample small{color:#f8d6e8;font:16px Georgia;letter-spacing:0;text-transform:none}
+#giftSample small:before{content:'Mr. Chips';display:block;color:#fff0ac;font:italic 600 40px/1.2 Georgia}
 #giftSample strong{display:block;font:600 27px Georgia}
 #giftSample strong:before{content:attr(data-icon);display:block;font-size:52px;margin:13px}
 #settings #giftSample p{margin:16px 0;line-height:1.55}
@@ -849,7 +850,7 @@ const defaultCopy={"tag": "Mr. Chips ki taraf se", "days": "Mr. Chips ki taraf s
  function paintWelcome(){
  const v=draftWelcome(),c=welcomeCopy(v),n=el('giftStage').selectedIndex;
  el('giftSample').children[1].setAttribute('data-icon',[c.welcomeIcon,c.replyIcon,c.endingIcon][n]);
- const texts=[topNote(v,c),n===2?c.finalTitle:c.title,[c.message,c.reply,c.finalText][n],[c.sorry,c.hugLabel,c.waitLabel][n],n===0&&v.replyOn?c.busyLabel:''];
+ const texts=[topNote(v,c).replace(/Mr\.?\s*Chips/i,'').trim(),n===2?c.finalTitle:c.title,[c.message,c.reply,c.finalText][n],[c.sorry,c.hugLabel,c.waitLabel][n],n===0&&v.replyOn?c.busyLabel:''];
  Array.from(el('giftSample').children).forEach((node,i)=>node.textContent=texts[i])
  }
  editor.oninput=e=>{paintWelcome();if(e.target!==el('giftStage'))statusLine.textContent='Unsaved changes'};
