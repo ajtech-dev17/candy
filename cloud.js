@@ -23,7 +23,7 @@ window.connect=async function(admin,ready){
    last=now;phase=next;
    const packet={visible:next==='visible',at:F.serverTimestamp()};
    if(next==='closed')packet.closed=true;
-   F.setDoc(F.doc(db,'sixPresence','current'),packet).catch(()=>{
+   F.setDoc(F.doc(db,'sixPresence',auth.currentUser.uid),packet).catch(()=>{
     if(token===sequence){phase='';last=0}
    })
   }
@@ -37,14 +37,31 @@ window.connect=async function(admin,ready){
    }
    started=Date.now();leaving=false;pulse(true)
   }
+  const status=async key=>{
+   try{await F.getDocFromServer(F.doc(db,'sixAccessStatus',key));return true}
+   catch(e){if(e.code==='permission-denied')return false;throw e}
+  };
+  const fail=safe=>{throw Object.assign(new Error(safe),{safe})};
+  const recovery='Ask the owner to open Gift access → Enable all browsers · keep progress. Then reopen the regular link.';
+  const cooldown='5 incorrect attempts. Wait 15 minutes from the last wrong code. Your progress is saved.';
+  const checkAccess=async()=>{
+   if(!await status('multi4'))fail('Ask the owner to publish the updated Firebase rules and reload.');
+   if(!await status('regular'))fail(recovery);
+   if(!await status('configured'))fail('The owner needs to finish private PIN setup.');
+  };
   const verify=async(kind,proof)=>{
    const user=auth.currentUser||(await A.signInAnonymously(auth)).user;
+   if(kind===0&&!demoVisit)await checkAccess();
    const attempt=F.doc(db,'sixAttempts',user.uid);
    const put=n=>F.setDoc(attempt,{kind,proof,n,at:F.serverTimestamp()});
    try{await put(1)}catch(e){
     if(e.code!=='permission-denied')throw e;
     try{await F.updateDoc(attempt,{kind,proof,n:F.increment(1),at:F.serverTimestamp()})}catch(e){
-     if(e.code==='permission-denied')throw Object.assign(e,{safe:'Too many attempts or access denied. Wait 15 minutes.'});
+     if(e.code==='permission-denied'){
+      if(!demoVisit)await checkAccess();
+      if(await status('cooling'))fail(cooldown);
+      fail(kind?'Reopen the journey and check the current level.':'Access unavailable. Ask the owner to check Gift access and Firebase rules.');
+     }
      throw e
     }
    }
@@ -53,13 +70,17 @@ window.connect=async function(admin,ready){
     if(e.code==='permission-denied'&&!demoVisit){
      await F.setDoc(logRef(),{at:F.serverTimestamp(),kind}).catch(()=>{})
     }
-    if(e.code==='permission-denied')throw Object.assign(e,{safe:'Incorrect code. 5 wrong attempts lock entry for 15 minutes.'});throw e}
+    if(e.code==='permission-denied'){
+     if(await status('cooling'))fail(cooldown);
+     fail(kind?'Incorrect level code.':'Incorrect PIN. Five wrong codes lock entry for 15 minutes.');
+    }
+    throw e}
    return user
   };
   ready({F,ref,db,verify,uid:()=>auth.currentUser?.uid,authorize:async(proof,waiting)=>{
    const user=await verify(0,proof);
    const activate=async()=>{
-    const r=F.doc(db,'roles','player');
+    const r=demoVisit?F.doc(db,'roles','player'):F.doc(db,'sixSessions',user.uid);
     const v={uid:user.uid,mode:demoVisit?'test':'active',since:F.serverTimestamp(),locked:false};
     if(demoVisit)return F.setDoc(r,v);
     const batch=F.writeBatch(db);
@@ -71,7 +92,8 @@ window.connect=async function(admin,ready){
     monitor()
    };
 
-   try{await activate();return}catch(e){if(!demoVisit||e.code!=='permission-denied')throw e}
+   try{await activate();return}catch(e){if(e.code!=='permission-denied')throw e;
+    if(!demoVisit){await checkAccess();fail('Could not start this session. Reload and check Gift access.')}}
    const req=F.doc(db,'requests',user.uid);
    const code=Array.from(crypto.getRandomValues(new Uint8Array(4)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
    await F.setDoc(req,{code,at:F.serverTimestamp()});

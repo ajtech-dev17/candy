@@ -33,7 +33,7 @@ function offerUnlock(c){
    const key=await protect(r.id,r.salt);
    const proof=(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(r.iv)},key,new Uint8Array(r.blob))));
    await c.authorize(proof,()=>{});await resume()
-  }catch(e){err.textContent='Device unlock unavailable.';if(e.safe||e.code==="permission-denied")clearTrust()}
+  }catch(e){err.textContent=e.safe||'Device unlock unavailable. Try the PIN.'}
   finally{b.disabled=false}
  }
 }
@@ -41,7 +41,7 @@ async function lockGift(){
  if(leaving)return;
  leaving=true;document.body.hidden=true;clearTrust();
  try{localStorage.setItem(lockKey,String(Date.now()))}catch{}
- try{await Promise.race([cloud.F.updateDoc(cloud.F.doc(cloud.db,'roles','player'),{locked:true}),new Promise(r=>setTimeout(r,1500))])}catch{}
+ try{await Promise.race([cloud.F.updateDoc((demoVisit?cloud.F.doc(cloud.db,'roles','player'):cloud.F.doc(cloud.db,'sixSessions',cloud.uid())),{locked:true}),new Promise(r=>setTimeout(r,1500))])}catch{}
  location.reload()
 }
 window.addEventListener('storage',e=>{if(e.key===lockKey&&!leaving){document.body.hidden=true;location.reload()}});
@@ -56,8 +56,8 @@ function watchAccess(c){
   if(!navigator.onLine||Date.now()-lastActivity>=300000){hide();return location.reload()}
   pending=true;
   try{
-   const result=(await c.F.getDocFromServer(c.ref)).data()||{step:0};
-   if(result.step!==j.step&&!busy)return location.reload();
+   const result=(await c.F.runTransaction(c.db,tx=>tx.get(c.ref))).data()||{step:0};
+   if((result.step??0)!==j.step&&!busy)await refreshJourney();
    if(!document.hidden&&navigator.onLine&&!leaving)document.body.style.visibility=''
   }catch(e){hide();if(e.safe||e.code==="permission-denied")clearTrust();location.reload()}
   finally{pending=false}
@@ -66,7 +66,21 @@ function watchAccess(c){
  window.addEventListener('offline',()=>{hide();location.reload()});
  window.addEventListener('pagehide',hide);
  document.addEventListener('visibilitychange',()=>document.hidden?hide():check());
- c.F.onSnapshot(c.ref,()=>{},e=>{if(e.code==='permission-denied')lockGift()});
+ async function refreshJourney(){
+  if(busy||leaving)return;
+  busy=true;
+  try{await sync();dashboard()}catch{hide();location.reload()}finally{busy=false}
+ }
+ if(!demoVisit)c.F.onSnapshot(c.F.doc(c.db,'sixAccessStatus','gate'),{includeMetadataChanges:true},s=>{
+  if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&s.data()?.closed===true&&!leaving)lockGift()
+ },()=>{if(!leaving){hide();location.reload()}});
+ if(!demoVisit)c.F.onSnapshot(c.F.doc(c.db,'sixAccessStatus','gate'),{includeMetadataChanges:true},s=>{
+  if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&s.data()?.closed===true&&!leaving)lockGift()
+ },()=>{if(!leaving){hide();location.reload()}});
+ c.F.onSnapshot(c.ref,s=>{
+  if(!s.metadata.fromCache&&!s.metadata.hasPendingWrites&&!document.hidden&&
+     (s.data()?.step??0)!==j.step)refreshJourney()
+ },e=>{if(e.code==='permission-denied')lockGift()});
  setInterval(check,30000)
 }
 let installEvent;

@@ -379,9 +379,8 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <dialog class="sheet" id="access"><div class="flex"><h2>Gift access</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
 <p><a href="./?test=1" target="_blank" rel="noopener">Live setup test · before gifting only</a> · For independent testing use Private preview above.</p>
 <div id="pending"></div><p id="feedback" role="status"></p>
-<button id="prepare" disabled>Ready for Alisha</button>
-<p>Clears test levels and disconnects your test browser. The first regular QR visit with the correct PIN gets access. Keep the PIN private.</p>
-<button id="recover" disabled>Change phone · keep progress</button>
+<button id="recover" disabled>Enable all browsers · keep progress</button>
+<p>Anyone with the regular link and correct PIN can sign in on multiple browsers. Lock access signs out all browsers. Levels and candy history stay saved. A PIN cooldown still applies.</p>
 <button id="revoke">Lock access</button>
 <div id="requestsNav"></div></dialog>
 <dialog class="sheet" id="audioSheet"><div class="flex"><h2>Private audio</h2><button onclick="this.closest('dialog').close()">Close ×</button></div>
@@ -468,7 +467,7 @@ button:focus-visible,[role=button]:focus-visible,input:focus-visible,select:focu
 <div id="logTabs"><button onclick="logs('taps')">All taps</button> <button onclick="logs('daily')">Daily totals</button></div>
 <div id="logs"></div><div class="flex"><button id="olderPage" onclick="moveLog(-1)">← Previous</button><span id="pg"></span><button id="newerPage" onclick="moveLog(1)">Next →</button></div></dialog>
 </div></main>
-<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=guideonly"></script><script>
+<script src="setup.js"></script><script src="config.js"></script><script src="cloud.js?v=multi4"></script><script>
 const el=id=>document.getElementById(id),live=el('live');
 function pkTime(ms,clock=false){
  const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Karachi',hour12:true,hour:'numeric',minute:'2-digit',second:'2-digit'}).format(ms).replace(/[\u202f\u00a0]/g,' ');
@@ -647,11 +646,15 @@ else connect(true,({F,ref,db})=>{
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el('toast').hidden=true,6500);
   if(enabled)try{new Notification('Candy Journey',{body:line})}catch{alerts.textContent='In-panel alerts only'}
  }
- let presenceReady=false;
+ let loginLoaded=false,presenceReady=false, signals=[];
  function status(){
-  const t=Date.now(),since=ms(person.since),seen=ms(ping.at);
+  const t=Date.now(),since=ms(person.since);
+  const open=['ready','active'].includes(person.mode);
+  const recent=signals.filter(p=>ms(p.at)>=ms(person.at)).sort((a,b)=>ms(b.at)-ms(a.at));
+  ping=recent.find(p=>p.visible&&t-ms(p.at)<18000)||recent[0]||{};
+  const seen=ms(ping.at);
   const stale=adminOffline||!navigator.onLine||!hasRole||!presenceReady;
-  const label=giftPresence(t,since,seen,person,ping,latest,stale);
+  const label=stale?'Unknown':!open?'Offline':!seen?'Waiting':t-seen>=18000?'Offline':ping.visible?'Online':ping.closed?'Offline':'Away';
   const badge=el('presence');
   if(badge.textContent!==label)badge.textContent=label;badge.className=label==='Online'?'on':'';
   const last=Math.max(seen,latest,person.mode==='active'?since:0);
@@ -684,17 +687,20 @@ else connect(true,({F,ref,db})=>{
  function unavailable(){el('monitorNote').textContent='Activity unavailable. Check Firestore rules and reload.'}
  F.onSnapshot(F.collection(db,'sixActivity'),{includeMetadataChanges:true},snap=>{
   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-  events=snap.docs.map(x=>x.data());history()
+  events=snap.docs.map(x=>x.data());history();
+  const signed=Math.max(0,...events.filter(v=>v.kind===-1).map(v=>ms(v.at)));
+  if(loginLoaded&&signed>knownLogin)notice('♥ Successful login',signed);
+  loginLoaded=true;knownLogin=Math.max(knownLogin||0,signed)
  },unavailable);
- F.onSnapshot(F.doc(db,'sixPresence','current'),{includeMetadataChanges:true},snap=>{
-  presenceReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;if(presenceReady)ping=snap.data()||{};status()
+ F.onSnapshot(F.collection(db,'sixPresence'),{includeMetadataChanges:true},snap=>{
+  presenceReady=!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites;if(presenceReady)signals=snap.docs.map(d=>d.data());status()
  },()=>{presenceReady=false;status();unavailable()});
  let gotCandy=false,gotSteps=false;
  function seeCandy(v){
   candyRows(v);
   const times=v?.times||{};
   for(const [k,t] of Object.entries(times)){
-   if(gotCandy&&ms(t)&&ms(t)!==ms(taps[k])&&person.mode==='active')notice('🍬 Candy '+k+' / 50 saved',ms(t))
+   if(gotCandy&&ms(t)&&ms(t)!==ms(taps[k])&&['active','ready'].includes(person.mode))notice('🍬 Candy '+k+' / 50 saved',ms(t))
   }
   taps=times;gotCandy=true;history()
  }
@@ -703,7 +709,7 @@ else connect(true,({F,ref,db})=>{
   for(let i=1;i<=18;i++){
    const t=v['t'+i];if(!ms(t))continue;
    next[i]=t;
-   if(gotSteps&&ms(steps[i])!==ms(t)&&person.mode==='active'&&i%3!==2)
+   if(gotSteps&&ms(steps[i])!==ms(t)&&['active','ready'].includes(person.mode)&&i%3!==2)
     notice('Level '+Math.ceil(i/3)+(i%3===1?' unlocked':' completed ♥'),ms(t))
   }
   steps=next;gotSteps=true;history()
@@ -714,7 +720,7 @@ else connect(true,({F,ref,db})=>{
    person=s.data()||{};
    const t=person.mode==='active'?ms(person.since):0;
    if(hasRole&&t&&t!==knownLogin)notice('♥ Successful login',t);
-   knownLogin=t;hasRole=true;history()
+   knownLogin=Math.max(knownLogin||0,t);hasRole=true;history()
   }else status()
  }
  setInterval(status,1000);document.addEventListener('visibilitychange',status);
@@ -722,27 +728,23 @@ else connect(true,({F,ref,db})=>{
  const role=F.doc(db,'roles','player');
  F.onSnapshot(role,{includeMetadataChanges:true},r=>{
  seeRole(r);mode=r.metadata.fromCache?'loading':r.data()?.mode||(r.exists()?'legacy':'locked');
- el('mode').textContent=({loading:'Connecting…',locked:'Locked · test available',test:'Test browser approved',ready:'Ready · waiting for first PIN',active:'Connected · gift in progress',legacy:'Old approval · lock access before testing'})[mode];
- el('prepare').disabled=mode!=='test';
- el('recover').disabled=!['active','locked','legacy'].includes(mode);
+ el('mode').textContent=({loading:'Connecting…',locked:'Locked · test available',test:'Test browser approved',ready:'All browsers · PIN required',active:'All browsers · PIN required',legacy:'Old approval · lock access before testing'})[mode];
+
+ el('recover').disabled=!['locked','legacy','test'].includes(mode);
  el('pending').hidden=mode!=='locked';el('requestsNav').hidden=mode!=='locked';
  },()=>{adminOffline=true;status();el('mode').textContent='Check Firestore rules.'});
- async function arm(clear){
+ el('recover').onclick=async()=>{
  const expected=mode;
- if(clear?prompt('Erase test progress and candy history and allow one new browser? Type READY')!=='READY':!confirm('Disconnect the existing browser and let the next regular PIN entry resume saved levels?'))return;
+ if(!confirm('Enable PIN access on all browsers and keep progress?'))return;
  try{await F.runTransaction(db,async tx=>{
- const r=await tx.get(role),v=await tx.get(ref);
- if((r.data()?.mode||(r.exists()?'legacy':'locked'))!==expected|| (clear&&expected!=='test'))throw Error();
- if(clear){
-  if(v.exists())tx.delete(ref);
-  tx.set(F.doc(db,'candy','box'),{n:0,enabled:true,times:{}});
- }
- tx.set(role,{mode:'ready',at:F.serverTimestamp()})
- });el('feedback').textContent='Ready. Do not enter the PIN yourself on the regular QR page.'}
+ const r=await tx.get(role);
+ if((r.data()?.mode||(r.exists()?'legacy':'locked'))!==expected)throw Error();
+ tx.set(role,{mode:'ready',at:F.serverTimestamp()});
+ tx.set(F.doc(db,'sixAccessStatus','gate'),{closed:false,at:F.serverTimestamp()});
+ tx.set(F.doc(db,'sixAccessStatus','gate'),{closed:false,at:F.serverTimestamp()})
+ });el('feedback').textContent='Ready. Open the regular link in any browser. Progress preserved.'}
  catch{el('feedback').textContent='Could not prepare. Check connection and refresh.'}
- }
- el('prepare').onclick=()=>arm(true);
- el('recover').onclick=()=>arm(false);
+ };
  F.onSnapshot(F.collection(db,'requests'),{includeMetadataChanges:true},snap=>{
  const box=el('pending');box.replaceChildren();
  if(snap.metadata.fromCache){box.textContent='Checking requests…';return}
@@ -771,8 +773,12 @@ else connect(true,({F,ref,db})=>{
  })
  },()=>el('pending').textContent='Requests unavailable. Check Firestore rules.');
  el('revoke').onclick=async()=>{
- if(!confirm('Disconnect the approved browser and keep progress?'))return;
- try{await F.deleteDoc(role);el('feedback').textContent='Locked. Progress preserved.'}
+ if(!confirm('Lock all browsers and keep progress?'))return;
+ try{
+ const batch=F.writeBatch(db);
+ batch.delete(role);
+ batch.set(F.doc(db,'sixAccessStatus','gate'),{closed:true,at:F.serverTimestamp()});
+ await batch.commit();el('feedback').textContent='Locked. Progress preserved.'}
  catch{el('feedback').textContent='Could not disconnect.'}
  };
  {
@@ -1018,7 +1024,7 @@ const earlierText={"tag": "Sirf aap ke liye ♥", "days": "{days} din ka intezar
    const codes=quick?[]:keyDoc.data().codes,letters=docs.map(d=>d.data());
    if(letters.some(v=>!v))throw Error();
    const script=derive.toString()+'\nwindow.candyTracker='+window.candyTracker.toString()+';\n('+demoPlayer.toString()+')();';
-   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
+   const html=source.replace(/<script src="config\.js">[\s\S]*?<script src="device\.js\?v=multi4"><\/script>/,()=>'<script>'+script+'</scr'+'ipt>')
     .replace(/<link [^>]+>/g,'').replace('<meta charset="utf-8">',`<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; form-action 'none'; base-uri 'none'">`)
      .replace(/window\.open\([^\n]+/, "hint.textContent='Preview only · WhatsApp stays closed.'};")
     .replace("await navigator.clipboard.writeText(msg);hint.textContent='Copied ♥'","hint.textContent='Preview only · Clipboard unchanged.'");
