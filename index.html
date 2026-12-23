@@ -413,7 +413,7 @@ function tone(n,t,volume){
  gain.gain.exponentialRampToValueAtTime(.0001,t+2.9);
  osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+3)
 }
-function play(){
+function play(){if(document.getElementById("gift1617")?.open)return;
  clearInterval(loop);
  if(!sound||!audio||document.hidden)return;
  if(narrator)return;
@@ -837,6 +837,7 @@ function reread(n){
 function dashboard(){
  const n=Math.floor(j.step/3);
  page(`<small>Day ${day()} · ${n} / 6 completed</small><h1>Our sweet <em>journey</em></h1><p id="loveLine">${loveLine()}</p>
+ <button id="open1617" type="button" onclick="openAlisha1617()">🎁 A Little Surprise For You <b>1617</b></button>
  <div class="levels">${targets.slice(1).map((t,i)=>{
   const done=i<n,current=i===n;
   return `<button class="${done?'done':current?'now':''}" ${done?'onclick="reread('+i+')"':current?'onclick="show('+i+')"':'disabled'}>${done?'✓ ':''}Level ${i+1}<span>${done?'Read again':current?(j.step%3?'Continue':'Enter code'):'Locked'}</span></button>`
@@ -960,4 +961,32 @@ function ending(sent,yes=false){
  d.onchange=()=>{if(d.validity.valid){start=d.value;try{localStorage.setItem('alisha-first-day',start)}catch{}}clock()};clock();beat=setInterval(clock,1000)
 }
 for(let j=0;j<9;j++){let h=document.createElement('span');h.className='float';h.setAttribute('aria-hidden','true');h.textContent='♥';h.style.cssText='left:'+(j*11+2)+'%;animation-delay:-'+j*3.7+'s;font-size:'+(10+j*2)+'px';document.body.append(h)}
-</script></html>
+</script><style>
+body #open1617{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(110deg,#30132b,#6a2649,#27152c);color:#ffe5c0;border:1px solid #daac75;border-radius:16px;padding:12px 8px;font:600 16px Georgia,serif;grid-column:1/-1}
+#open1617 b{font:13px Georgia;letter-spacing:2px;border-left:1px solid #edc982;padding-left:10px}
+body #gift1617{margin:0;inset:0;border:0;padding:0;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;background:#060715;overflow:hidden}
+body #gift1617[open]{display:flex;flex-direction:column;align-items:center}
+#gift1617 iframe{width:100%;flex:1;min-height:0;border:none}
+body #gift1617 button{margin:calc(6px + env(safe-area-inset-top)) auto 4px;color:#ffe5c0;background:#23132c;border:1px solid #af8767;font:15px Georgia;padding:9px 20px;border-radius:30px}
+</style>
+<dialog id="gift1617" aria-label="A little surprise for Madam Alisha"><button autofocus onclick="this.parentNode.close()">← Back to Journey</button></dialog>
+<script>
+function openAlisha1617(){
+ const box=document.getElementById('gift1617')
+ if(box.open||main.hidden||!document.getElementById('open1617'))return
+ const frame=document.createElement('iframe')
+ frame.title='For Madam Alisha · 1617'
+ frame.setAttribute('sandbox','allow-scripts')
+ frame.src='surprise-1617.html'
+ box.append(frame)
+ box.showModal()
+ track?.pause();clearInterval(loop);audio?.suspend()
+ const watch=new MutationObserver(()=>{if(main.hidden||!main.querySelector('#open1617'))box.close()})
+ watch.observe(main,{childList:true,attributes:true,attributeFilter:['hidden']})
+ box.onclose=()=>{
+ watch.disconnect();frame.remove()
+ if(sound&&!document.hidden&&!main.hidden&&data){prepare();play()}
+ }
+}
+</script>
+</html>
